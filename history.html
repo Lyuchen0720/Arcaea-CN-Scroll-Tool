@@ -232,7 +232,7 @@ html[data-theme=dark] .tbl .hd{background:#221d31}
 
   <div class="pgfoot">
     <span>成绩轨迹 · 数据来自本地快照存档</span>
-    <div class="fa" style="margin-top:6px">v2.7.21 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+    <div class="fa" style="margin-top:6px">v2.7.22 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
   </div>
 </div>
 
@@ -268,24 +268,48 @@ function fmtAt(d){
          ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
 
+function splitCSVLine(line){
+  /* 带引号感知的 CSV 行解析：曲名里可能有逗号，
+     例如 "Good bye, Merry-Go-Round." 直接用 split(',') 会把整行切错位。 */
+  var out = [], cur = '', q = false, c;
+  for (var i = 0; i < line.length; i++){
+    c = line.charAt(i);
+    if (q){
+      if (c === '"'){ if (line.charAt(i+1) === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ','){ out.push(cur); cur = ''; }
+      else cur += c;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
 function parseCSV(text){
+  /* 两处关键：① 用 id 列（grievouslady）当稳定 key，song 列是展示名，
+     拿展示名当 key 会让同一首歌拆成两条、下拉框 value 对不上；
+     ② 用 splitCSVLine 而不是 split(',')，曲名里带逗号的行才不会错位。 */
   var s = String(text || '').replace(/^\uFEFF/, '');
   var lines = s.split(/\r?\n/).filter(function(l){ return l.trim(); });
   if (!lines.length) return [];
-  var head = lines[0].split(',').map(function(h){ return h.trim().toLowerCase(); });
+  var head = splitCSVLine(lines[0]).map(function(h){ return h.trim().toLowerCase(); });
   var ix = {};
   head.forEach(function(h, i){ ix[h] = i; });
   var out = [];
   for (var n = 1; n < lines.length; n++){
-    var c = lines[n].split(',');
+    var c = splitCSVLine(lines[n]);
     if (c.length < 3) continue;
-    var id = (c[ix.song] || '').trim();
+    var id = ((ix.id != null ? c[ix.id] : '') || c[ix.song] || '').trim();
     if (!id) continue;
+    var song = (c[ix.song] || id).trim();
     var diff = (c[ix.diff] || '').trim();
     var cc = parseFloat(c[ix.const]) || 0;
     var sc = parseInt(c[ix.score], 10) || 0;
-    out.push({ id: id, diff: diff, cc: cc + CONST_FIX, score: sc,
-               pot: pot(cc + CONST_FIX, sc) });
+    var dt = (c[ix.date] || '').trim();
+    out.push({ id: id, song: song, diff: diff, cc: cc + CONST_FIX, score: sc,
+               date: dt, pot: pot(cc + CONST_FIX, sc) });
   }
   return out;
 }
@@ -306,13 +330,25 @@ function load(){
       return;
     }
     $('#note').textContent = '共 ' + v.list.length + ' 份快照 · 保存在 ' + (v.dir || '') ;
-    var jobs = v.list.map(function(it){
+    /* 一次最多并发 8 个请求：快照最多 400 份，一口气全发出去浏览器会卡 */
+    var CONC = 8, out = [], cur = 0;
+    function one(it){
       return api('/api/history?file=' + encodeURIComponent(it.file)).then(function(r){
         var rows = (r && r.ok) ? parseCSV(r.csv) : [];
         return { file: it.file, at: parseAt(it.file), rows: rows };
-      });
-    });
-    return Promise.all(jobs).then(function(arr){
+      }).catch(function(){ return { file: it.file, at: parseAt(it.file), rows: [] }; });
+    }
+    var jobs = [];
+    for (var ci = 0; ci < Math.min(CONC, v.list.length); ci++){
+      jobs.push(nextLoop());
+    }
+    function nextLoop(){
+      if (cur >= v.list.length) return Promise.resolve();
+      var it = v.list[cur++];
+      return one(it).then(function(x){ out.push(x); return nextLoop(); });
+    }
+    return Promise.all(jobs).then(function(){
+      var arr = out;
       SNAPS = arr.filter(function(x){ return x.rows.length; })
         .sort(function(a, b){ return (a.at ? a.at.getTime() : 0) - (b.at ? b.at.getTime() : 0); });
       build();
@@ -327,26 +363,25 @@ function build(){
     sn.rows.forEach(function(r){
       var k = r.id + '|' + r.diff;
       cnt[k] = (cnt[k] || 0) + 1;
-      if (!names[r.id]) names[r.id] = r.id;
+      if (!names[r.id]) names[r.id] = r.song || r.id;
     });
   });
   SONG = {};
 
-  var opts = [], seen = {};
+  /* 只列「同一难度出现过两次以上」的曲子：id 是稳定 key，titles 存展示名 */
+  var cntAll = {}, titles = {};
   SNAPS.forEach(function(sn){
     sn.rows.forEach(function(r){
-      var k = r.id + '|' + r.diff;
-      if (cnt[k] < 2) return;             /* 至少要出现两次才有轨迹 */
-      var key = r.id;
-      if (!seen[key]){ seen[key] = 1; opts.push({ id: r.id, n: cnt[k] }); }
-      else { opts.filter(function(o){ return o.id === key; })[0].n += 0; }
+      cntAll[r.id] = (cntAll[r.id] || 0) + (cnt[r.id + '|' + r.diff] || 0);
+      if (!titles[r.id]) titles[r.id] = r.song || r.id;
     });
   });
-
+  var opts = [];
+  Object.keys(cntAll).forEach(function(id){
+    if (cntAll[id] > 0) opts.push({ id: id, n: cntAll[id], title: titles[id] });
+  });
   /* 按出现次数排序，多的在前 */
-  var countOf = {};
-  opts.forEach(function(o){ countOf[o.id] = (countOf[o.id] || 0) + o.n; });
-  opts.sort(function(a, b){ return (countOf[b.id] || 0) - (countOf[a.id] || 0); });
+  opts.sort(function(a, b){ return b.n - a.n; });
 
   var sel = $('#song');
   if (!opts.length){
@@ -358,7 +393,7 @@ function build(){
   }
   var cur = sel.value;
   sel.innerHTML = opts.map(function(o){
-    var nm = names[o.id] || o.id;
+    var nm = o.title || names[o.id] || o.id;
     return '<option value="' + o.id + '">' + nm + '</option>';
   }).join('');
   if (cur && opts.some(function(o){ return o.id === cur; })) sel.value = cur;
