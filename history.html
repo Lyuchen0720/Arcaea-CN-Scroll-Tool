@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="preload" as="image" href="off/hero_s.webp" fetchpriority="high">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcaea 国服 · 成绩轨迹</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="alternate icon" href="favicon.ico">
+<style>
+
+:root{
+  --bg:#fff; --panel:#fff; --line:#eae7f0; --line2:#f4f1fa;
+  --pink:#d3459a; --cyan:#2bb8d4; --purple:#6b3fa0; --txt:#2b2733; --dim:#938fa0;
+}
+/* 暗色：与查分页同一套变量换值 */
+html[data-theme=dark]{
+  --bg:#14111d; --panel:#1b1727; --line:#2c2540; --line2:#221d31;
+  --pink:#f472b6; --cyan:#4cc9e0; --purple:#a78bfa; --txt:#ece8f6; --dim:#9a93ad;
+}
+html[data-theme=dark] body{background:var(--bg);color:var(--txt)}
+html[data-theme=dark] .rc{background:var(--panel);border-color:var(--line)}
+html[data-theme=dark] .rc::before{opacity:.9}
+html[data-theme=dark] .pagehead{background:#1a1526}
+html[data-theme=dark] .pageheadnav a{color:var(--dim)}
+html[data-theme=dark] .pageheadnav li.on a,html[data-theme=dark] .pageheadnav a:hover{color:var(--pink)}
+html[data-theme=dark] button{background:var(--panel);color:var(--txt);border-color:var(--line)}
+html[data-theme=dark] button:hover{background:#241e35;border-color:#4b3f6b}
+html[data-theme=dark] .tools textarea{background:#1b1727;color:var(--txt);border-color:var(--line)}
+html[data-theme=dark] .rc .cc{background:#2a1f3d;color:var(--purple)}
+html[data-theme=dark] .rc .pot{background:#241a3a;color:var(--purple)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);padding:0 16px 56px;
+  font-family:"Exo 2","Segoe UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* ---------- 顶部官图头（与查分页一致）---------- */
+.pagehead{position:relative;margin:0 -16px;height:clamp(230px,33vw,430px);overflow:hidden;background:#e9ecf5}
+.pageheadbg{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+.pageheadnav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:16px clamp(16px,3.6vw,52px)}
+.pageheadlogo{height:clamp(26px,3vw,42px);filter:drop-shadow(0 1px 3px rgba(0,0,0,.22))}
+.pageheadnav ul{display:flex;gap:clamp(12px,2.4vw,40px);list-style:none;font-size:clamp(11px,1.1vw,14px);
+  letter-spacing:.05em;font-weight:700;color:#3d3748;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+.pageheadnav li{padding-bottom:3px;border-bottom:2px solid transparent}
+.pageheadnav li.on{border-bottom-color:var(--pink)}
+.pageheadnav a{color:inherit;text-decoration:none}
+.pageheadnav a:hover{color:var(--pink)}
+.hex{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);
+  width:clamp(250px,35vw,430px);height:clamp(112px,15vw,182px);background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);
+  box-shadow:0 10px 34px rgba(70,50,110,.10)}
+.hex b{font-size:clamp(21px,3.2vw,38px);font-weight:700;letter-spacing:.03em;color:#241033}
+.hex small{font-size:clamp(8.5px,.95vw,12px);letter-spacing:.36em;color:#a6a1b3;margin-top:5px;font-weight:700}
+html[data-theme=dark] .hex{background:var(--panel)}
+html[data-theme=dark] .hex b{color:var(--txt)}
+.wrap{max-width:820px;margin:76px auto 0;padding:0 0 40px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.tools textarea{flex:1;min-width:240px;height:44px;resize:vertical;padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;font-family:ui-monospace,Consolas,monospace;font-size:11px;background:#fbfaff;
+  color:var(--txt);outline:none;transition:.15s}
+.tools textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,63,160,.12)}
+button{border:1px solid var(--line);background:#fff;color:var(--txt);padding:10px 20px;border-radius:10px;
+  font-size:13px;cursor:pointer;font-family:inherit;transition:.15s;font-weight:600}
+button:hover{border-color:#d6cfef;background:#fbfaff}
+button.p{background:linear-gradient(135deg,#8b5cf6,#d3459a);border:0;color:#fff;font-weight:700;letter-spacing:.02em}
+button.p:hover{filter:brightness(1.08)}
+.who{font-size:13px;color:var(--purple);font-weight:600;letter-spacing:.04em;margin:-6px 0 16px}.who.hide{display:none}
+.note{font-size:11.5px;color:var(--dim);margin:0 0 16px;line-height:1.6}
+.note.sig-ok{color:#1a9c63}
+.note.sig-bad{color:#d5284a}
+.note.sig-none{color:var(--dim)}
+/* ---------- 右下角明暗悬浮窗（与查分页同一套）---------- */
+.tgBtn{
+  position:fixed;right:22px;bottom:22px;z-index:9999;
+  width:48px;height:48px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--txt);
+  font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 22px rgba(80,60,120,.18);transition:transform .16s,box-shadow .16s;
+}
+.tgBtn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 10px 26px rgba(80,60,120,.26)}
+.tgBtn:active{transform:scale(.94)}
+.tgTip{
+  position:fixed;right:22px;bottom:78px;z-index:9999;pointer-events:none;
+  padding:5px 10px;border-radius:8px;font-size:12px;white-space:nowrap;
+  background:var(--txt);color:var(--bg);opacity:0;transition:opacity .18s;
+}
+.tgBtn:hover + .tgTip,.tgBtn:focus + .tgTip{opacity:.92}
+.pgfoot{margin:22px 0 6px;padding-top:14px;border-top:1px solid var(--line);text-align:center;
+  font-size:11.5px;color:#a9a4b6;line-height:1.8}
+.pgfoot a{color:var(--purple);text-decoration:none;font-weight:600}
+.pgfoot a:hover{text-decoration:underline}
+.pgfoot .sep{opacity:.4;margin:0 7px}
+.pgfoot .fa{margin-top:4px;opacity:.85;font-size:11px}
+.pgfoot .fa b{color:#3d2a52;font-weight:700}
+
+/* ================= 成绩轨迹页专属 ================= */
+.wrap{max-width:920px}
+.traj-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.traj-head .lb{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--dim)}
+select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel);
+  color:var(--txt);border-radius:10px;padding:11px 38px 11px 14px;font-size:13px;font-weight:600;
+  font-family:inherit;cursor:pointer;outline:none;transition:.15s;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23938fa0' stroke-width='1.8' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 14px center}
+select:hover{border-color:#d6cfef}
+select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,63,160,.12)}
+#song{flex:1;min-width:240px;max-width:400px}
+#diff{min-width:140px}
+
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 22px 14px;
+  box-shadow:0 4px 24px rgba(80,60,130,.08);position:relative;overflow:hidden}
+.chartbox::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#8b5cf6,#ec4899);opacity:.75}
+#chart{display:block;width:100%;height:auto}
+.empty{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
+  font-size:13px;color:var(--dim);line-height:1.9;pointer-events:none}
+.empty.hide{display:none}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;
+  border-top:1px solid var(--line);padding-top:16px}
+.stats .it{text-align:center}
+.stats .it .k{font-size:10.5px;letter-spacing:.16em;font-weight:700;color:var(--dim);margin-bottom:5px}
+.stats .it .v{font:700 21px ui-monospace,Consolas,monospace;letter-spacing:.01em}
+.stats .it .v.up{color:#1f9d6b}
+.stats .it .v.dn{color:#d3626c}
+
+/* 原始记录表 */
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:0 4px 24px rgba(80,60,130,.08)}
+.tbl .hd,.tbl .tr{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr;gap:10px;
+  padding:12px 20px;font-size:12.5px;align-items:center}
+.tbl .hd{background:var(--line2);font-size:10.5px;letter-spacing:.14em;font-weight:700;color:var(--dim)}
+.tbl .tr{border-top:1px solid var(--line2)}
+.tbl .tr:first-child{border-top:0}
+.tbl .tr .t{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px}
+.tbl .tr .s{font:700 15px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;text-align:right}
+.tbl .tr .d{font:700 12.5px ui-monospace,Consolas,monospace;text-align:right}
+.tbl .tr .d.up{color:#1f9d6b}
+.tbl .tr .d.dn{color:#d3626c}
+.tbl .tr .d.flat{color:var(--dim)}
+
+.sec-t{font-size:13px;font-weight:700;letter-spacing:.10em;color:var(--dim);margin:22px 0 10px}
+
+html[data-theme=dark] .chartbox,html[data-theme=dark] .tbl{background:var(--panel);border-color:var(--line)}
+html[data-theme=dark] select{background-color:var(--panel);border-color:var(--line);color:var(--txt)}
+html[data-theme=dark] .tbl .hd{background:#221d31}
+
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .tbl .hd,.tbl .tr{grid-template-columns:1.3fr 1fr .9fr;padding:10px 14px}
+  .tbl .hd .pd,.tbl .tr .d{display:none}
+}
+
+/* ===== 单条成绩卡片 ===== */
+/* ===== 单条成绩卡片 ===== */
+.rc{display:flex;gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:26px;box-shadow:0 4px 24px rgba(80,60,130,.08);position:relative;overflow:hidden}
+.rc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#8b5cf6,#ec4899);opacity:.75}
+.rc .cov{width:148px;height:148px;flex:none;border-radius:16px;object-fit:cover;background:#f1eef8;position:relative}
+.rc .cov.ph{display:flex;align-items:center;justify-content:center;font-size:26px;color:#c9c1dd}
+.rc .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.rc .r1{display:flex;align-items:baseline;gap:10px}
+.rc .r1 .ttl{font-size:26px;font-weight:600;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.rc .r1 .no{font-size:13px;font-weight:700;color:#cdc6dd;flex:none}
+.rc .r2{display:flex;align-items:center;gap:8px}
+.rc .cc{font:700 14px ui-monospace,Consolas,monospace;color:#6b3fa0;
+  background:#f3eefb;border-radius:6px;padding:2px 10px}
+.rc .dif{font-size:13px;letter-spacing:.10em;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.rc .r3{display:flex;align-items:baseline;gap:16px;margin-top:4px}
+.rc .sc{font:700 40px ui-monospace,Consolas,monospace;letter-spacing:.01em;line-height:1.05}
+.rc .cm{font-size:13px;font-weight:700;letter-spacing:.06em;padding:4px 13px;border-radius:6px;flex:none}
+.rc .r4{font-size:14px;color:#8a839c;font-variant-numeric:tabular-nums}
+.rc .r4 .fl{color:#e07a7a}
+.rc .r5{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:3px}
+.rc .dg{font-weight:700;font-variant-numeric:tabular-nums}
+.rc .dg.up{color:#1f9d6b}
+.rc .dg.dn{color:#d3626c}
+.rc .dg.new{color:#b9b0cc;font-weight:600}
+.rc .pot{margin-left:auto;font:700 15px ui-monospace,Consolas,monospace;color:#8b5cf6;
+  background:#f6f1ff;border-radius:8px;padding:4px 12px;flex:none}
+
+/* 判定配色 */
+.cm.pm{background:#efe4fb;color:#7c3aed}
+.cm.fc{background:#e2f6fa;color:#0e90ad}
+.cm.tc{background:#e8edfb;color:#4557b8}
+.cm.nc{background:#eef1f7;color:#5a6b8c}
+.cm.ec{background:#fdf3dd;color:#a97a12}
+.cm.hc{background:#fde8f1;color:#b02f74}
+.cm.tl{background:#f8e6e8;color:#c0414b}
+
+@media(max-width:640px){
+  .rc{padding:13px;gap:12px}
+  .rc .cov{width:76px;height:76px}
+  .rc .sc{font-size:20px}
+  .rc .r1 .ttl{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <img class="pageheadbg" src="off/hero_s.webp" alt="" fetchpriority="high" decoding="async">
+  <div class="pageheadnav">
+    <img class="pageheadlogo" src="off/logo.png" alt="ARCAEA">
+    <ul><li><a href="index.html">成绩查询</a></li><li><a href="https://arcaea.lowiro.com/zh/song_ranking/paid" target="_blank" rel="noopener">曲目</a></li><li><a href="rank.html">排行</a></li><li><a href="recent.html">最近</a></li><li class="on">轨迹</li><li class="on">轨迹</li><li><a href="tool.html">提取工具</a></li></ul>
+  </div>
+  <div class="hex"><b>成绩轨迹</b><small>SCORE HISTORY</small></div>
+</div>
+
+<div class="wrap">
+  <div class="traj-head">
+    <span class="lb">曲目</span>
+    <select id="song"><option value="">—— 载入中 ——</option></select>
+    <span class="lb">难度</span>
+    <select id="diff"><option value="">全部</option></select>
+  </div>
+  <p class="note" id="note">正在读取本地存档…</p>
+
+  <div class="chartbox">
+    <canvas id="chart" width="880" height="330"></canvas>
+    <div class="empty hide" id="empty">还没有足够的数据喵<br>每次用工具提取成绩都会自动存一份快照，攒够两次就能看到曲线</div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="sec-t">原始记录</div>
+  <div class="tbl">
+    <div class="hd"><span>时间</span><span class="s">分数</span><span>潜力</span><span class="pd">较上次</span></div>
+    <div id="rows"></div>
+  </div>
+
+  <div class="pgfoot">
+    <span>成绩轨迹 · 数据来自本地快照存档</span>
+    <div class="fa" style="margin-top:6px">v2.7.16 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+  </div>
+</div>
+
+<button class="tgBtn" id="themeBtn" title="切换明暗">☾</button>
+<span class="tgTip" id="themeTip">切换明暗</span>
+
+<script>
+/* ================= 成绩轨迹 ================= */
+var CONST_FIX = 0.4;
+var SNAPS = [];      /* [{file, at, rows:[{id,diff,song,score,pot}]}] */
+var SERIES = [];     /* 当前曲目的点 [{at, score, pot}] */
+var SONG = {};       /* id -> {name, difficulties:{}} */
+
+function $(s){ return document.querySelector(s); }
+
+function pot(cc, sc){
+  if (sc >= 10000000) return cc + 2;
+  if (sc >= 9800000)  return cc + 1 + (sc - 9800000) / 200000;
+  return Math.max(0, cc - (9800000 - sc) / 300000);
+}
+function fmtScore(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+/* snap_20261129-111259.csv -> Date */
+function parseAt(name){
+  var m = String(name).match(/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+}
+function fmtAt(d){
+  if (!d) return '—';
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+         ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+function parseCSV(text){
+  var s = String(text || '').replace(/^\uFEFF/, '');
+  var lines = s.split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if (!lines.length) return [];
+  var head = lines[0].split(',').map(function(h){ return h.trim().toLowerCase(); });
+  var ix = {};
+  head.forEach(function(h, i){ ix[h] = i; });
+  var out = [];
+  for (var n = 1; n < lines.length; n++){
+    var c = lines[n].split(',');
+    if (c.length < 3) continue;
+    var id = (c[ix.song] || '').trim();
+    if (!id) continue;
+    var diff = (c[ix.diff] || '').trim();
+    var cc = parseFloat(c[ix.const]) || 0;
+    var sc = parseInt(c[ix.score], 10) || 0;
+    out.push({ id: id, diff: diff, cc: cc + CONST_FIX, score: sc,
+               pot: pot(cc + CONST_FIX, sc) });
+  }
+  return out;
+}
+
+function api(p){
+  return fetch(p, { method: 'GET' })
+    .then(function(r){ return r.json(); })
+    .catch(function(){ return { ok: false }; });
+}
+
+/* ---------- 载入 ---------- */
+function load(){
+  api('/api/history').then(function(v){
+    if (!v || !v.ok || !v.list || !v.list.length){
+      $('#note').textContent = '还没有存档喵 —— 打开提取工具点一次「一键同步并提取」，之后每次提取都会自动存一份快照。';
+      $('#empty').classList.remove('hide');
+      $('#song').innerHTML = '<option value="">—— 没有记录 ——</option>';
+      return;
+    }
+    $('#note').textContent = '共 ' + v.list.length + ' 份快照 · 保存在 ' + (v.dir || '') ;
+    var jobs = v.list.map(function(it){
+      return api('/api/history?file=' + encodeURIComponent(it.file)).then(function(r){
+        var rows = (r && r.ok) ? parseCSV(r.csv) : [];
+        return { file: it.file, at: parseAt(it.file), rows: rows };
+      });
+    });
+    return Promise.all(jobs).then(function(arr){
+      SNAPS = arr.filter(function(x){ return x.rows.length; })
+        .sort(function(a, b){ return (a.at ? a.at.getTime() : 0) - (b.at ? b.at.getTime() : 0); });
+      build();
+    });
+  });
+}
+
+/* ---------- 汇总 ---------- */
+function build(){
+  var cnt = {}, names = {};
+  SNAPS.forEach(function(sn){
+    sn.rows.forEach(function(r){
+      var k = r.id + '|' + r.diff;
+      cnt[k] = (cnt[k] || 0) + 1;
+      if (!names[r.id]) names[r.id] = r.id;
+    });
+  });
+  SONG = {};
+
+  var opts = [], seen = {};
+  SNAPS.forEach(function(sn){
+    sn.rows.forEach(function(r){
+      var k = r.id + '|' + r.diff;
+      if (cnt[k] < 2) return;             /* 至少要出现两次才有轨迹 */
+      var key = r.id;
+      if (!seen[key]){ seen[key] = 1; opts.push({ id: r.id, n: cnt[k] }); }
+      else { opts.filter(function(o){ return o.id === key; })[0].n += 0; }
+    });
+  });
+
+  /* 按出现次数排序，多的在前 */
+  var countOf = {};
+  opts.forEach(function(o){ countOf[o.id] = (countOf[o.id] || 0) + o.n; });
+  opts.sort(function(a, b){ return (countOf[b.id] || 0) - (countOf[a.id] || 0); });
+
+  var sel = $('#song');
+  if (!opts.length){
+    sel.innerHTML = '<option value="">—— 数据不足 ——</option>';
+    $('#empty').classList.remove('hide');
+    $('#empty').innerHTML = '还没有曲目攒够两次记录喵<br>再提取几次，同一首歌的成绩变化就能画出来了';
+    $('#note').textContent = '共 ' + SNAPS.length + ' 份快照，但还没有任何一首曲子出现两次以上。';
+    return;
+  }
+  var cur = sel.value;
+  sel.innerHTML = opts.map(function(o){
+    var nm = names[o.id] || o.id;
+    return '<option value="' + o.id + '">' + nm + '</option>';
+  }).join('');
+  if (cur && opts.some(function(o){ return o.id === cur; })) sel.value = cur;
+  pickDiffs(sel.value);
+}
+
+function pickDiffs(id){
+  var diffs = [], seen = {};
+  SNAPS.forEach(function(sn){
+    sn.rows.forEach(function(r){
+      if (r.id === id && !seen[r.diff]){ seen[r.diff] = 1; diffs.push(r.diff); }
+    });
+  });
+  var order = { Past: 0, Present: 1, Future: 2, Beyond: 3, Eternal: 4 };
+  diffs.sort(function(a, b){ return (order[a] == null ? 9 : order[a]) - (order[b] == null ? 9 : order[b]); });
+  var ds = $('#diff'), prev = ds.value;
+  ds.innerHTML = diffs.map(function(d){ return '<option value="' + d + '">' + d + '</option>'; }).join('');
+  if (prev && diffs.indexOf(prev) >= 0) ds.value = prev;
+  collect();
+}
+
+function collect(){
+  var id = $('#song').value, diff = $('#diff').value;
+  SERIES = [];
+  SNAPS.forEach(function(sn){
+    var hit = null;
+    sn.rows.forEach(function(r){ if (r.id === id && r.diff === diff) hit = r; });
+    if (hit) SERIES.push({ at: sn.at, score: hit.score, pot: hit.pot });
+  });
+  draw();
+  renderStats();
+  renderRows();
+}
+
+/* ---------- 画图（只用分数）---------- */
+function draw(){
+  var cv = $('#chart'), dpr = window.devicePixelRatio || 1;
+  var CW = cv.clientWidth || 880, CH = 330;
+  cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
+  cv.style.height = CH + 'px';
+  var g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, CW, CH);
+
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var C_TXT  = dark ? '#ece8f6' : '#2b2733';
+  var C_DIM  = dark ? '#9a93ad' : '#938fa0';
+  var C_GRID = dark ? '#2c2540' : '#f0edf7';
+  var C_LINE = dark ? '#a78bfa' : '#6b3fa0';
+  var C_PINK = dark ? '#f472b6' : '#d3459a';
+
+  var L = 74, R = 26, T = 26, B = 46;
+  var W = CW - L - R, H = CH - T - B;
+
+  if (SERIES.length < 1){
+    $('#empty').classList.remove('hide');
+    return;
+  }
+  $('#empty').classList.add('hide');
+
+  var lo = Infinity, hi = -Infinity;
+  SERIES.forEach(function(p){ if (p.score < lo) lo = p.score; if (p.score > hi) hi = p.score; });
+  if (hi === lo){ hi = lo + 10000; lo = lo - 10000; }
+  var pad = Math.max(2000, Math.round((hi - lo) * 0.22));
+  lo = Math.max(0, lo - pad); hi = hi + pad;
+
+  /* 网格 */
+  g.font = '500 11px ui-monospace,Consolas,monospace';
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  var N = 4;
+  for (var i = 0; i <= N; i++){
+    var y = T + H - (H * i / N);
+    var v = lo + (hi - lo) * i / N;
+    g.strokeStyle = C_GRID; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(L, y); g.lineTo(CW - R, y); g.stroke();
+    g.fillStyle = C_DIM;
+    g.fillText(fmtScore(v), L - 12, y);
+  }
+
+  function X(i){
+    if (SERIES.length === 1) return L + W / 2;
+    return L + W * i / (SERIES.length - 1);
+  }
+  function Y(v){ return T + H - H * (v - lo) / (hi - lo); }
+
+  /* 面积 */
+  var grad = g.createLinearGradient(0, T, 0, T + H);
+  grad.addColorStop(0, dark ? 'rgba(167,139,250,.30)' : 'rgba(139,92,246,.22)');
+  grad.addColorStop(1, dark ? 'rgba(244,114,182,.02)' : 'rgba(211,69,154,.02)');
+  g.beginPath();
+  SERIES.forEach(function(p, i){ var x = X(i), y = Y(p.score); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.lineTo(X(SERIES.length - 1), T + H); g.lineTo(X(0), T + H); g.closePath();
+  g.fillStyle = grad; g.fill();
+
+  /* 折线 */
+  var lg = g.createLinearGradient(L, 0, CW - R, 0);
+  lg.addColorStop(0, C_LINE); lg.addColorStop(1, C_PINK);
+  g.beginPath();
+  SERIES.forEach(function(p, i){ var x = X(i), y = Y(p.score); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.strokeStyle = lg; g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+
+  /* 点 */
+  SERIES.forEach(function(p, i){
+    var x = X(i), y = Y(p.score);
+    g.beginPath(); g.arc(x, y, 5.5, 0, Math.PI * 2);
+    g.fillStyle = dark ? '#1b1727' : '#fff'; g.fill();
+    g.strokeStyle = C_PINK; g.lineWidth = 2.6; g.stroke();
+  });
+
+  /* 最新分数标签 */
+  var last = SERIES[SERIES.length - 1];
+  var lx = X(SERIES.length - 1), ly = Y(last.score);
+  g.font = '700 13px ui-monospace,Consolas,monospace';
+  g.textAlign = 'right'; g.textBaseline = 'bottom';
+  g.fillStyle = C_TXT;
+  g.fillText(fmtScore(last.score), lx, ly - 12);
+
+  /* X 轴 */
+  g.font = '500 11px ui-monospace,Consolas,monospace';
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = C_DIM;
+  var step = Math.max(1, Math.ceil(SERIES.length / 6));
+  SERIES.forEach(function(p, i){
+    if (i % step && i !== SERIES.length - 1) return;
+    var d = p.at;
+    var lbl = d ? (pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())) : '#' + (i + 1);
+    g.fillText(lbl, X(i), T + H + 12);
+  });
+}
+
+function renderStats(){
+  var box = $('#stats');
+  if (!SERIES.length){ box.innerHTML = ''; return; }
+  var first = SERIES[0], last = SERIES[SERIES.length - 1];
+  var d = last.score - first.score;
+  var cls = d > 0 ? 'up' : (d < 0 ? 'dn' : '');
+  var sign = d > 0 ? '+' : '';
+  box.innerHTML =
+    '<div class="it"><div class="k">最新分数</div><div class="v">' + fmtScore(last.score) + '</div></div>' +
+    '<div class="it"><div class="k">潜力值</div><div class="v">' + last.pot.toFixed(3) + '</div></div>' +
+    '<div class="it"><div class="k">记录次数</div><div class="v">' + SERIES.length + '</div></div>' +
+    '<div class="it"><div class="k">总变化</div><div class="v ' + cls + '">' + sign + fmtScore(d) + '</div></div>';
+}
+
+function renderRows(){
+  var box = $('#rows');
+  if (!SERIES.length){ box.innerHTML = ''; return; }
+  var arr = [];
+  for (var i = SERIES.length - 1; i >= 0; i--){
+    var p = SERIES[i];
+    var prev = i > 0 ? SERIES[i - 1] : null;
+    var d = prev ? p.score - prev.score : null;
+    arr.push('<div class="tr">' +
+      '<span class="t">' + fmtAt(p.at) + '</span>' +
+      '<span class="s">' + fmtScore(p.score) + '</span>' +
+      '<span>' + p.pot.toFixed(3) + '</span>' +
+      '<span class="d ' + (d == null ? 'flat' : (d > 0 ? 'up' : (d < 0 ? 'dn' : 'flat'))) + '">' +
+        (d == null ? '—' : ((d > 0 ? '+' : '') + fmtScore(d))) + '</span>' +
+    '</div>');
+  }
+  box.innerHTML = arr.join('');
+}
+
+/* ---------- 明暗 ---------- */
+function paintTheme(){
+  var t = 'light';
+  try { t = localStorage.getItem('arcaea_theme') || 'light'; } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t);
+  var b = $('#themeBtn');
+  if (b) b.textContent = (t === 'dark') ? '☀' : '☾';
+  if (SERIES.length) draw();
+}
+function arcaeaToggleTheme(){
+  var t = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
+  try { localStorage.setItem('arcaea_theme', t); } catch (e) {}
+  paintTheme();
+}
+window.arcaeaToggleTheme = arcaeaToggleTheme;
+
+function wire(){
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    while (el && el !== document){
+      if (el.id === 'themeBtn' || (el.className && String(el.className).indexOf('tgBtn') >= 0)){
+        e.preventDefault(); arcaeaToggleTheme(); return;
+      }
+      el = el.parentNode;
+    }
+  }, false);
+  $('#song').addEventListener('change', function(){ pickDiffs($('#song').value); });
+  $('#diff').addEventListener('change', collect);
+  window.addEventListener('resize', function(){ if (SERIES.length) draw(); });
+  paintTheme();
+  load();
+}
+
+paintTheme();
+if (document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', wire); }
+else { wire(); }
+</script>
+</body>
+</html>

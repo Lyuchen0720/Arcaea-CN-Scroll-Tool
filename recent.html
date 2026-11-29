@@ -157,7 +157,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
   <img class="pageheadbg" src="off/hero_s.webp" alt="" fetchpriority="high" decoding="async">
   <div class="pageheadnav">
     <img class="pageheadlogo" src="off/logo.png" alt="ARCAEA">
-    <ul><li><a href="index.html">成绩查询</a></li><li><a href="https://arcaea.lowiro.com/zh/song_ranking/paid" target="_blank" rel="noopener">曲目</a></li><li><a href="rank.html">排行</a></li><li class="on">最近</li><li><a href="tool.html">提取工具</a></li></ul>
+    <ul><li><a href="index.html">成绩查询</a></li><li><a href="https://arcaea.lowiro.com/zh/song_ranking/paid" target="_blank" rel="noopener">曲目</a></li><li><a href="rank.html">排行</a></li><li class="on">最近</li><li><a href="history.html">轨迹</a></li><li><a href="tool.html">提取工具</a></li></ul>
   </div>
   <div class="hex"><b>最近成绩</b><small>RECENT SCORES</small></div>
 </div>
@@ -174,7 +174,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v2.7.15）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v2.7.16）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -309,7 +309,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v2.7.15 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v2.7.16 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -320,7 +320,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.7.15 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.7.16 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -931,14 +931,37 @@ function boot(){
   });
 }
 boot();
-document.getElementById('themeBtn').onclick = function(){
-  var t = (localStorage.getItem('arcaea_theme') === 'dark') ? 'light' : 'dark';
+
+/* 明暗切换：挂到 window 上，用 document 级委托兜底。
+   以前是直接写 document.getElementById('themeBtn').onclick，
+   一旦上面的 boot() 里抛了异常，这行就永远执行不到，按钮就成了死的。 */
+function arcaeaToggleTheme(){
+  var t = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
   try { localStorage.setItem('arcaea_theme', t); } catch(e){}
   paintTheme();
-};
-paintTheme();
+}
+function arcaeaWireTheme(){
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    while (el && el !== document){
+      if (el.id === 'themeBtn' || (el.className && String(el.className).indexOf('tgBtn') >= 0)){
+        e.preventDefault();
+        arcaeaToggleTheme();
+        return;
+      }
+      el = el.parentNode;
+    }
+  }, false);
+  paintTheme();
+}
+window.arcaeaToggleTheme = arcaeaToggleTheme;
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', arcaeaWireTheme);
+} else {
+  arcaeaWireTheme();
+}
 </script>
-<div class="pgfoot">v2.7.15<span class="sep">·</span><a href="index.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="tool.html">提取工具</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v2.7.16<span class="sep">·</span><a href="index.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="tool.html">提取工具</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 /* 本地版（exe 里的服务）：/index.html 是提取器页，查分页在 /site。
    线上 GitHub Pages 没有这个判断，链接照原样走。 */

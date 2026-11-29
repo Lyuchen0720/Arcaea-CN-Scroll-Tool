@@ -474,6 +474,25 @@ function paintBg(G, W, H, t){
 }
 
 /* 标题栏，固定占 96。白纸主题下是「渐变衬线 ARCAEA + 国服成绩」，和网页头部同一套。 */
+/* 右上角「生成时间」戳
+   三种模板（竖版 / 横版 / 曲绘墙）共用，分别在各自的头部调用一次。
+   d 是 Date 对象，传不进来就用当前时间。 */
+function f_drawStamp(G, W, PAD, yBottom, opt){
+  var c = G.c, s = G.s, light = G_isLight(G), T = G_theme(G);
+  opt = opt || {};
+  var d = opt.at ? new Date(opt.at) : new Date();
+  var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
+  var stamp = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate())
+            + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+  c.save();
+  c.textAlign = 'right';
+  c.textBaseline = 'alphabetic';
+  c.font = '500 ' + (12 * s).toFixed(1) + 'px "Consolas","Menlo",monospace';
+  c.fillStyle = light ? T.dim2 : 'rgba(196,181,253,.62)';
+  c.fillText(stamp, W - PAD, yBottom);
+  c.restore();
+}
+
 function f_drawHead(G, W, PAD, opt){
   var c = G.c, s = G.s, T = G_theme(G), light = G_isLight(G);
   var big = (opt.big || 42) * s, y = 30;
@@ -864,6 +883,7 @@ function renderPortrait(G, W, H, d, imgs, opts){
   G.c.textAlign = 'left';
   var y = 30;
   f_drawHead(G, W, PAD, { sub: 'BEST 30 + RECENT 10' });
+  f_drawStamp(G, W, PAD, 30 + 74, opts);     /* 右上角：生成时间 */
   y += 96;
 
   if (me){
@@ -916,6 +936,7 @@ function renderWide(G, d, imgs, opts){
   c.textBaseline = 'top';
   c.textAlign = 'left';
   f_drawHead(G, W, PAD, { big: 46, sub: 'BEST 30', badge: '国服 · 本地成绩提取' });
+  f_drawStamp(G, W, PAD, 30 + 78, opts);     /* 右上角：生成时间 */
 
   var LW = 404, LX = PAD, LY = 140, LH = H - LY - 84;
   f_drawCard(G, LX, LY, LW, LH);
@@ -1062,6 +1083,7 @@ function renderWall(G, W, H, d, imgs, opts){
   c.textAlign = 'left';
   var y = 30;
   f_drawHead(G, W, PAD, { sub: 'BEST 30 · CURTAIN WALL' });
+  f_drawStamp(G, W, PAD, 30 + 74, opts);     /* 右上角：生成时间 */
   y += 96;
   if (d.me){
     f_drawProfile(G, PAD, y, W - PAD * 2, 132, d.me);
@@ -1129,7 +1151,8 @@ async function buildScoreImage(opt){
   cv.height = Math.max(1, Math.round(S.H));
   var G = G_make(cv, 1, 1);
   G.logo = got[1];
-  drawTemplate(G, tpl, S.W, S.H, d, imgs, { theme: opt.theme || ThGet() });
+  drawTemplate(G, tpl, S.W, S.H, d, imgs,
+    { theme: opt.theme || ThGet(), at: opt.at || new Date() });
   return cv;
 }
 
@@ -1148,7 +1171,8 @@ function buildScaled(opt){
     var G = G_make(cv, k, 1);
     G.logo = got[1];
     got[0].charImg = got[2];
-    drawTemplate(G, tpl, S.W, S.H, d, got[0], { theme: opt.theme || ThGet() });
+    drawTemplate(G, tpl, S.W, S.H, d, got[0],
+      { theme: opt.theme || ThGet(), at: opt.at || new Date() });
     return cv;
   });
 }
