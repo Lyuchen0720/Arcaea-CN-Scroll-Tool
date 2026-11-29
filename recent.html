@@ -127,6 +127,7 @@ button.p:hover{filter:brightness(1.08)}
 .cm.pm{background:#efe4fb;color:#7c3aed}
 .cm.fc{background:#e2f6fa;color:#0e90ad}
 .cm.tc{background:#e8edfb;color:#4557b8}
+.cm.nc{background:#eef1f7;color:#5a6b8c}
 .cm.ec{background:#fdf3dd;color:#a97a12}
 .cm.hc{background:#fde8f1;color:#b02f74}
 .cm.tl{background:#f8e6e8;color:#c0414b}
@@ -173,7 +174,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v2.7.12）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v2.7.13）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -209,11 +210,14 @@ function pot(cc, sc){
 
 function cmOf(t){
   var s = String(t || '');
+  /* 数字（0-7）先翻成文字，兼容老数据 */
+  if (/^\d+$/.test(s)) s = CLEAR_NAME[parseInt(s, 10)] || s;
   if (/pure memory|^pm$/i.test(s)) return {k:'pm', t:'PURE MEMORY'};
   if (/full recall|^fc$/i.test(s)) return {k:'fc', t:'FULL RECALL'};
   if (/easy clear|^ec$/i.test(s))  return {k:'ec', t:'EASY CLEAR'};
   if (/hard clear|^hc$/i.test(s))  return {k:'hc', t:'HARD CLEAR'};
   if (/track lost|^tl$/i.test(s))  return {k:'tl', t:'TRACK LOST'};
+  if (/normal clear|^nc$/i.test(s)) return {k:'nc', t:'NORMAL CLEAR'};
   if (/track complete|^tc$|clear/i.test(s)) return {k:'tc', t:'TRACK COMPLETE'};
   return {k:'tc', t: s || '—'};
 }
@@ -305,7 +309,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v2.7.12 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v2.7.13 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -316,7 +320,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.7.12 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.7.13 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -334,8 +338,25 @@ function byRecent(a, b){
    它是「最后一次游玩」，不管这次有没有破纪录。拿它来选就对上了。 */
 var PICK = null;   // {id, diff, score, time}
 /* clear_type 的数字含义，跟 core.py 的 CLEAR 表对齐 */
-var CLEAR_NAME = ['Track Lost', 'Normal Clear', 'Full Recall', 'Pure Memory',
-                  'Easy Clear', 'Hard Clear', 'Track Complete', 'Pure Memory'];
+var CLEAR_NAME = ['Track Lost', 'Track Complete', 'Full Recall', 'Pure Memory',
+                  'Easy Clear', 'Hard Clear'];
+/* 接口给的是数字（0-7），页面的 cmOf() 只认文字，必须先翻。
+   拿不到 clear_type 时按判定推：有 LOST=Track Lost，全 PURE=Pure Memory，
+   有 FAR 无 LOST=Full Recall。 */
+function guessClear(pure, far, lost){
+  if ((lost || 0) > 0) return 'Track Lost';
+  if ((far || 0) === 0 && (pure || 0) > 0) return 'Pure Memory';
+  return 'Full Recall';
+}
+function clearNameOf(ct, pure, far, lost){
+  if (ct != null && ct !== '') {
+    if (typeof ct === 'number') return CLEAR_NAME[ct] || 'Track Complete';
+    var s2 = String(ct).trim();
+    if (/^\d+$/.test(s2)) return CLEAR_NAME[parseInt(s2, 10)] || 'Track Complete';
+    return s2;                       /* 已经是文字 */
+  }
+  return guessClear(pure, far, lost);
+}
 
 
 function pickFromRecent(me){
@@ -353,7 +374,7 @@ function pickFromRecent(me){
     pure: (s.perfect_count != null ? s.perfect_count : (s.shiny_perfect_count || 0)),
     far: s.near_count || 0,
     lost: s.miss_count || 0,
-    clear: (s.clear_type != null ? s.clear_type : 6),
+    clear: clearNameOf(s.clear_type, s.perfect_count, s.near_count, s.miss_count),
     ts: tp ? Math.floor(tp / 1000) : 0,
     time: tp ? new Date(tp).toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-') : ''
   };
@@ -394,7 +415,7 @@ function pickToRow(pk, sm){
     pure: pk.pure || 0,
     far: pk.far || 0,
     lost: pk.lost || 0,
-    clear: (pk.clear == null ? 6 : pk.clear),
+    clear: (pk.clear != null ? pk.clear : 'Track Complete'),
     sig: '',
     ts: pk.ts || 0,
     date: pk.time || ''
@@ -901,7 +922,7 @@ document.getElementById('themeBtn').onclick = function(){
 };
 paintTheme();
 </script>
-<div class="pgfoot">v2.7.12<span class="sep">·</span><a href="index.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="tool.html">提取工具</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v2.7.13<span class="sep">·</span><a href="index.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="tool.html">提取工具</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 /* 本地版（exe 里的服务）：/index.html 是提取器页，查分页在 /site。
    线上 GitHub Pages 没有这个判断，链接照原样走。 */
