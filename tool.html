@@ -53,6 +53,16 @@ ol.steps b{color:var(--txt)}
 dl.faq{margin:0}
 dl.faq dt{font-size:13.5px;font-weight:600;margin:16px 0 5px}
 dl.faq dd{margin:0;font-size:12.8px;color:#736d82;line-height:1.8}
+.tutlink{display:flex;align-items:center;gap:18px;margin:18px 0 0;padding:16px 20px;
+  background:var(--soft);border:1px solid var(--line);border-radius:14px;text-decoration:none;transition:.18s}
+.tutlink:hover{border-color:var(--pink);box-shadow:0 6px 22px rgba(211,69,154,.13);transform:translateY(-1px)}
+.tutlink .thumb{flex:none;width:70px;height:70px;border-radius:10px;overflow:hidden;
+  border:1px solid var(--line);background:#fff;display:block}
+.tutlink .thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.tutlink .vm{flex:1;min-width:0}
+.tutlink .vm b{display:block;font-size:15px;color:var(--txt);margin-bottom:4px}
+.tutlink .vm small{font-size:12px;color:var(--dim)}
+.tutlink .go{flex:none;font-size:13px;font-weight:700;color:var(--pink)}
 .vid{display:flex;align-items:center;gap:16px;margin:18px 0 0;padding:16px 20px;background:var(--soft);border:1px solid var(--line);border-radius:14px;text-decoration:none;transition:.18s}
 .vid:hover{border-color:var(--pink);box-shadow:0 6px 22px rgba(211,69,154,.13);transform:translateY(-1px)}
 .vid .play{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:linear-gradient(135deg,#8b5cf6,#ec4899)}
@@ -68,7 +78,7 @@ dl.faq dd{margin:0;font-size:12.8px;color:#736d82;line-height:1.8}
 .tnav li.on{border-bottom-color:var(--pink)}
 .tnav a{color:inherit;text-decoration:none}
 .tnav a:hover{color:var(--pink)}
-/* 页面中下部左右两侧的「光」与「对立」立绘（v2.7.14）
+/* 页面中下部左右两侧的「光」与「对立」立绘（v2.7.15）
    只在够宽的屏幕上出现，窄屏自动隐藏，绝不压住正文。 */
 .pairfx{position:relative;height:0}
 /* 两张立绘都按「统一高度」缩放：光 731x900、对立 539x899 宽度差很多，
@@ -139,6 +149,17 @@ footer a:hover{color:var(--pink)}
     蓝奏云密码 <b style="color:var(--pink)">3t5r</b> · 单文件版约 57 MB（565 张曲绘 + 145 张搭档立绘都打在里面了），双击即用 · 「加速下载」走 ghfast.top 镜像，国内直连更快 · 需要 <b>Windows 10/11</b> · 首次运行会请求管理员权限（读模拟器需要）
   </div>
 
+  <h2 class="sec">教程</h2>
+
+  <a class="tutlink" href="tutorial.png" target="_blank" rel="noopener" id="tutLink">
+    <span class="thumb"><img src="tutorial.png" alt="图文教程长图"></span>
+    <span class="vm">
+      <b>图文教程 · 一张长图看完</b>
+      <small>装模拟器 → 提取 → 查分 → 出图，全程带截图标注 · 点开看完整长图</small>
+    </span>
+    <span class="go">查看 ↗</span>
+  </a>
+
   <h2 class="sec">视频教程</h2>
   <a class="vid" href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">
     <span class="play">▶</span>
@@ -196,7 +217,7 @@ footer a:hover{color:var(--pink)}
     <div><a href="./">成绩查询页</a> · <a href="rank.html">难度排行</a> ·
       <a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool">GitHub 仓库</a></div>
     <div>作者 Lyuchen0720 · 曲绘与素材版权归 lowiro 所有，仅用于曲目识别</div>
-    <div style="font-size:11px;opacity:.6;margin-top:4px">v2.7.14</div>
+    <div style="font-size:11px;opacity:.6;margin-top:4px">v2.7.15</div>
   </footer>
 
 </div>
