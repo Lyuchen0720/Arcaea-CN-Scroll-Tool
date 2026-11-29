@@ -107,6 +107,13 @@
   .stage img{display:block;width:100%;height:auto}
   .stage .ph{color:#6b6178;font-size:13px;padding:64px 20px;text-align:center;line-height:1.9}
   .stage .ph b{color:#a79bc0;display:block;font-size:15px;margin-bottom:6px}
+  .cap{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    flex-wrap:wrap;margin-top:12px}
+  .cap .meta-row{margin:0;flex:1;min-width:0}
+  .cap .acts{display:flex;gap:8px;flex-shrink:0}
+  .cap .acts button{padding:8px 16px;font-size:13px}
+  .cap .acts button[disabled]{opacity:.4}
+  .thumb{display:block;width:100%;height:auto}
   .spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.16);
         border-top-color:#d3459a;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 14px}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -156,11 +163,17 @@
     <div class="stage" id="stage">
       <div class="ph"><b>还没有选择谱面</b>在上方挑一首曲子，再选难度，就会在这里出图</div>
     </div>
-    <div class="meta-row" id="metaRow"></div>
+    <div class="cap">
+      <div class="meta-row" id="metaRow"></div>
+      <div class="acts">
+        <button id="dlBtn" disabled>导出图片</button>
+        <button id="openBtn" class="ghost" disabled>新窗口打开</button>
+      </div>
+    </div>
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v2.8.13</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v2.8.14</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="index.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -255,6 +268,46 @@
     bar.innerHTML = html || '<span class="note">这首曲子没有可用谱面</span>';
   }
 
+  var IMG_URL = '', IMG_NAME = '';
+
+  function saveBlob(blob, name){
+    if (window.navigator && window.navigator.msSaveOrOpenBlob){
+      window.navigator.msSaveOrOpenBlob(blob, name); return;
+    }
+    var a = document.createElement('a');
+    var u = URL.createObjectURL(blob);
+    a.href = u; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 1200);
+  }
+
+  function safeName(s){
+    return String(s || 'chart.png').replace(/[\/:*?"<>|]+/g, '_');
+  }
+
+  function wireActs(){
+    var dl = $('#dlBtn'), op = $('#openBtn');
+    if (dl) dl.addEventListener('click', function(){
+      if (!IMG_URL) return;
+      var btn = this, old = btn.textContent;
+      btn.disabled = true; btn.textContent = '准备中…';
+      fetch(IMG_URL).then(function(r){
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.blob();
+      }).then(function(b){
+        saveBlob(b, safeName(IMG_NAME));
+        btn.textContent = '已保存';
+        setTimeout(function(){ btn.textContent = old; btn.disabled = false; }, 1400);
+      }).catch(function(e){
+        btn.textContent = '失败：' + (e.message || e);
+        setTimeout(function(){ btn.textContent = old; btn.disabled = false; }, 2200);
+      });
+    });
+    if (op) op.addEventListener('click', function(){
+      if (IMG_URL) window.open(IMG_URL, '_blank');
+    });
+  }
+
   function stage(info, html){
     var st = $('#stage');
     st.innerHTML = html;
@@ -278,7 +331,11 @@
     img.onload = function(){
       setBusy(false);
       stage({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] || '') }, '');
-      $('#stage').innerHTML = '<img src="' + url + '" alt="">';
+      $('#stage').innerHTML = '<img src="' + url + '" alt="" class="thumb">';
+      IMG_URL = url;
+      IMG_NAME = (s.title || s.id) + ' - ' + DIFF_NAME[d] + '.png';
+      $('#dlBtn').disabled = false;
+      $('#openBtn').disabled = false;
       var m = $('#metaRow');
       m.innerHTML = '<span>难度 <b>' + DIFF_NAME[d] + '</b></span>'
         + '<span>定数 <b>' + esc(s.cc[d] || '-') + '</b></span>'
@@ -296,6 +353,9 @@
       }
       stage({ title: s.title, sub: '' }, '<div class="ph">' + msg + '</div>');
       $('#metaRow').innerHTML = '';
+      IMG_URL = ''; IMG_NAME = '';
+      $('#dlBtn').disabled = true;
+      $('#openBtn').disabled = true;
     };
     img.src = url;
   }
@@ -361,11 +421,17 @@
       PACKS = d.packs || PACKS;
       build(d.songs || []);
       if (d.ver){ var v = document.getElementById('verTag'); if (v) v.textContent = 'v' + d.ver; }
+      // 自动选第一首有谱面的歌，省得每次都要点
+      for (var i = 0; i < ALL.length; i++){
+        var f = ALL[i].files || {};
+        if (Object.keys(f).some(function(k){ return f[k]; })){ pick(ALL[i].id); break; }
+      }
     })
     .catch(function(e){
       document.getElementById('songs').innerHTML =
         '<div class="note">曲库加载失败了喵：' + esc(String(e && e.message || e)) + '</div>';
     });
+  wireActs();
 })();
 </script>
 </body>
