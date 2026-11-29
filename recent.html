@@ -173,7 +173,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v2.7.11）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v2.7.12）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -305,7 +305,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v2.7.11 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v2.7.12 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -316,7 +316,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.7.11 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.7.12 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -349,6 +349,12 @@ function pickFromRecent(me){
     id: String(s.song_id),
     diff: s.difficulty,
     score: parseInt(s.score, 10) || 0,
+    shiny: s.shiny_perfect_count || 0,
+    pure: (s.perfect_count != null ? s.perfect_count : (s.shiny_perfect_count || 0)),
+    far: s.near_count || 0,
+    lost: s.miss_count || 0,
+    clear: (s.clear_type != null ? s.clear_type : 6),
+    ts: tp ? Math.floor(tp / 1000) : 0,
     time: tp ? new Date(tp).toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-') : ''
   };
 }
@@ -370,8 +376,36 @@ function rowOfPick(rows, pk){
 
 /* CSV 那条是「历史最高分」，服务端那条才是「这一次」。拿服务端的数字覆盖，
    卡片才是主人刚打出来的样子。潜力按本曲定数重算，日期用服务端的游玩时间。 */
-function applyPick(row, pk){
-  if (!row || !pk) return row;
+/* CSV 里还没这首（刚打完、还没重新提取）时，直接用服务端那条拼一张卡片。
+   定数从 songmap 里找，找不到就按 0 处理（潜力会偏，但至少能看见）。 */
+function pickToRow(pk, sm){
+  if (!pk) return null;
+  var info = (sm && sm[pk.id]) || (typeof SONG !== 'undefined' && SONG[pk.id]) || {};
+  var d = info.difficulties || {};
+  var cc = d[String(pk.diff)];
+  var ccv = (cc == null) ? 0 : cc;
+  var c = {
+    id: pk.id,
+    song: info.title || pk.id,
+    diff: (pk.diff == null ? '' : String(pk.diff)),
+    cc: (cc == null ? '-' : cc),
+    score: pk.score || 0,
+    shiny: pk.shiny || 0,
+    pure: pk.pure || 0,
+    far: pk.far || 0,
+    lost: pk.lost || 0,
+    clear: (pk.clear == null ? 6 : pk.clear),
+    sig: '',
+    ts: pk.ts || 0,
+    date: pk.time || ''
+  };
+  c.pot = pot(ccv + CONST_FIX, c.score);
+  return c;
+}
+
+function applyPick(row, pk, sm){
+  if (!pk) return row;
+  if (!row) return pickToRow(pk, sm);
   var c = {
     id: row.id, song: row.song, diff: row.diff, cc: row.cc,
     score: pk.score || row.score,
@@ -379,7 +413,7 @@ function applyPick(row, pk){
     pure: pk.pure || row.pure,
     far: pk.far || row.far,
     lost: pk.lost || row.lost,
-    clear: pk.clear || row.clear,
+    clear: (pk.clear != null ? pk.clear : row.clear),
     sig: row.sig, ts: row.ts
   };
   c.pot = pot(c.cc, c.score);
@@ -426,7 +460,7 @@ function render(){
   if (!ROWS.length){ noteEl.textContent = '请先进行成绩查询喵 —— 回到「成绩查询」页查一次，或者把 scores.csv 粘进上面的框。'; listEl.innerHTML = ''; return; }
   /* 有服务端「最后一次游玩」就按它选，没有才退回 CSV 按 date 排。 */
   var sorted = ROWS.slice().sort(byRecent);
-  var pk = applyPick(rowOfPick(sorted, PICK), PICK);
+  var pk = applyPick(rowOfPick(sorted, PICK), PICK, SONG);
   var sel = pk ? [pk] : sorted.slice(0, LIMIT);
   var fromServer = !!pk;
   listEl.innerHTML = sel.map(cardHTML).join('');
@@ -524,7 +558,7 @@ window.addEventListener('pagehide', resetSeq);
 
 function exportImage(){
   var allSorted = ROWS.slice().sort(byRecent);
-  var pkRow = applyPick(rowOfPick(allSorted, PICK), PICK);
+  var pkRow = applyPick(rowOfPick(allSorted, PICK), PICK, SONG);
   var sorted = pkRow ? [pkRow] : allSorted.slice(0, LIMIT);
   if (!sorted.length){ $('#note').textContent = '\u6ca1\u6709\u6570\u636e\u53ef\u4ee5\u5bfc\u51fa\u55b5\u3002'; return; }
   var btn = $('#exp'); var old = btn.textContent;
@@ -867,7 +901,7 @@ document.getElementById('themeBtn').onclick = function(){
 };
 paintTheme();
 </script>
-<div class="pgfoot">v2.7.11<span class="sep">·</span><a href="index.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="tool.html">提取工具</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v2.7.12<span class="sep">·</span><a href="index.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="tool.html">提取工具</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 /* 本地版（exe 里的服务）：/index.html 是提取器页，查分页在 /site。
    线上 GitHub Pages 没有这个判断，链接照原样走。 */
