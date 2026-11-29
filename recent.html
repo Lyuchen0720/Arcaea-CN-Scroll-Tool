@@ -174,7 +174,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v2.7.13）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v2.7.14）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -309,7 +309,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v2.7.13 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v2.7.14 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -320,7 +320,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.7.13 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.7.14 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -617,6 +617,18 @@ function exportImage(){
   loadImg(recentJacketSrc(r.id)).then(function(im){
     var title = r.song || (SONG[r.id] && SONG[r.id].title) || r.id;
     var cm = cmOf(r.clear), col = CM_COLOR[cm.k] || CM_COLOR.tc;
+    /* PM / FR 要看判定：全 PURE 才算 PM。
+       CSV 里有判定就以判定为准（clear 列老数据可能是 Track Complete），
+       没判定数据才信 clear 列。 */
+    var hasJ = (typeof r.pure === 'number') && (typeof r.far === 'number')
+               && (typeof r.lost === 'number') && ((r.pure + r.far + r.lost) > 0);
+    if (hasJ){
+      if (r.lost === 0){
+        cm = (r.far === 0) ? cmOf('Pure Memory') : cmOf('Full Recall');
+        if (r.far === 0 && r.pure > 0) col = CM_COLOR.pm;
+        else col = CM_COLOR.fc;
+      }
+    }
     var uname = LAST_NAME || 'PLAYER';
     var urate = LAST_RATE || '\u2014';
 
@@ -799,10 +811,14 @@ function exportImage(){
     var hasJudge = (typeof r.pure === 'number') && (typeof r.far === 'number') && (typeof r.lost === 'number')
                    && (r.pure + r.far + r.lost > 0);
     var tot = hasJudge ? (r.pure + r.far + r.lost) : 0;
-    var scoreOnly = (r.score >= 9900000) ? 'PM' : (r.score >= 9500000 ? 'EX'
-                  : (r.score >= 9000000 ? 'AA' : 'A'));
-    var grade = !hasJudge ? '—'
-              : (r.lost === 0 ? (r.pure === tot ? 'PM' : 'EX') : scoreOnly);
+    /* 分数下面的斜框只放「分数评级」：EX+ / EX / AA / A / B / C / D。
+       通关类型（PM / TRACK COMPLETE …）放在分数上面，别混在一起。 */
+    var grade = (r.score >= 9900000) ? 'EX+'
+              : (r.score >= 9800000) ? 'EX'
+              : (r.score >= 9500000) ? 'AA'
+              : (r.score >= 9200000) ? 'A'
+              : (r.score >= 8900000) ? 'B'
+              : (r.score >= 8600000) ? 'C' : 'D';
     c.fillText(grade, CBX, EXY + EXH / 2 + 2);
 
     var JY2 = EXY + EXH + 18, PH2 = 30, PW = 210, PGAP = 8;
@@ -922,7 +938,7 @@ document.getElementById('themeBtn').onclick = function(){
 };
 paintTheme();
 </script>
-<div class="pgfoot">v2.7.13<span class="sep">·</span><a href="index.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="tool.html">提取工具</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v2.7.14<span class="sep">·</span><a href="index.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="tool.html">提取工具</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 /* 本地版（exe 里的服务）：/index.html 是提取器页，查分页在 /site。
    线上 GitHub Pages 没有这个判断，链接照原样走。 */
