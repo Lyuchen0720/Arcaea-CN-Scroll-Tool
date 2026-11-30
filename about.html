@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="preload" as="image" href="off/hero_s.webp" fetchpriority="high">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArcaeaCN查分站 · 成绩查询</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="alternate icon" href="favicon.ico">
+<style>
+  :root{
+    --bg:#fff; --panel:#fff; --line:#eae7f0; --line2:#f4f1fa;
+    --pink:#d3459a; --cyan:#2bb8d4; --purple:#6b3fa0; --txt:#2b2733; --dim:#938fa0;
+  }
+  /* 暗色：同一套变量换值，所有卡片/输入框自动跟着变 */
+  html[data-theme=dark]{
+    --bg:#14111d; --panel:#1b1727; --line:#2c2540; --line2:#221d31;
+    --pink:#f472b6; --cyan:#4cc9e0; --purple:#a78bfa; --txt:#ece8f6; --dim:#9a93ad;
+  }
+  html[data-theme=dark] body{background:var(--bg);color:var(--txt)}
+  html[data-theme=dark] .card{background:var(--panel)}
+  html[data-theme=dark] button.ghost{background:var(--line2);border-color:var(--line);color:var(--txt)}
+  html[data-theme=dark] .tplcard{background:var(--panel);border-color:var(--line)}
+  html[data-theme=dark] .tplcard b{color:var(--txt)}
+  html[data-theme=dark] .tplcard:hover{background:#241e35;border-color:#4b3f6b}
+  html[data-theme=dark] .tplcard.on{background:linear-gradient(135deg,#2a1f33,#241e35);border-color:var(--pink)}
+  html[data-theme=dark] .tplcard.on b{color:var(--pink)}
+  html[data-theme=dark] .pagehead{background:#1a1526}
+  html[data-theme=dark] .pageheadnav a{color:var(--dim)}
+  html[data-theme=dark] .pageheadnav li.on a,html[data-theme=dark] .pageheadnav a:hover{color:var(--pink)}
+
+  /* ---------------------------------------------------------------
+     右下角明暗悬浮窗：点一下切主题，选择记在 localStorage 里。
+     --------------------------------------------------------------- */
+  .tgBtn{
+    position:fixed;right:22px;bottom:22px;z-index:9999;
+    width:48px;height:48px;border-radius:50%;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel);color:var(--txt);
+    font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 22px rgba(80,60,120,.18);transition:transform .16s,box-shadow .16s;
+  }
+  .tgBtn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 10px 26px rgba(80,60,120,.26)}
+  .tgBtn:active{transform:scale(.94)}
+  .tgTip{
+    position:fixed;right:22px;bottom:78px;z-index:9999;pointer-events:none;
+    padding:5px 10px;border-radius:8px;font-size:12px;white-space:nowrap;
+    background:var(--txt);color:var(--bg);opacity:0;transition:opacity .18s;
+  }
+  .tgBtn:hover + .tgTip,.tgBtn:focus + .tgTip{opacity:.92}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;font:14px/1.6 "Exo 2","Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--txt);background:#fff;-webkit-font-smoothing:antialiased;
+    padding:0 16px 56px;
+  }
+  /* ---------- 顶部官图头 ---------- */
+  .pagehead{position:relative;margin:0 -16px;height:clamp(230px,33vw,430px);overflow:hidden;background:#e9ecf5}
+  .pageheadbg{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+  .pageheadnav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:16px clamp(16px,3.6vw,52px)}
+  .pageheadlogo{height:clamp(26px,3vw,42px);filter:drop-shadow(0 1px 3px rgba(0,0,0,.22))}
+  .pageheadnav ul{display:flex;gap:clamp(12px,2.4vw,40px);list-style:none;font-size:clamp(11px,1.1vw,14px);
+    letter-spacing:.05em;font-weight:700;color:#3d3748;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+  .pageheadnav li{padding-bottom:3px;border-bottom:2px solid transparent}
+  .pageheadnav li.on{border-bottom-color:var(--pink)}
+  .pageheadnav a{color:inherit;text-decoration:none}
+  .pageheadnav a:hover{color:var(--pink)}
+  .hex{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);
+    width:clamp(250px,35vw,430px);height:clamp(112px,15vw,182px);background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);
+    box-shadow:0 10px 34px rgba(70,50,110,.10)}
+  .hex b{font-size:clamp(21px,3.2vw,38px);font-weight:700;letter-spacing:.03em;color:#241033}
+  .hex small{font-size:clamp(8.5px,.95vw,12px);letter-spacing:.36em;color:#a6a1b3;margin-top:5px;font-weight:700}
+  /* ---------- 主体 ---------- */
+  .wrap{max-width:820px;margin:76px auto 0}
+  h1{font-family:"Bodoni MT","Didot","Cinzel","Playfair Display",
+     "Palatino Linotype","Book Antiqua","Times New Roman",serif;
+     font-size:26px;line-height:1.14;font-weight:400;text-transform:uppercase;
+     margin:0 0 8px 0;display:flex;align-items:baseline;gap:.34em;flex-wrap:wrap}
+  h1 .en{letter-spacing:.26em;padding-right:.26em;color:#1d0b2e}
+  h1 .dot{font-size:.62em;color:var(--pink);transform:translateY(-.24em)}
+  h1 .cn{font-family:"Songti SC","SimSun","Source Han Serif SC",serif;
+     font-size:.84em;letter-spacing:.10em;color:#5a2a86;font-weight:600}
+  .sub{color:var(--dim);font-size:12px;margin-bottom:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;
+        padding:16px 18px;margin-bottom:13px;box-shadow:0 2px 14px rgba(80,60,130,.05)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input[type=text],textarea{flex:1;min-width:220px;background:#fbfaff;
+        border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--txt);
+        font-size:13px;outline:none;font-family:ui-monospace,Consolas,monospace;width:100%}
+  textarea{min-height:90px;resize:vertical;line-height:1.5}
+  input[type=text]:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,63,160,.12)}
+  button{background:linear-gradient(135deg,#8b5cf6,#d3459a);border:0;border-radius:10px;
+        padding:10px 20px;color:#fff;font-weight:700;font-size:13px;cursor:pointer;
+        letter-spacing:.02em;font-family:inherit}
+  button:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:default}
+  button.ghost{background:#fff;border:1px solid var(--line);color:#6b637d;font-weight:600}
+  button.ghost:hover{border-color:#d9d2ea;background:#fbfaff}
+  .hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .avatar{width:72px;height:72px;border-radius:50%;flex:none;
+          background:linear-gradient(135deg,#8b5cf6,#ec4899);
+          display:grid;place-items:center;font-size:28px;color:#fff}
+  .who{flex:1;min-width:160px}
+  .name{font-size:23px;font-weight:700;letter-spacing:.01em}
+  .code{color:var(--dim);font-size:11px;letter-spacing:.14em;font-weight:700;margin-top:3px}
+  .rating{text-align:right;flex:none}
+  .rating .num{font-size:40px;font-weight:700;line-height:1;
+      background:linear-gradient(100deg,#8b5cf6,#d3459a);
+      -webkit-background-clip:text;background-clip:text;color:transparent}
+  .rating .lbl{font-size:10px;color:var(--dim);letter-spacing:.24em;margin-top:4px;font-weight:700}
+  #partner{position:relative;overflow:hidden}
+  #partner .plbl{font-size:11px;color:var(--dim);letter-spacing:.2em;font-weight:700;
+    font-family:"Consolas",monospace}
+  #partner .pbody{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:8px}
+  #partner .pinfo{flex:1;min-width:0}
+  #partner .pname{font-size:30px;font-weight:700;letter-spacing:.01em;line-height:1.15}
+  #partner .plv{font-size:14px;font-weight:700;color:var(--purple);font-family:"Consolas",monospace;margin-top:4px}
+  #partner .pstats{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px}
+  #partner .pstats span{font-size:10px;color:var(--dim2);letter-spacing:.12em;font-weight:700;
+    font-family:"Consolas",monospace}
+  #partner .pstats b{display:block;font-size:22px;color:var(--txt);font-family:"Consolas",monospace;
+    margin-top:2px}
+  #partner .partimg{width:150px;max-height:190px;object-fit:contain;flex:none;align-self:flex-end}
+  #partner .partimg:not([src]),#partner .partimg[src=""]{display:none}
+  @media(max-width:640px){
+    #partner .pname{font-size:22px}
+    #partner .pstats{gap:14px}
+    #partner .pstats b{font-size:17px}
+    #partner .partimg{width:104px}
+  }
+  h2{font-size:12px;letter-spacing:.16em;color:var(--dim);margin:0 0 10px;font-weight:700;
+     display:flex;justify-content:space-between;align-items:baseline}
+  h2 .avg{font-size:13px;color:var(--purple);letter-spacing:.04em;font-weight:700}
+  h2 .h2t{display:inline-flex;align-items:baseline;gap:10px;min-width:0;letter-spacing:.16em}
+  h2 .sig{font-size:11px;letter-spacing:.02em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  h2 .sig.sig-ok{color:var(--cyan)}
+  h2 .sig.sig-bad{color:#d9534f}
+  h2 .sig.sig-none{color:var(--dim2)}
+  .song{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:10px}
+  .song:nth-child(odd){background:#fbfaff}
+  .song:hover{background:#f4effc}
+  .jk{width:36px;height:36px;border-radius:7px;object-fit:cover;flex:none;
+      background:#f0eef6;opacity:0;transition:opacity .18s}
+  .jk.jk-on{opacity:1}
+  .jk.ph{display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dim);opacity:1}
+  .rank{width:26px;color:#b9b3c8;font-family:ui-monospace,monospace;font-size:11.5px;
+        text-align:right;flex:none;font-weight:700}
+  .rank.top{color:var(--pink);font-weight:700}
+  .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:600}
+  .ttl .a{color:var(--dim);font-size:10px;letter-spacing:.06em;font-weight:400}
+  .cc{width:36px;text-align:center;font-family:ui-monospace,monospace;font-size:12.5px;
+      color:#7b6f96;flex:none;font-weight:700}
+  .sc{width:106px;text-align:right;font-family:ui-monospace,monospace;font-size:12.5px;flex:none;font-weight:700}
+  .sc small{display:block;color:var(--purple);font-size:10.5px;font-weight:700}
+  .err{color:#d5284a;font-size:12px;margin-top:8px}
+  .hide{display:none}
+  .tplpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:640px){.tplpick{grid-template-columns:1fr}}
+  .tplcard{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;
+    background:#fbfaff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    cursor:pointer;font-family:inherit;transition:.16s;color:var(--txt)}
+  .tplcard:hover{border-color:#cdbdf0;background:#f7f2ff}
+  .tplcard b{font-size:14px;font-weight:700;color:#2b2733}
+  .tplcard small{font-size:11px;color:var(--dim);line-height:1.4}
+  .tplcard.on{border-color:var(--pink);background:linear-gradient(135deg,#fdf2f9,#f7f2ff);
+    box-shadow:0 2px 12px rgba(211,69,154,.14)}
+  .tplcard.on b{color:var(--pink)}
+  .dist{margin-top:6px}
+  .distbar{display:flex;align-items:center;gap:10px;margin:7px 0}
+  .distbar .nm{width:60px;flex:none;font-size:11.5px;font-weight:700;color:#6d6480;text-align:right}
+  .distbar .tr{flex:1;height:9px;border-radius:5px;background:#f4f1fa;overflow:hidden}
+  .distbar .tr i{display:block;height:100%;border-radius:5px;transition:width .5s ease}
+  .distbar .vl{width:40px;flex:none;font-family:ui-monospace,monospace;font-size:11.5px;
+    font-weight:700;color:#8b849c;text-align:right}
+  .distbar.pm .tr i{background:linear-gradient(90deg,#8b5cf6,#c084fc)}
+  .distbar.fc .tr i{background:linear-gradient(90deg,#2bb8d4,#5ce1e6)}
+  .distbar.tc .tr i{background:linear-gradient(90deg,#6b7fd7,#9aa9e8)}
+  .distbar.ec .tr i{background:linear-gradient(90deg,#d3a44a,#e8c56b)}
+  .distbar.hc .tr i{background:linear-gradient(90deg,#d3459a,#ec4899)}
+  .distbar.df .tr i{background:linear-gradient(90deg,#9b8fb8,#c3b9d6)}
+  .note{color:var(--dim);font-size:11px;margin-top:10px;line-height:1.5}
+  .tag{font-size:10px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);
+       color:var(--dim);margin-left:6px;font-weight:600}
+  .tag.ok{color:#1a9c63;border-color:rgba(26,156,99,.35);background:rgba(26,156,99,.06)}
+  .tag.bad{color:#d5284a;border-color:rgba(213,40,74,.3);background:rgba(213,40,74,.05)}
+.pgfoot{margin:22px 0 6px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:11.5px;color:#a9a4b6;line-height:1.8}
+.pgfoot a{color:var(--purple);text-decoration:none;font-weight:600}
+.pgfoot a:hover{text-decoration:underline}
+.pgfoot .sep{opacity:.4;margin:0 7px}
+.pgfoot .fa{margin-top:4px;opacity:.85;font-size:11px}
+.pgfoot .fa b{color:#3d2a52;font-weight:700}
+.bgwrap,.bgphoto{display:none}
+</style>
+</head>
+<body>
+<div class="bgphoto"></div>
+<div class="bgwrap"><!--ARC_BG--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="bks" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0518"/><stop offset="50%" stop-color="#1a1035"/><stop offset="100%" stop-color="#2a1a55"/></linearGradient>
+<radialGradient id="bkh1" cx="50%" cy="34%" r="64%"><stop offset="0" stop-color="#c08bff" stop-opacity=".52"/><stop offset="42%" stop-color="#8b5cf6" stop-opacity=".22"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="bkh2" cx="50%" cy="96%" r="58%"><stop offset="0" stop-color="#ff6bcb" stop-opacity=".26"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="bkm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a2470" stop-opacity=".55"/><stop offset="45%" stop-color="#3a2470" stop-opacity=".12"/><stop offset="100%" stop-color="#3a2470" stop-opacity="0"/></linearGradient>
+<filter id="bkb1"><feGaussianBlur stdDeviation="1.4"/></filter>
+<filter id="bkb2"><feGaussianBlur stdDeviation="3.2"/></filter>
+</defs>
+<rect width="1440" height="900" fill="url(#bks)"/>
+<rect width="1440" height="900" fill="url(#bkh1)"/>
+<rect width="1440" height="900" fill="url(#bkh2)"/>
+<g filter="url(#bkb2)"><path d="M85 900 L85 650 L74 657 L120 570 L166 657 L155 650 L155 900 Z" fill="#8a6fd0" fill-opacity="0.42"/><path d="M257 900 L257 560 L244 567 L300 451 L356 567 L343 560 L343 900 Z" fill="#8a6fd0" fill-opacity="0.42"/><path d="M403 900 L403 700 L395 707 L430 636 L465 707 L457 700 L457 900 Z" fill="#8a6fd0" fill-opacity="0.42"/><path d="M592 900 L592 520 L578 527 L640 398 L702 527 L688 520 L688 900 Z" fill="#8a6fd0" fill-opacity="0.42"/><path d="M808 900 L808 640 L798 647 L840 557 L882 647 L872 640 L872 900 Z" fill="#8a6fd0" fill-opacity="0.42"/><path d="M970 900 L970 570 L958 577 L1010 464 L1062 577 L1050 570 L1050 900 Z" fill="#8a6fd0" fill-opacity="0.42"/><path d="M1171 900 L1171 685 L1162 692 L1200 616 L1238 692 L1229 685 L1229 900 Z" fill="#8a6fd0" fill-opacity="0.42"/><path d="M1294 900 L1294 600 L1283 607 L1330 504 L1377 607 L1366 600 L1366 900 Z" fill="#8a6fd0" fill-opacity="0.42"/></g><g filter="url(#bkb1)"><path d="M15 920 L15 490 L2 497 L60 352 L118 497 L105 490 L105 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="52" y="567" width="16" height="28"/><rect x="52" y="629" width="16" height="28"/><rect x="52" y="690" width="16" height="28"/><rect x="52" y="752" width="16" height="28"/><rect x="52" y="813" width="16" height="28"/><rect x="52" y="875" width="16" height="28"/></g><path d="M163 920 L163 400 L147 407 L215 234 L283 407 L267 400 L267 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="206" y="494" width="19" height="34"/><rect x="206" y="568" width="19" height="34"/><rect x="206" y="642" width="19" height="34"/><rect x="206" y="716" width="19" height="34"/><rect x="206" y="791" width="19" height="34"/><rect x="206" y="865" width="19" height="34"/></g><path d="M354 920 L354 560 L343 567 L390 445 L437 567 L426 560 L426 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="384" y="625" width="13" height="24"/><rect x="384" y="676" width="13" height="24"/><rect x="384" y="728" width="13" height="24"/><rect x="384" y="779" width="13" height="24"/><rect x="384" y="831" width="13" height="24"/><rect x="384" y="882" width="13" height="24"/></g><path d="M495 920 L495 320 L476 327 L560 128 L644 327 L625 320 L625 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="548" y="428" width="23" height="39"/><rect x="548" y="514" width="23" height="39"/><rect x="548" y="599" width="23" height="39"/><rect x="548" y="685" width="23" height="39"/><rect x="548" y="771" width="23" height="39"/><rect x="548" y="857" width="23" height="39"/></g><path d="M712 920 L712 450 L698 457 L760 300 L822 457 L808 450 L808 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="751" y="535" width="17" height="31"/><rect x="751" y="602" width="17" height="31"/><rect x="751" y="669" width="17" height="31"/><rect x="751" y="736" width="17" height="31"/><rect x="751" y="803" width="17" height="31"/><rect x="751" y="870" width="17" height="31"/></g><path d="M874 920 L874 360 L857 367 L930 181 L1003 367 L986 360 L986 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="920" y="461" width="20" height="37"/><rect x="920" y="541" width="20" height="37"/><rect x="920" y="621" width="20" height="37"/><rect x="920" y="701" width="20" height="37"/><rect x="920" y="781" width="20" height="37"/><rect x="920" y="861" width="20" height="37"/></g><path d="M1080 920 L1080 520 L1068 527 L1120 392 L1172 527 L1160 520 L1160 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="1113" y="592" width="14" height="26"/><rect x="1113" y="649" width="14" height="26"/><rect x="1113" y="706" width="14" height="26"/><rect x="1113" y="763" width="14" height="26"/><rect x="1113" y="821" width="14" height="26"/><rect x="1113" y="878" width="14" height="26"/></g><path d="M1236 920 L1236 400 L1220 407 L1290 234 L1360 407 L1344 400 L1344 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="1280" y="494" width="19" height="34"/><rect x="1280" y="568" width="19" height="34"/><rect x="1280" y="642" width="19" height="34"/><rect x="1280" y="716" width="19" height="34"/><rect x="1280" y="791" width="19" height="34"/><rect x="1280" y="865" width="19" height="34"/></g><path d="M1377 920 L1377 490 L1364 497 L1420 352 L1476 497 L1463 490 L1463 920 Z" fill="#6b4fae" fill-opacity="0.78"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="1412" y="567" width="15" height="28"/><rect x="1412" y="629" width="15" height="28"/><rect x="1412" y="690" width="15" height="28"/><rect x="1412" y="752" width="15" height="28"/><rect x="1412" y="813" width="15" height="28"/><rect x="1412" y="875" width="15" height="28"/></g></g><path d="M625 940 L625 320 L596 327 L720 122 L844 327 L815 320 L815 940 Z" fill="#4a2f88" fill-opacity="0.98"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="703" y="432" width="34" height="41"/><rect x="703" y="520" width="34" height="41"/><rect x="703" y="609" width="34" height="41"/><rect x="703" y="697" width="34" height="41"/><rect x="703" y="786" width="34" height="41"/><rect x="703" y="874" width="34" height="41"/></g><path d="M540 930 L540 460 L522 467 L600 310 L678 467 L660 460 L660 930 Z" fill="#412a7a" fill-opacity="0.96"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="589" y="545" width="22" height="31"/><rect x="589" y="612" width="22" height="31"/><rect x="589" y="679" width="22" height="31"/><rect x="589" y="746" width="22" height="31"/><rect x="589" y="813" width="22" height="31"/><rect x="589" y="880" width="22" height="31"/></g><path d="M780 930 L780 460 L762 467 L840 310 L918 467 L900 460 L900 930 Z" fill="#412a7a" fill-opacity="0.96"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="829" y="545" width="22" height="31"/><rect x="829" y="612" width="22" height="31"/><rect x="829" y="679" width="22" height="31"/><rect x="829" y="746" width="22" height="31"/><rect x="829" y="813" width="22" height="31"/><rect x="829" y="880" width="22" height="31"/></g><path d="M456 925 L456 575 L443 582 L500 463 L557 582 L544 575 L544 925 Z" fill="#382468" fill-opacity="0.94"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="492" y="638" width="16" height="23"/><rect x="492" y="688" width="16" height="23"/><rect x="492" y="738" width="16" height="23"/><rect x="492" y="788" width="16" height="23"/><rect x="492" y="838" width="16" height="23"/><rect x="492" y="888" width="16" height="23"/></g><path d="M896 925 L896 575 L883 582 L940 463 L997 582 L984 575 L984 925 Z" fill="#382468" fill-opacity="0.94"/><g fill="#1a0f33" fill-opacity="0.55"><rect x="932" y="638" width="16" height="23"/><rect x="932" y="688" width="16" height="23"/><rect x="932" y="738" width="16" height="23"/><rect x="932" y="788" width="16" height="23"/><rect x="932" y="838" width="16" height="23"/><rect x="932" y="888" width="16" height="23"/></g><path d="M672 940 L672 800 A48 48 0 0 1 768 800 L768 940 Z" fill="#0d0720" fill-opacity="0.85"/>
+<rect width="1440" height="900" fill="url(#bkm)"/>
+</svg></div>
+
+<div class="pagehead">
+  <img class="pageheadbg" src="off/hero_s.webp" alt="" fetchpriority="high" decoding="async">
+  <div class="pageheadnav">
+    <img class="pageheadlogo" src="off/logo.png" alt="ARCAEA">
+    <ul><li class="on">成绩查询</li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li><a href="recent.html">最近</a></li><li><a href="history.html">轨迹</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+  </div>
+  <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
+</div>
+<div class="wrap">
+  <div class="sub">国服成绩查询 · 本地计算 B30 / R10<span style="font-size:10.5px;opacity:.55;margin-left:8px">v2.8.17</span></div>
+  <div class="sub" style="font-size:10.5px;opacity:.5;margin-top:2px">曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+
+  <div class="card">
+    <h2>登录凭证</h2>
+    <div class="row">
+      <input id="tok" type="text" placeholder="粘贴 a_t（可整行 XML）..." spellcheck="false">
+      <button id="go">查询</button>
+    </div>
+    <div id="err" class="err hide"></div>
+  </div>
+
+  <div class="card">
+    <h2>成绩数据（可选） <span class="tag">算 B30/R10 需要</span></h2>
+    <div class="sub" style="margin:0 0 8px">
+      粘贴 scores.csv 的内容。没有也能查账号和最近成绩，只是不显示 B30/R10。
+    </div>
+    <textarea id="csv" placeholder="song,id,diff,const,score,...&#10;Grievous Lady,grievouslady,Future,11,9863372,..." spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="calc" class="ghost">只用 CSV 计算</button>
+      <span id="csvState" class="sub" style="margin:0"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>导出成绩图 <span class="tag">三种排版</span></h2>
+    <div class="sub" style="margin:0 0 10px">
+      选好模板点「导出图片」，会先打开预览页，确认无误再下载 PNG。
+    </div>
+    <div class="tplpick" id="tplBox">
+      <button type="button" class="tplcard" data-tpl="portrait">
+        <b>竖版长图</b><small>B30 / R10 完整列表，发群塞满屏</small>
+      </button>
+      <button type="button" class="tplcard" data-tpl="wide">
+        <b>横版 16:9</b><small>1920×1080 横版，B30 六列，当壁纸</small>
+      </button>
+      <button type="button" class="tplcard" data-tpl="wall">
+        <b>曲绘墙</b><small>曲绘九宫格风格，只有图没有长文字</small>
+      </button>
+    </div>
+    <div class="sub" style="margin:14px 0 8px">导出色调 · 和右下角悬浮窗同一份设置</div>
+    <div class="tplpick" id="themeBox" style="grid-template-columns:repeat(2,1fr)">
+      <button type="button" class="tplcard" data-th="light">
+        <b>亮色</b><small>白纸底，适合发群 / 白天看</small>
+      </button>
+      <button type="button" class="tplcard" data-th="dark">
+        <b>暗色</b><small>紫黑底，适合当壁纸 / 夜里看</small>
+      </button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="expImg" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;border-color:transparent;padding:11px 26px">导出图片</button>
+      <span id="tplState" class="sub" style="margin:0"></span>
+    </div>
+  </div>
+
+  <div id="profile" class="card hide">
+    <div class="hero">
+      <div class="avatar">&#10022;</div>
+      <div class="who">
+        <div class="name" id="pname">—</div>
+        <div class="code" id="pcode"></div>
+      </div>
+      <div class="rating">
+        <div class="num" id="prating">—</div>
+        <div class="lbl">POTENTIAL</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="partner" class="card hide">
+    <div class="plbl">CURRENT PARTNER</div>
+    <div class="pbody">
+      <div class="pinfo">
+        <div class="pname" id="cname">—</div>
+        <div class="plv" id="clv"></div>
+        <div class="pstats">
+          <div><span>FRAGMENT</span><b id="cfrag">—</b></div>
+          <div><span>PROGRESS</span><b id="cprog">—</b></div>
+          <div><span>OVERDRIVE</span><b id="cover">—</b></div>
+        </div>
+      </div>
+      <img class="partimg" id="cimg" alt="">
+    </div>
+  </div>
+
+  <div id="recent" class="card hide">
+    <h2><span class="h2t">最近成绩<span class="sig" id="recentSig"></span></span></h2>
+    <div id="recentBody"></div>
+  </div>
+
+  <div id="distCard" class="card hide">
+    <h2>成绩分布 <span class="avg" id="distTotal"></span></h2>
+    <div id="distBox"></div>
+  </div>
+
+  <div id="b30" class="card hide">
+    <h2>BEST 30 <span class="avg" id="b30avg"></span></h2>
+    <div id="b30Body"></div>
+  </div>
+
+  <div id="r10" class="card hide">
+    <h2>RECENT 10 <span class="avg" id="r10avg"></span></h2>
+    <div id="r10Body"></div>
+    <div class="note">
+      定数取自 songlist（整数），已按 <code>+0.4</code> 修正平均偏差；单曲潜力误差约 ±0.2。
+      B30/R10 为本地估算，官方 rating 以服务器为准。
+    </div>
+  </div>
+</div>
+<script>
+var $ = function(s){ return document.querySelector(s); };
+var CONST_FIX = 0.4;
+
+function showErr(m){ var e=$('#err'); e.textContent=m; e.classList.remove('hide'); }
+function hideErr(){ $('#err').classList.add('hide'); }
+function fmt(n){ return (n/1e6).toFixed(6); }
+
+function cleanToken(v){
+  v = (v||'').trim();
+  var m = v.match(/name="a_t"\s*>([^<]+)</);
+  if (m) return m[1].trim();
+  m = v.match(/>([^<]{8,})</);
+  if (m) return m[1].trim();
+  return v;
+}
+
+function pot(cc, sc){
+  if (sc >= 10000000) return cc + 2;
+  if (sc >= 9800000) return cc + 1 + (sc - 9800000) / 200000;
+  return Math.max(0, cc - (9800000 - sc) / 300000);
+}
+
+function diffLabel(d){
+  var m = {0:'PAST',1:'PRESENT',2:'FUTURE',3:'BEYOND',4:'BEYOND'};
+  if (typeof d === 'string') return d.toUpperCase();
+  return m[d] || d;
+}
+
+var API_BASE = 'https://arcaea-proxy.2292666749.workers.dev';
+var OFFLINE = !!window.__OFFLINE__;
+var JK_PREFIX = 'jackets/';   // OFFLINE 时切成 /jackets/
+
+function apiBase(){
+  // 本地服务：走同源 /api/*，曲绘走 /jackets/<id>.webp（exe 已缓存到本地）
+  if (OFFLINE){ JK_PREFIX = '/jackets/'; return ''; }
+  if (API_BASE && API_BASE !== '__API_BASE__') return API_BASE.replace(/\/+$/, '');
+  return '';
+}
+
+function api(path, tok){
+  var base = apiBase();
+  var url = (base ? base : '') + '/api' + path;
+  return fetch(url, { headers: { 'X-Token': tok || '' } })
+    .then(function(r){ return r.text().then(function(t){ return { status: r.status, text: t }; }); })
+    .then(function(o){
+      try { return JSON.parse(o.text); }
+      catch(e){ throw new Error('HTTP ' + o.status + ' ' + o.text.slice(0,120)); }
+    });
+}
+
+function loadSongmap(){
+  var bases = ['', apiBase()];
+  var i = 0;
+  function tryNext(){
+    if (i >= bases.length) return Promise.resolve({});
+    var b = bases[i++];
+    return fetch(b + '/songmap.json')
+      .then(function(r){ if (!r.ok) throw new Error('bad'); return r.json(); })
+      .catch(function(){ return tryNext(); });
+  }
+  return tryNext();
+}
+
+function splitCSVLine(line){
+  var out = [], cur = "", q = false;
+  for (var i = 0; i < line.length; i++){
+    var ch = line.charAt(i);
+    if (q){
+      if (ch === '"'){
+        if (line.charAt(i + 1) === '"') { cur += '"'; i++; }
+        else { q = false; }
+      } else { cur += ch; }
+    } else {
+      if (ch === '"') { q = true; }
+      else if (ch === ",") { out.push(cur); cur = ""; }
+      else { cur += ch; }
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function parseCSV(text){
+  var lines = (text||'').trim().split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if (lines.length < 2) return [];
+  var head = lines[0].replace(/^\uFEFF/, '').split(',').map(function(s){ return s.trim(); });
+  var ix = {};
+  head.forEach(function(h, i){ ix[h] = i; });
+  return lines.slice(1).map(function(line){
+    var c = splitCSVLine(line);
+    return {
+      song: (c[ix.song] || '').trim(),
+      id: (c[ix.id] || '').trim(),
+      diff: (c[ix.diff] || '').trim(),
+      cc: parseFloat(c[ix.const]) || 0,
+      score: parseInt(c[ix.score], 10) || 0,
+      shiny: parseInt(c[ix.shiny], 10) || 0,
+      pure: parseInt(c[ix.pure], 10) || 0,
+      far: parseInt(c[ix.far], 10) || 0,
+      lost: parseInt(c[ix.lost], 10) || 0,
+      date: (c[ix.date] || '').trim(),
+      clear: (c[ix.clear] || '').trim(),
+      ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
+      /* 潜力值必须在这里算出来：renderStats 里到处 avgOf(...).toFixed(3)，
+         少了这个字段就是 undefined.toFixed → 整块渲染直接抛异常，
+         表现成「最近成绩」空白 / 停在旧数据（v2.8.17 修）。 */
+      pot: pot((parseFloat(c[ix.const]) || 0) + CONST_FIX, parseInt(c[ix.score], 10) || 0),
+      sig: (c[ix.sig] || '').trim()
+    };
+  }).filter(function(r){ return r.score > 0; });
+}
+
+/* ---------- CSV 完整性校验（和 core.py 的 row_sig 同一算法）----------
+   每行由内容算一个 8 位短签名，提取器写进最后一列。改任何一个数字都对不上。
+   返回 {total, signed, bad, level, text}
+   level: 'ok'   全部有签名且对得上
+          'bad'  有签名但对不上（被改过）
+          'none' 完全没有签名列（其他站导的 CSV / 旧版 CSV）
+   算法是 32 位 FNV-1a（跟 core.py 的 fnv1a 逐位一致），选它是因为
+   crypto.subtle 是异步的、file:// 下还常被禁用，FNV-1a 同步几行就够。 */
+var SIG_SALT = 'arcaea-st3-v1';
+
+function fnv1a(str){
+  var h = 0x811C9DC5;
+  for (var i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i) & 0xFF;          // 只取低 8 位，配合 UTF-8 编码
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+
+/* 严格对齐 Python：先是 UTF-8 字节流再异或，所以中文 id 也得先转码 */
+function utf8Bytes(str){
+  var out = [];
+  for (var i = 0; i < str.length; i++){
+    var c = str.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800){ out.push(0xC0 | (c >> 6), 0x80 | (c & 63)); }
+    else if (c >= 0xD800 && c <= 0xDBFF){
+      var c2 = str.charCodeAt(++i);
+      var cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+      out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+    } else out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return out;
+}
+
+function fnv1aText(str){
+  var h = 0x811C9DC5, b = utf8Bytes(str);
+  for (var i = 0; i < b.length; i++){
+    h ^= b[i];
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+
+function rowSigJS(r){
+  /* 不能用 `r.lost || ''`：lost=0 会被吞成空串，跟 Python 的 str(0)="0" 对不上。
+     FC 满接、F4 之类都可能出现 0，所以统一显式转字符串。 */
+  function n(v){ return (v === 0 || v) ? String(v) : ''; }
+  return fnv1aText([n(r.id), n(r.diff), n(r.score), n(r.pure),
+                    n(r.far), n(r.lost), n(r.date), SIG_SALT].join('|'));
+}
+
+/* 校验整份 CSV，返回 {total, signed, bad, level, text} */
+function verifyCsv(rows){
+  var total = rows.length, signed = 0, bad = 0;
+  for (var i = 0; i < total; i++){
+    var r = rows[i];
+    if (!r.sig) continue;
+    signed++;
+    if (r.sig.toLowerCase() !== rowSigJS(r)) bad++;
+  }
+  var level, text;
+  if (!total) { level = 'none'; text = '没有成绩数据'; }
+  else if (!signed) { level = 'none'; text = '数据无签名（来自其他网站或旧版 CSV）'; }
+  else if (bad) { level = 'bad'; text = '数据已修改（' + bad + ' 条签名不符）'; }
+  else { level = 'ok'; text = '数据来自本地成绩库 ✓'; }
+  return { total: total, signed: signed, bad: bad, level: level, text: text };
+}
+</script>
+<script src="export-engine.js"></script>
+<script>
+var JACKETS = {};   // id -> dataURL
+
+var LOCAL = {};          // 本地路径映射：模拟器导出的曲绘目录（file:// 或 绝对路径）
+function jacketImg(id){
+  if (!id) return '<div class="jk ph">&#9835;</div>';
+  // 1) 本地目录优先  2) 用户导入的 zip  3) 仓库内置 WebP
+  var src = JACKETS[id] || (LOCAL.__base ? LOCAL.__base + '/' + id + '.jpg' : '') || (JK_PREFIX + id + '.webp');
+  return '<img class="jk" loading="lazy" src="' + src + '" alt="" data-jk="' + id + '">';
+}
+
+/* ---- 曲绘加载：失败重试 + 骨架占位 + 统一兜底（不再一次失败就永久 ♫） ---- */
+var JK_TRIES = {}, JK_MAX = 3, JK_DELAY = [400, 1200];
+
+function jkFail(im){
+  var id = im.getAttribute('data-jk') || '';
+  var n = (JK_TRIES[id] = (JK_TRIES[id] || 0) + 1);
+  if (n <= JK_MAX){
+    var src = im.getAttribute('src') || '';
+    src = src.replace(/[?&]_r=\d+/, '');
+    var delay = JK_DELAY[n - 1] || 1500;
+    setTimeout(function(){
+      if (!im.parentNode) return;
+      im.setAttribute('src', src + (src.indexOf('?') >= 0 ? '&' : '?') + '_r=' + n);
+    }, delay);
+    return;
+  }
+  var d = document.createElement('div');
+  d.className = 'jk ph';
+  d.textContent = '♫';
+  d.title = id ? ('没有这张曲绘：' + id + '（游戏更新后重新提取一次即可补上）') : '没有曲绘';
+  if (im.parentNode) im.parentNode.replaceChild(d, im);
+}
+
+function bindJacketFallback(root){
+  var imgs = (root || document).querySelectorAll('img.jk[data-jk]');
+  for (var i = 0; i < imgs.length; i++){
+    (function(im){
+      if (im.__jkBound) return;
+      im.__jkBound = true;
+      im.referrerPolicy = 'no-referrer';
+      /* 用 addEventListener 而不是 im.onload=，否则会覆盖页面已有的 onload 逻辑 */
+      im.addEventListener('load',  function(){ im.classList.add('jk-on'); });
+      im.addEventListener('error', function(){ jkFail(im); });
+      /* 缓存命中时 load 不会重放，必须主动补上可见状态 */
+      if (im.complete){ if (im.naturalWidth > 0) im.classList.add('jk-on');
+        else if (im.getAttribute('src')) jkFail(im); }
+    })(imgs[i]);
+  }
+}
+
+function scoreRow(rank, title, diff, cc, score, p, id){
+  return '<div class="song">'
+    + '<div class="rank ' + (rank<=3?'top':'') + '">' + rank + '</div>'
+    + jacketImg(id)
+    + '<div class="ttl">' + title + '<div class="a">' + diffLabel(diff) + '</div></div>'
+    + '<div class="cc">' + cc + '</div>'
+    + '<div class="sc">' + fmt(score) + '<small>' + p.toFixed(3) + '</small></div>'
+    + '</div>';
+}
+
+function computeBest(rows){
+  var best = {};
+  rows.forEach(function(r){
+    var k = r.id + '|' + r.diff;
+    if (!best[k] || r.score > best[k].score) best[k] = r;
+  });
+  return Object.keys(best).map(function(k){
+    var r = best[k];
+    return { song: r.song, diff: r.diff, cc: r.cc, score: r.score,
+             pot: pot(r.cc + CONST_FIX, r.score),
+             date: r.date, id: r.id };
+  }).sort(function(a, b){ return b.pot - a.pot; }).slice(0, 30);
+}
+
+function computeRecent(rows){
+  var cut = Date.now() - 30 * 864e5;
+  var rec = [];
+  rows.forEach(function(r){
+    var t = Date.parse(r.date);
+    if (!t || t < cut) return;
+    rec.push({ song: r.song, diff: r.diff, cc: r.cc, score: r.score,
+               pot: pot(r.cc + CONST_FIX, r.score),
+               date: r.date, id: r.id });
+  });
+  rec.sort(function(a, b){ return b.pot - a.pot; });
+  return rec.slice(0, 10);
+}
+
+function avgOf(list){
+  if (!list.length) return 0;
+  return list.reduce(function(s, x){ return s + x.pot; }, 0) / list.length;
+}
+
+function renderDist(rows){
+  var box = document.getElementById('distBox'); if (!box) return;
+  var card = document.getElementById('distCard');
+  if (card) card.classList.remove('hide');
+  var total = rows.length;
+  var dt = document.getElementById('distTotal');
+  if (dt) dt.textContent = total + ' 张';
+  var defs = [
+    ['PM', 'pm', ['Pure Memory', 'PM']],
+    ['FC', 'fc', ['Full Recall', 'FC']],
+    ['TC', 'tc', ['Track Complete', 'TC', 'Normal Clear', 'Clear']],
+    ['EC', 'ec', ['Easy Clear', 'EC']],
+    ['HC', 'hc', ['Hard Clear', 'HC']]
+  ];
+  var cnt = {}, rest = 0;
+  rows.forEach(function(r){
+    var c = (r.clear || '').trim(), hit = null;
+    for (var i = 0; i < defs.length; i++){
+      if (defs[i][2].indexOf(c) >= 0){ hit = defs[i][0]; break; }
+    }
+    if (hit) cnt[hit] = (cnt[hit] || 0) + 1; else rest++;
+  });
+  var max = 1;
+  defs.forEach(function(d){ if ((cnt[d[0]] || 0) > max) max = cnt[d[0]]; });
+  if (rest > max) max = rest;
+  var html = '';
+  defs.forEach(function(d){
+    var n = cnt[d[0]] || 0;
+    html += '<div class="distbar ' + d[1] + '"><span class="nm">' + d[0] + '</span>'
+         +  '<span class="tr"><i style="width:' + (n / max * 100).toFixed(1) + '%"></i></span>'
+         +  '<span class="vl">' + n + '</span></div>';
+  });
+  if (rest > 0){
+    html += '<div class="distbar df"><span class="nm">其他</span>'
+         +  '<span class="tr"><i style="width:' + (rest / max * 100).toFixed(1) + '%"></i></span>'
+         +  '<span class="vl">' + rest + '</span></div>';
+  }
+  box.innerHTML = html;
+}
+
+function renderStats(rows, sm){
+  if (!rows.length){
+    $('#csvState').textContent = '没有解析到成绩行';
+    return;
+  }
+  LAST.rows = rows; LAST.sm = sm || {};
+  renderDist(rows);
+  var b30 = computeBest(rows), r10 = computeRecent(rows);
+  $('#b30avg').textContent = 'AVG ' + avgOf(b30).toFixed(3);
+  $('#b30Body').innerHTML = b30.map(function(r, i){
+    return scoreRow(i + 1, r.song || (sm[r.id] && sm[r.id].title) || r.id, r.diff, r.cc, r.score, r.pot, r.id);
+  }).join('');
+  $('#b30').classList.remove('hide');
+
+  $('#r10avg').textContent = 'AVG ' + avgOf(r10).toFixed(3);
+  $('#r10Body').innerHTML = r10.length
+    ? r10.map(function(r, i){ return scoreRow(i + 1, r.song || (sm[r.id] && sm[r.id].title) || r.id, r.diff, r.cc, r.score, r.pot, r.id); }).join('')
+    : '<div style="color:var(--dim)">最近 30 天无成绩</div>';
+  $('#r10').classList.remove('hide');
+  var vf = verifyCsv(rows);
+  LAST.verify = vf;
+  window.__ARC_VERIFY__ = vf;   // 导出引擎画脚注时读它
+  // 「最近成绩」：只用 CSV 计算时也要出，排序跟查询路径完全一致
+  var rb = $('#recentBody');
+  if (rb){
+    var top = rows.slice().sort(function(a, b){
+      var d = String(b.date || '').localeCompare(String(a.date || ''));
+      return d !== 0 ? d : (b.pot - a.pot);
+    }).slice(0, 10);
+    rb.innerHTML = top.map(function(r, i){
+      return scoreRow(i + 1, r.song || (sm[r.id] && sm[r.id].title) || r.id,
+                      r.diff, r.cc, r.score, r.pot, r.id);
+    }).join('');
+    $('#recent').classList.remove('hide');
+  }
+  var st = $('#csvState');
+  if (st) st.textContent = rows.length + ' 条成绩已载入';
+  // 签名状态挂到「最近成绩」标题右边，别再挤在页面上方的工具条里
+  var sg = $('#recentSig');
+  if (sg){
+    sg.className = 'sig sig-' + vf.level;
+    sg.textContent = (vf.level === 'ok' ? '✓ ' : (vf.level === 'bad' ? '⚠ ' : '○ ')) + vf.text;
+  }
+  bindJacketFallback();
+}
+</script>
+<script>
+function load(){
+  hideErr();
+  var tok = cleanToken($('#tok').value);
+  if (!tok){ showErr('请先粘贴 a_t'); return; }
+  var btn = $('#go'); btn.disabled = true; btn.textContent = '查询中...';
+  localStorage.setItem('arcaea_token', tok);
+
+  var smP = loadSongmap();
+
+  api('/user/me', tok).then(function(me){
+    if (!me || !me.success) throw new Error(JSON.stringify(me).slice(0, 220));
+    var v = me.value;
+
+    LAST.me = v;
+    $('#pname').textContent = v.display_name || v.name || '—';
+    $('#pcode').textContent = 'USER CODE ' + (v.user_code || '');
+    $('#prating').textContent = (v.rating / 1000).toFixed(3);
+    $('#profile').classList.remove('hide');
+    paintPartner(v);
+
+    return smP.then(function(sm){
+      var rows = parseCSV($('#csv').value);
+
+      /* 「最近成绩」优先用 CSV 按 date 降序取前 10 条。
+         官服 /api/user/me 的 recent_score 只有「最近一次上传的那条」，
+         跟模拟器里 st3 的真实最近成绩不是一回事，只当没有 CSV 时的兜底。 */
+      var rsHtml = '';
+      if (rows.length){
+        var top = rows.slice().sort(function(a, b){
+          var d = String(b.date || '').localeCompare(String(a.date || ''));
+          return d !== 0 ? d : (b.pot - a.pot);
+        }).slice(0, 10);
+        rsHtml = top.map(function(r, i){
+          return scoreRow(i + 1, r.song || r.id, r.diff, r.cc, r.score, r.pot, r.id);
+        }).join('');
+      } else {
+        var rs = v.recent_score || [];
+        rsHtml = rs.length
+          ? rs.map(function(s, i){
+              var info = sm[s.song_id] || {};
+              var d = info.difficulties || {};
+              var cc = d[String(s.difficulty)];
+              var ccv = (cc == null) ? 0 : cc;
+              return scoreRow(i + 1, info.title || s.song_id, s.difficulty,
+                              cc == null ? '-' : cc, s.score, pot(ccv + CONST_FIX, s.score), s.song_id);
+            }).join('')
+          : '<div style="color:var(--dim)">暂无最近成绩</div>';
+      }
+      $('#recentBody').innerHTML = rsHtml;
+      $('#recent').classList.remove('hide');
+
+      if (rows.length) renderStats(rows, sm);
+    });
+  }).catch(function(e){
+    showErr('查询失败: ' + (e && e.message ? e.message : e));
+  }).then(function(){
+    btn.disabled = false; btn.textContent = '查询';
+  });
+}
+
+/* 「当前搭档」：/user/me 里 value.character 是当前搭档 id，
+   在 character_stats[] 里找它，拿显示名 / 等级 / 三项数值 / 立绘哈希。
+   立绘是 https://arcaea.xd.cn/webassets/profile/<profile_image>.png */
+function paintPartner(v){
+  var cid = v && v.character;
+  if (cid == null) return;
+  var stats = v.character_stats || [];
+  var st = null;
+  for (var i = 0; i < stats.length; i++){
+    if (stats[i] && stats[i].character_id === cid){ st = stats[i]; break; }
+  }
+  if (!st) return;
+  var dn = st.display_name || {};
+  $('#cname').textContent = dn['zh-Hans'] || dn.en || st.name || ('#' + cid);
+  $('#clv').textContent = 'Lv.' + (st.level || 0);
+  $('#cfrag').textContent = (st.frag || 0).toFixed(1);
+  $('#cprog').textContent = (st.prog || 0).toFixed(1);
+  $('#cover').textContent = (st.overdrive || 0).toFixed(1);
+  var img = $('#cimg');
+  img.onerror = function(){ this.removeAttribute('src'); };
+  img.src = 'off/chars/' + cid + '.webp';
+  img.alt = dn.en || st.name || 'partner';
+  $('#partner').classList.remove('hide');
+}
+
+function calcOnly(){
+  var rows = parseCSV($('#csv').value);
+  if (!rows.length){ showErr('CSV 里没有解析到成绩'); return; }
+  hideErr();
+  loadSongmap().then(function(sm){ renderStats(rows, sm); });
+}
+
+function renderFromCsv(){
+  var rows = parseCSV($('#csv').value);
+  if (!rows.length) return;
+  loadSongmap().then(function(sm){ renderStats(rows, sm); });
+}
+
+/* ===== 导出长图：纯 Canvas 绘制，不依赖任何第三方库 ===== */
+var LAST = { rows: null, sm: {}, me: null };
+
+function jacketSrc(id){
+  if (!id) return '';
+  if (typeof JACKETS !== 'undefined' && JACKETS[id]) return JACKETS[id];
+  if (typeof LOCAL !== 'undefined' && LOCAL.__base) return LOCAL.__base + '/' + id + '.jpg';
+  var pre = (typeof JK_PREFIX !== 'undefined') ? JK_PREFIX : 'jackets/';
+  return pre + id + '.webp';
+}
+
+var JK_TIMEOUT_MS = 6000;
+function imgLoad(src){
+  return new Promise(function(res){
+    if (!src) return res(null);
+    var done = false;
+    function fin(v){ if (!done){ done = true; res(v); } }
+    var im = new Image();
+    im.onload = function(){ fin(im); };
+    im.onerror = function(){ fin(null); };
+    setTimeout(function(){ fin(null); }, JK_TIMEOUT_MS);   /* 图片卡住也要放行，否则导出按钮永远转圈 */
+    im.src = src;
+  });
+}
+
+function rrPath(c, x, y, w, h, r){
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+
+function drawCard(c, x, y, w, h){
+  rrPath(c, x, y, w, h, 18);
+  c.fillStyle = 'rgba(255,255,255,.045)';
+  c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.085)';
+  c.lineWidth = 1;
+  c.stroke();
+}
+
+function clipText(c, text, max){
+  if (c.measureText(text).width <= max) return text;
+  var t = String(text);
+  while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1);
+  return t + '…';
+}
+
+function drawJacket(c, im, x, y, s){
+  c.save();
+  rrPath(c, x, y, s, s, 8);
+  c.clip();
+  if (im){
+    c.drawImage(im, x, y, s, s);
+  } else {
+    c.fillStyle = 'rgba(255,255,255,.07)';
+    c.fillRect(x, y, s, s);
+    c.fillStyle = 'rgba(255,255,255,.28)';
+    c.font = '22px sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('♫', x + s / 2, y + s / 2 + 1);
+    c.textAlign = 'left';
+    c.textBaseline = 'top';
+  }
+  c.restore();
+}
+
+function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
+  var mid = drawSongRow;
+  var H = (mid._h || 66);
+
+  // 名次
+  c.font = '700 14px "Consolas",monospace';
+  c.textAlign = 'right';
+  c.textBaseline = 'middle';
+  c.fillStyle = rank <= 3 ? '#f472b6' : 'rgba(255,255,255,.30)';
+  c.fillText(String(rank), x + 40, y + H / 2);
+  c.textAlign = 'left';
+
+  // 封面
+  var s = H - 12, cy = y + H / 2;
+  drawJacket(c, im, x + 50, cy - s / 2, s);
+
+  var info = (sm && sm[r.id]) || {};
+  var title = r.song || info.title || r.id;
+  var diff = diffLabel(r.diff);
+
+  var scW = 118;
+  var tx = x + 50 + s + 14;
+  var tw = w - (tx - x) - scW - 22;
+
+  // 定数 [10.7]
+  c.font = '700 13px "Consolas","Microsoft YaHei",monospace';
+  var ccTxt = '[' + (r.cc == null || r.cc === '' ? '-' : String(r.cc)) + ']';
+  c.textBaseline = 'top'; c.textAlign = 'left';
+  c.fillStyle = 'rgba(196,181,253,.85)';
+  c.fillText(ccTxt, tx, y + 10);
+  var cw2 = c.measureText(ccTxt).width;
+
+  // 歌名
+  c.font = '600 17px "Microsoft YaHei","Segoe UI",sans-serif';
+  c.fillStyle = '#ece7ff';
+  var mx = tx + cw2 + 7;
+  c.fillText(clipText(c, title, tx + tw - mx), mx, y + 8);
+
+  // 第二行：难度 + 判定
+  c.font = '12px "Microsoft YaHei",sans-serif';
+  c.fillStyle = 'rgba(255,255,255,.40)';
+  c.fillText(diff, tx, y + 32);
+  var dx = tx + c.measureText(diff).width + 10;
+
+  var hasJudge = (typeof r.pure === 'number' && !isNaN(r.pure) && r.pure > 0);
+  if (hasJudge){
+    var base = '12px "Consolas","Segoe UI",monospace';
+    c.font = base;
+    c.fillStyle = 'rgba(255,255,255,.58)';
+    var a1 = 'P' + r.pure;
+    c.fillText(a1, dx, y + 32);
+    var x2 = dx + c.measureText(a1).width;
+    if (r.shiny > 0){
+      c.fillStyle = 'rgba(196,181,253,.80)';
+      var a2 = '+' + r.shiny;
+      c.fillText(a2, x2, y + 32);
+      x2 += c.measureText(a2).width;
+    }
+    c.fillStyle = 'rgba(255,255,255,.22)';
+    c.fillText(' · ', x2, y + 32);
+    var x3 = x2 + c.measureText(' · ').width;
+    c.fillStyle = 'rgba(255,255,255,.50)';
+    var a3 = 'F' + r.far;
+    c.fillText(a3, x3, y + 32);
+    var x4 = x3 + c.measureText(a3).width;
+    c.fillStyle = 'rgba(255,255,255,.22)';
+    c.fillText(' · ', x4, y + 32);
+    var x5 = x4 + c.measureText(' · ').width;
+    c.fillStyle = r.lost > 0 ? 'rgba(248,113,113,.78)' : 'rgba(255,255,255,.50)';
+    c.fillText('L' + r.lost, x5, y + 32);
+  }
+
+  // 分数
+  c.textAlign = 'right';
+  c.textBaseline = 'top';
+  c.font = '600 18px "Consolas","Segoe UI",monospace';
+  c.fillStyle = '#ffffff';
+  c.fillText(fmt(r.score), x + w - 10, y + 8);
+
+  // 潜力
+  c.font = '600 14px "Consolas",monospace';
+  c.fillStyle = '#c4b5fd';
+  c.fillText(r.pot.toFixed(3), x + w - 10, y + 31);
+
+  c.textAlign = 'left';
+}
+
+// 统一块绘制：一列就列数=1，双列就列数=2
+/* 导出模板引擎在 export-engine.js 里，查分页和预览页共用同一份代码 */
+// 引擎在 body 末尾的 <script src> 里加载，这时还不能直接绑；用 DOMContentLoaded 兜住
+/* ---------- 明暗主题：悬浮窗 + 导出卡片两个入口，共用 localStorage ---------- */
+function paintTheme(){
+  var t = (window.ARC_TPL && ARC_TPL.themeGet) ? ARC_TPL.themeGet() : (function(){ try { return localStorage.getItem('arcaea_theme') === 'dark' ? 'dark' : 'light'; } catch(e){ return 'light'; } })();
+  document.documentElement.setAttribute('data-theme', t);
+  var b = document.getElementById('themeBtn');
+  var tip = document.getElementById('themeTip');
+  if (b) b.textContent = (t === 'dark') ? '☀' : '☾';
+  if (tip) tip.textContent = (t === 'dark') ? '切到亮色' : '切到暗色';
+  var cs = document.querySelectorAll('#themeBox .tplcard');
+  for (var i = 0; i < cs.length; i++){
+    var on = cs[i].getAttribute('data-th') === t;
+    cs[i].classList.toggle('on', on);
+    cs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function curTheme(){
+  if (window.ARC_TPL && ARC_TPL.themeGet) return ARC_TPL.themeGet();
+  try { return localStorage.getItem('arcaea_theme') === 'dark' ? 'dark' : 'light'; } catch(e){ return 'light'; }
+}
+function setTheme(t){
+  if (window.ARC_TPL && ARC_TPL.themeSet) ARC_TPL.themeSet(t);
+  else {
+    try { localStorage.setItem('arcaea_theme', (t === 'dark' ? 'dark' : 'light')); } catch(e){}
+    document.documentElement.setAttribute('data-theme', (t === 'dark' ? 'dark' : 'light'));
+  }
+  paintTheme();
+}
+function hookTheme(){
+  var b = document.getElementById('themeBtn');
+  if (b) b.onclick = function(){ setTheme(curTheme() === 'dark' ? 'light' : 'dark'); };
+  var cs = document.querySelectorAll('#themeBox .tplcard');
+  for (var i = 0; i < cs.length; i++){
+    (function(btn){ btn.onclick = function(){ setTheme(btn.getAttribute('data-th')); }; })(cs[i]);
+  }
+  window.addEventListener('storage', function(e){ if (e.key === 'arcaea_theme') paintTheme(); });
+  window.addEventListener('arcaea-theme', paintTheme);
+  paintTheme();
+}
+// 尽早给 html 打上 theme，避免刷新时闪一下白
+(function(){ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('arcaea_theme') === 'dark' ? 'dark' : 'light'); } catch(e){} })();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookTheme);
+else hookTheme();
+
+(function bindExport(){
+  function go(){
+    var el = document.getElementById('expImg');
+    if (!el || !window.ARC_TPL) return false;
+    el.onclick = function(){ ARC_TPL.exportImage(); };
+    return true;
+  }
+  if (go()) return;
+  document.addEventListener('DOMContentLoaded', go);
+})();
+$('#go').onclick = load;
+$('#calc').onclick = calcOnly;
+
+
+
+(function init(){
+  loadJackets();
+  var sp = new URLSearchParams(location.search);
+  var qt = sp.get('t');
+  var qc = sp.get('c');
+  if (qc){
+    try { $('#csv').value = decodeURIComponent(escape(atob(qc))); }
+    catch(e){ showErr('CSV 参数解码失败: ' + e.message); }
+  }
+  if (!qc){
+    var savedCsv = localStorage.getItem('arcaea_csv') || '';
+    // 本地服务注入的成绩数据优先于上一次缓存的 CSV（刚提取的一定更新）
+    $('#csv').value = (window.__AUTOCSV__ || savedCsv);
+    // 注入的是刚提取的最新数据，顺手存一份，免得跳去「最近成绩」页时读不到
+    if (window.__AUTOCSV__ && window.__AUTOCSV__ !== savedCsv){
+      try { localStorage.setItem('arcaea_csv', window.__AUTOCSV__); } catch(e){}
+    }
+  }
+  var savedTok = localStorage.getItem('arcaea_token') || '';
+  $('#tok').value = qt || (window.__AUTOTOKEN__ || savedTok);
+  if ($('#csv').value.trim()) renderFromCsv();
+  if ($('#tok').value) load();
+  if (!$('#csv').value.trim() && !$('#tok').value){
+    var st = $('#csvState');
+    if (st) st.textContent = '还没有数据：回到工具页点「开始提取」，或把 scores.csv 粘进来';
+    var p = $('#profile');
+    if (p){
+      p.classList.remove('hide');
+      p.innerHTML = '<div style="padding:8px 2px;color:#c4b5fd;font-size:14px;line-height:1.7">'
+        + '还没有提取到数据喵。<br>回到工具页点「开始提取」，提取完这里会自动带上成绩和曲绘。</div>';
+    }
+  }
+})();
+
+$('#csv').addEventListener('change', function(){
+  localStorage.setItem('arcaea_csv', $('#csv').value);
+  renderFromCsv();          // 换了整份 CSV 也立刻重算，别等下一次查询
+});
+$('#csv').addEventListener('paste', function(){
+  // 粘贴发生在 input 之前，等当前事件循环走完再读，才能拿到新文本
+  setTimeout(function(){
+    localStorage.setItem('arcaea_csv', $('#csv').value);
+    renderFromCsv();
+  }, 0);
+});
+
+$('#csv').addEventListener('input', function(){
+  clearTimeout(window.__csvT);
+  window.__csvT = setTimeout(function(){
+    localStorage.setItem('arcaea_csv', $('#csv').value);
+    renderFromCsv();
+  }, 400);
+});
+
+/* ---------- 封面 zip 导入（原生 DecompressionStream，不依赖第三方库）---------- */
+function readU16(b, o){ return b[o] | (b[o+1] << 8); }
+function readU32(b, o){ return (b[o] | (b[o+1]<<8) | (b[o+2]<<16) | (b[o+3]<<24)) >>> 0; }
+
+async function unzip(buf){
+  var b = new Uint8Array(buf), out = [];
+  var eocd = -1;
+  for (var i = b.length - 22; i >= 0 && i > b.length - 66000; i--){
+    if (readU32(b, i) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是有效的 zip 文件');
+  var n = readU16(b, eocd + 10), off = readU32(b, eocd + 16);
+  var p = off;
+  for (var k = 0; k < n; k++){
+    if (readU32(b, p) !== 0x02014b50) break;
+    var nameLen = readU16(b, p + 28), extraLen = readU16(b, p + 30), cmtLen = readU16(b, p + 32);
+    var method = readU16(b, p + 10);
+    var csize = readU32(b, p + 20);
+    var lho = readU32(b, p + 42);
+    var name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nameLen));
+    var lnameLen = readU16(b, lho + 26), lextraLen = readU16(b, lho + 28);
+    var dataStart = lho + 30 + lnameLen + lextraLen;
+    var raw = b.subarray(dataStart, dataStart + csize);
+    if (!name.endsWith('/')) out.push({ name: name, method: method, raw: raw });
+    p += 46 + nameLen + extraLen + cmtLen;
+  }
+  var res = {};
+  for (var j = 0; j < out.length; j++){
+    var e = out[j];
+    var bytes;
+    if (e.method === 0) bytes = e.raw;
+    else if (e.method === 8){
+      var ds = new DecompressionStream('deflate-raw');
+      var blob = await new Response(new Blob([e.raw]).stream().pipeThrough(ds)).arrayBuffer();
+      bytes = new Uint8Array(blob);
+    } else continue;
+    var id = e.name.replace(/^.*\//, '').replace(/\.(jpg|jpeg|png)$/i, '');
+    res[id] = 'data:image/jpeg;base64,' + b64(bytes);
+  }
+  return res;
+}
+
+function b64(u8){
+  var CH = 0x8000, out = '';
+  for (var i = 0; i < u8.length; i += CH){
+    out += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+  }
+  return btoa(out);
+}
+
+function saveJackets(){
+  try { sessionStorage.setItem('arcaea_jackets', JSON.stringify(JACKETS)); } catch(e){}
+}
+function loadLocalDir(){
+  try {
+    var v = localStorage.getItem('arcaea_localdir');
+    if (!v) return 0;
+    var m = JSON.parse(v);
+    LOCAL = { __base: m.base || '' };
+    return LOCAL.__base ? 1 : 0;
+  } catch(e){ return 0; }
+}
+function setLocalDir(base){
+  var b = (base || '').replace(/\/+$/, '');
+  if (!b) { LOCAL = {}; localStorage.removeItem('arcaea_localdir'); return 0; }
+  LOCAL = {};            // 懒生成：jacketImg 里按实际 id 拼路径
+  LOCAL.__base = b;
+  try { localStorage.setItem('arcaea_localdir', JSON.stringify({base: b})); } catch(e){}
+  return 1;
+}
+function loadJackets(){
+  loadLocalDir();
+  try {
+    var v = sessionStorage.getItem('arcaea_jackets');
+    if (v) JACKETS = JSON.parse(v);
+  } catch(e){ JACKETS = {}; }
+  return Object.keys(JACKETS).length;
+}
+
+/* 封面导入按钮已移除：曲绘本体内置于 exe / 仓库 */
+
+</script>
+
+  <div class="pgfoot">
+    <div><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest" target="_blank" rel="noopener">下载提取工具</a><span class="sep">·</span><a href="https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/" target="_blank" rel="noopener">在线版</a></div>
+    <div class="fa">作者 <b>Lyuchen0720</b> · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+  </div>
+<button type="button" class="tgBtn" id="themeBtn" aria-label="切换明暗">☾</button>
+<div class="tgTip" id="themeTip">切到暗色</div>
+</body>
+</html>
