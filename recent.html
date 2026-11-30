@@ -174,7 +174,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v2.9.0）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v2.9.1）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -309,7 +309,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v2.9.0 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v2.9.1 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -320,7 +320,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.9.0 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.9.1 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -383,6 +383,18 @@ function pickFromRecent(me){
 /* CSV 行里找 PICK 对应的那条（同曲、难度名对得上）。
    难度名在 CSV 里是 Future/Beyond 这类字符串，接口里是 0-4 的数字。 */
 var DIFF_NUM = { Past: 0, Present: 1, Future: 2, Beyond: 3, Eternal: 3 };
+
+/* 服务端 recent_score 给的 diff 是数字(0=Past/1=Present/2=Future/3=Beyond)，
+   CSV 那条是字符串。统一转成显示用的难度名，别把数字直接画到图上。 */
+var DIFF_NAME = { 0: 'PAST', 1: 'PRESENT', 2: 'FUTURE', 3: 'BEYOND', 4: 'ETERNAL' };
+function diffLabel(d){
+  if (d == null || d === '') return '';
+  if (typeof d === 'number' || /^\d+$/.test(String(d))){
+    var n = parseInt(d, 10);
+    return DIFF_NAME[n] || String(d);
+  }
+  return String(d).toUpperCase();
+}
 function rowOfPick(rows, pk){
   if (!pk) return null;
   var want = null;
@@ -466,7 +478,7 @@ function cardHTML(r, i){
     + '<div class="body">'
     +   '<div class="r1"><span class="ttl">' + esc(title) + '</span><span class="no">#' + (i + 1) + '</span></div>'
     +   '<div class="r2"><span class="cc">[' + (r.cc + CONST_FIX).toFixed(1) + ']</span>'
-    +     '<span class="dif">' + esc(r.diff) + '</span></div>'
+    +     '<span class="dif">' + esc(diffLabel(r.diff)) + '</span></div>'
     +   '<div class="r3"><span class="sc">' + r.score.toLocaleString() + '</span>'
     +     '<span class="cm ' + cm.k + '">' + esc(cm.t) + '</span>'
     +     '<span class="pot">' + r.pot.toFixed(3) + '</span></div>'
@@ -694,7 +706,7 @@ function exportImage(){
     c.shadowBlur = 0;
 
     // 难度名（FUTURE）本身也居中，两侧短横线按它的实际宽度自动排
-    var dstr = String(r.diff || '').toUpperCase();
+    var dstr = diffLabel(r.diff);
     c.fillStyle = 'rgba(255,255,255,.72)'; c.font = '600 20px "Exo 2","Segoe UI",sans-serif';
     var dW = c.measureText(dstr).width;
     c.fillText(dstr, CX, ty + 30);
@@ -713,13 +725,17 @@ function exportImage(){
     c.font = '700 19px ui-monospace,Consolas,monospace';
     c.fillText((r.cc + CONST_FIX).toFixed(1), dmX, dmY + 1);
 
-    c.textAlign = 'left';
+    // 左栏文字：菱形里的定数左边已经有了，第一行改显示歌名，
+    // 第二行才是 TIME PLAYED + 日期。歌名太长就按可用宽度裁。
+    var LX2 = LX + 66;
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    var lmax = RX - LX2 - 12;              // 不越过右栏
     c.fillStyle = '#ffffff'; c.font = '700 22px "Exo 2","Segoe UI",sans-serif';
-    c.fillText(dstr, LX + 66, dmY - 12);
-    c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '600 14px "Exo 2","Segoe UI",sans-serif';
-    c.fillText('TIME PLAYED', LX + 66, dmY + 4);
-    c.fillStyle = 'rgba(255,255,255,.88)'; c.font = '600 16px ui-monospace,Consolas,monospace';
-    c.fillText(String(r.date || '').slice(0, 16), LX + 66, dmY + 24);
+    clipText(c, title, LX2, dmY - 8, lmax);
+    c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '600 13px "Exo 2","Segoe UI",sans-serif';
+    c.fillText('TIME PLAYED', LX2, dmY + 12);
+    c.fillStyle = 'rgba(255,255,255,.88)'; c.font = '600 15px ui-monospace,Consolas,monospace';
+    c.fillText(String(r.date || '').slice(0, 16), LX2 + 88, dmY + 12);
 
     var JX = LX - 6, JY = LY + 66, JS = 330;
     if (im){
@@ -961,7 +977,7 @@ if (document.readyState === 'loading'){
   arcaeaWireTheme();
 }
 </script>
-<div class="pgfoot">v2.9.0<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v2.9.1<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 <button type="button" class="tgBtn" id="themeBtn" aria-label="切换明暗">☾</button>
 <div class="tgTip" id="themeTip">切到暗色</div>
