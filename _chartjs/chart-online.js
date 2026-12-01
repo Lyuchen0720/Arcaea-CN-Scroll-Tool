@@ -1,0 +1,99 @@
+/* ============================================================
+   在线谱面渲染入口：拉 .aff → 解析 → 渲染成 canvas 放进页面
+   - 优先走 Cloudflare Worker 代理（/aff/<song>/<song>_<diff>.aff）
+   - 代理没配/失败就直连 raw.githubusercontent
+   - 结果缓存到内存 + sessionStorage，切来切去不用重拉
+   ============================================================ */
+(function (root) {
+  'use strict';
+
+  var RAW = 'https://raw.githubusercontent.com/HarumiEna/Arcaea-AFF/main/songs/';
+  var MEM = {};                       // songId|diff -> text
+  var PROXY_KEY = 'arc.affProxy';     // localStorage 里存的 Worker 基址
+
+  function proxyBase() {
+    try { return (localStorage.getItem(PROXY_KEY) || '').replace(/\/+$/, ''); } catch (e) { return ''; }
+  }
+
+  function diffKey(d) { return ['past', 'present', 'future', 'beyond', 'eternal'][d] || String(d); }
+
+  /* 依次尝试：Worker → 直连。返回 Promise<string> */
+  function fetchAff(songId, diff) {
+    var ck = songId + '|' + diff;
+    if (MEM[ck]) return Promise.resolve(MEM[ck]);
+
+    var rel = songId + '/' + songId + '_' + diff + '.aff';
+    var urls = [];
+    var pb = proxyBase();
+    if (pb) urls.push(pb + '/aff/' + rel);
+    urls.push(RAW + rel);
+
+    var i = 0;
+    function next() {
+      if (i >= urls.length) return Promise.reject(new Error('谱面源都拉不到（' + rel + '）'));
+      var u = urls[i++];
+      return fetch(u, { mode: 'cors', credentials: 'omit' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        })
+        .then(function (txt) {
+          if (!txt || txt.length < 40) throw new Error('谱面内容为空');
+          MEM[ck] = txt;
+          return txt;
+        })
+        .catch(function (e) { return next(); });
+    }
+    return next();
+  }
+
+  /**
+   * 渲染到容器里
+   * host: DOM 元素
+   * song: { id, title, cc:[..], diffs:[..] }
+   * diff: 0~4
+   * cb(err)
+   */
+  function drawTo(host, song, diff, cb) {
+    var id = (song.id || song.song_id || '').toLowerCase();
+    host.innerHTML = '<div class="ph"><div class="spin"></div>正在获取谱面…</div>';
+    fetchAff(id, diff).then(function (txt) {
+      var chart = root.AffParser.parseAff(txt);
+      // 固定暗色配色；版式对齐本地 ArcaeaChartRender：
+      // scale=1(380px 轨道) / 按整小节自动分栏 / 250px 每秒
+      var opts = {};
+      if (song && song.title) {
+        var DL = ['PAST', 'PRESENT', 'FUTURE', 'BEYOND', 'ETERNAL'];
+        opts.info = {
+          title: song.title,
+          artist: song.artist || '',
+          bpm: song.bpm || '',
+          diffLabel: DL[diff] || '',
+          constant: (song.cc && song.cc[diff] != null) ? song.cc[diff] : ''
+        };
+      }
+      var cv = root.ChartOverview.render(chart, opts);
+      cv.className = 'cvchart';
+      cv.style.width = cv.width + 'px';
+      cv.style.height = 'auto';
+      cv.style.display = 'block';
+      cv.style.borderRadius = '10px';
+      host.innerHTML = '';
+      var wrap = document.createElement('div');
+      wrap.style.maxHeight = '72vh';
+      wrap.style.overflowY = 'auto';
+      wrap.appendChild(cv);
+      host.appendChild(wrap);
+      cb && cb(null);
+    }).catch(function (e) {
+      cb && cb(String(e && e.message ? e.message : e));
+    });
+  }
+
+  root.ChartOnline = {
+    fetchAff: fetchAff,
+    drawTo: drawTo,
+    setProxy: function (u) { try { localStorage.setItem(PROXY_KEY, u || ''); } catch (e) {} },
+    getProxy: proxyBase
+  };
+})(typeof window !== 'undefined' ? window : this);

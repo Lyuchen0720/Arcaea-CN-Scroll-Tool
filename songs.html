@@ -168,12 +168,13 @@
       <div class="acts">
         <button id="dlBtn" disabled>导出图片</button>
         <button id="openBtn" class="ghost" disabled>新窗口打开</button>
+        <button id="affSrcBtn" class="ghost" title="配置在线谱面的拉取地址">谱面源设置</button>
       </div>
     </div>
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v2.9.1</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v2.9.2</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -287,7 +288,44 @@
 
   function wireActs(){
     var dl = $('#dlBtn'), op = $('#openBtn');
+    var srcBtn = $('#affSrcBtn');
+    if (srcBtn) srcBtn.addEventListener('click', function(){
+      if (!window.ChartOnline) { alert('在线谱面模块未加载'); return; }
+      var cur = ChartOnline.getProxy() || '';
+      var v = prompt('填入 Cloudflare Worker 地址（留空 = 直连 GitHub 源站）
+例如：https://arcaea-proxy.xxx.workers.dev', cur);
+      if (v === null) return;
+      ChartOnline.setProxy(v.trim());
+      alert(v.trim() ? '已保存：' + v.trim() : '已清空，将直连 GitHub 源站');
+      if (CUR && DIFF >= 0) doRender();
+    });
     if (dl) dl.addEventListener('click', function(){
+      var cv = $('#stage') && $('#stage').querySelector('canvas.cvchart');
+      if (!IMG_URL && cv){
+        // 在线 canvas 模式：直接从画布导出 PNG
+        var btn = this, old = btn.textContent;
+        btn.disabled = true; btn.textContent = '准备中…';
+        try {
+          if (cv.toBlob){
+            cv.toBlob(function(b){
+              if (b){ saveBlob(b, safeName(IMG_NAME)); btn.textContent = '已保存'; }
+              else { btn.textContent = '失败'; }
+              setTimeout(function(){ btn.textContent = old; btn.disabled = false; }, 1400);
+            }, 'image/png');
+          } else {
+            var u = cv.toDataURL('image/png');
+            var a = document.createElement('a');
+            a.href = u; a.download = safeName(IMG_NAME);
+            document.body.appendChild(a); a.click(); a.remove();
+            btn.textContent = '已保存';
+            setTimeout(function(){ btn.textContent = old; btn.disabled = false; }, 1400);
+          }
+        } catch (e){
+          btn.textContent = '失败：' + (e.message || e);
+          setTimeout(function(){ btn.textContent = old; btn.disabled = false; }, 2200);
+        }
+        return;
+      }
       if (!IMG_URL) return;
       var btn = this, old = btn.textContent;
       btn.disabled = true; btn.textContent = '准备中…';
@@ -304,7 +342,15 @@
       });
     });
     if (op) op.addEventListener('click', function(){
-      if (IMG_URL) window.open(IMG_URL, '_blank');
+      if (IMG_URL){ window.open(IMG_URL, '_blank'); return; }
+      var cv = $('#stage') && $('#stage').querySelector('canvas.cvchart');
+      if (!cv) return;
+      try {
+        var w = window.open('', '_blank');
+        if (w) w.document.write('<title>' + esc(IMG_NAME) + '</title>'
+          + '<body style="margin:0;background:#171324"><img src="' + cv.toDataURL('image/png')
+          + '" style="display:block;max-width:100%"></body>');
+      } catch (e){ alert('打开失败：' + (e.message || e)); }
     });
   }
 
@@ -344,6 +390,32 @@
         + '<span>' + img.naturalWidth + ' × ' + img.naturalHeight + '</span>';
     };
     img.onerror = function(){
+      // 本地接口不可用：在线版改用浏览器端 JS 实时渲染
+      if (!isLocal() && window.ChartOnline) {
+        ChartOnline.drawTo($('#stage'), s, d, function(err){
+          if (err) {
+            setBusy(false);
+            stage({ title: s.title, sub: '' },
+              '<div class="ph"><b>谱面暂时拉不到喵</b>' + esc(err) +
+              '<br><span style="font-size:11.5px">可能是谱面源站访问受限，稍后再试</span></div>');
+            return;
+          }
+          setBusy(false);
+          stage({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] || '') }, '');
+          var cv = $('#stage').querySelector('canvas.cvchart');
+          IMG_URL = '';
+          IMG_NAME = (s.title || s.id) + ' - ' + DIFF_NAME[d] + '.png';
+          $('#dlBtn').disabled = !cv;
+          $('#openBtn').disabled = !cv;
+          var m = $('#metaRow');
+          m.innerHTML = '<span>难度 <b>' + DIFF_NAME[d] + '</b></span>'
+            + '<span>定数 <b>' + esc(s.cc[d] || '-') + '</b></span>'
+            + '<span>谱师 <b>' + esc(s.designer[d] || '-') + '</b></span>'
+            + '<span>BPM <b>' + esc(s.bpm || '-') + '</b></span>'
+            + (cv ? '<span>' + cv.width + ' × ' + cv.height + '</span>' : '');
+        });
+        return;
+      }
       setBusy(false);
       var msg;
       if (!isLocal()){
@@ -434,5 +506,8 @@
   wireActs();
 })();
 </script>
+<script src="_chartjs/aff-parser.js"></script>
+<script src="_chartjs/chart-overview.js"></script>
+<script src="_chartjs/chart-online.js"></script>
 </body>
 </html>
