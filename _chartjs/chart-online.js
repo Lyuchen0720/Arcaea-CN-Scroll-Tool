@@ -8,6 +8,10 @@
   'use strict';
 
   var RAW = 'https://raw.githubusercontent.com/HarumiEna/Arcaea-AFF/main/songs/';
+  // jsDelivr 镜像 GitHub 仓库：国内直连可用，实测 1.6~2.7s
+  var JSD = 'https://fastly.jsdelivr.net/gh/HarumiEna/Arcaea-AFF@main/songs/';
+  var JSD2 = 'https://testingcf.jsdelivr.net/gh/HarumiEna/Arcaea-AFF@main/songs/';
+  var JSD3 = 'https://cdn.jsdelivr.net/gh/HarumiEna/Arcaea-AFF@main/songs/';
   var MEM = {};                       // songId|diff -> text
   var PROXY_KEY = 'arc.affProxy';     // localStorage 里存的 Worker 基址
 
@@ -26,13 +30,17 @@
     var urls = [];
     var pb = proxyBase();
     if (pb) urls.push(pb + '/aff/' + rel);
-    urls.push(RAW + rel);
+    // 镜像优先（国内直连可达），raw 兜底
+    urls.push(JSD + rel, JSD2 + rel, JSD3 + rel, RAW + rel);
 
     var i = 0;
     function next() {
       if (i >= urls.length) return Promise.reject(new Error('谱面源都拉不到（' + rel + '）'));
       var u = urls[i++];
-      return fetch(u, { mode: 'cors', credentials: 'omit' })
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+      return fetch(u, { mode: 'cors', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { if (timer) clearTimeout(timer); return r; }, function (e) { if (timer) clearTimeout(timer); throw e; })
         .then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.text();
