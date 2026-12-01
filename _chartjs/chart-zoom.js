@@ -26,6 +26,10 @@
     natH = Math.max(1, natH || 1);
 
     host.innerHTML = '';
+    // 外壳负责定位（不滚动），滚动交给里面的 .zoomwrap，
+    // 这样工具栏和提示文字才是真正悬浮的，不会跟着谱面一起滚走
+    var outer = document.createElement('div');
+    outer.className = 'zoomouter';
     var wrap = document.createElement('div');
     wrap.className = 'zoomwrap' + (opt.dark === false ? ' light' : '');
 
@@ -37,19 +41,25 @@
     lv.textContent = '100%';
     var btnIn = mkBtn('+', '放大');
     var btnFit = mkBtn('1:1', '在「适应宽度」和「1:1」之间切换', 'fit');
-    bar.appendChild(btnOut); bar.appendChild(lv); bar.appendChild(btnIn); bar.appendChild(btnFit);
+    var row = document.createElement('div');
+    row.className = 'zbrow';
+    row.appendChild(btnOut); row.appendChild(lv); row.appendChild(btnIn); row.appendChild(btnFit);
+    bar.appendChild(row);
 
-    var hint = document.createElement('div');
-    hint.className = 'zoomhint';
-    hint.textContent = opt.hint || '滚轮缩放 · 按住拖动查看 · 双击还原';
+    var hintText = opt.hint || '滚轮缩放 · 按住拖动 · 双击还原';
 
     el.style.maxWidth = 'none';
     el.style.display = 'block';
     el.style.userSelect = 'none';
     wrap.appendChild(el);
-    wrap.appendChild(bar);
-    wrap.appendChild(hint);
-    host.appendChild(wrap);
+    var hint2 = document.createElement('div');
+    hint2.className = 'zbhint';
+    hint2.textContent = hintText;
+    bar.appendChild(hint2);
+
+    outer.appendChild(wrap);
+    outer.appendChild(bar);
+    host.appendChild(outer);
 
     // 适应宽度：容器可用宽度 ÷ 原图宽
     var fitW = Math.max(1, host.clientWidth || host.getBoundingClientRect().width || 800) - 2;
@@ -106,28 +116,37 @@
     wrap.addEventListener('wheel', onWheel, { passive: false });
 
     // 拖拽平移
-    var dragging = false, mx = 0, my = 0, sl0 = 0, st0 = 0;
+    // 拖拽平移用 Pointer Events + setPointerCapture：
+    // 鼠标拖出窗口、拖到工具栏上都不会断，比 mousemove 稳
+    var dragging = false, dragId = null, mx = 0, my = 0, sl0 = 0, st0 = 0;
     function onDown(e) {
-      if (e.button !== 0) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      // 点在工具栏上不拖
+      if (bar.contains(e.target)) return;
       dragging = true;
+      dragId = e.pointerId;
       mx = e.clientX; my = e.clientY;
       sl0 = wrap.scrollLeft; st0 = wrap.scrollTop;
       wrap.classList.add('grabbing');
+      try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
       e.preventDefault();
     }
     function onMove(e) {
-      if (!dragging) return;
+      if (!dragging || e.pointerId !== dragId) return;
       wrap.scrollLeft = sl0 - (e.clientX - mx);
       wrap.scrollTop = st0 - (e.clientY - my);
     }
-    function onUp() {
-      if (!dragging) return;
+    function onUp(e) {
+      if (!dragging || (e && e.pointerId !== dragId)) return;
       dragging = false;
+      dragId = null;
       wrap.classList.remove('grabbing');
+      try { wrap.releasePointerCapture(e.pointerId); } catch (err) {}
     }
-    wrap.addEventListener('mousedown', onDown);
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    wrap.addEventListener('pointerdown', onDown);
+    wrap.addEventListener('pointermove', onMove);
+    wrap.addEventListener('pointerup', onUp);
+    wrap.addEventListener('pointercancel', onUp);
 
     wrap.addEventListener('dblclick', function (e) {
       zoomAt(zoom > MINZ * 1.05 ? MINZ : 1, e.clientX, e.clientY);
@@ -152,12 +171,12 @@
 
     function destroy() {
       wrap.removeEventListener('wheel', onWheel);
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
+      wrap.removeEventListener('pointermove', onMove);
+      wrap.removeEventListener('pointerup', onUp);
     }
 
     apply();
-    return { wrap: wrap, apply: apply, zoomAt: zoomAt, refit: refit, destroy: destroy,
+    return { outer: outer, wrap: wrap, apply: apply, zoomAt: zoomAt, refit: refit, destroy: destroy,
              getZoom: function () { return zoom; }, getMin: function () { return MINZ; } };
   }
 
