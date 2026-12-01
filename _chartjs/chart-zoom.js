@@ -11,6 +11,7 @@
   var MAXZ = 3;            // 缩放上限：原始像素的 3 倍
   var WHEEL_STEP = 1.16;   // 每格滚轮的缩放倍率
   var BTN_STEP = 1.35;     // 点一次 +/− 的缩放倍率
+  var DRAG_DEAD = 4;       // 拖拽死区：手抖小于 4px 不位移，免得画面来回闪
 
   /**
    * @param {HTMLElement} host   容器，会被清空后放入查看器
@@ -93,20 +94,36 @@
       var st = wrap.scrollTop;
       zoom = nz;
       apply();
-      wrap.scrollLeft = (sl + cx) * ratio - cx;
-      wrap.scrollTop = (st + cy) * ratio - cy;
+      // 缩放后内容仍比容器小（比如刚放大一点点、横向还没溢出），
+      // 锚点公式会把 scrollLeft 算成 0 以外的值，浏览器再 clamp 回来就成了跳变。
+      // 这种情况直接把内容居中，别留一个假的负偏移。
+      var cw = wrap.clientWidth, ch = wrap.clientHeight;
+      var ew = Math.round(natW * zoom), eh = Math.round(natH * zoom);
+      if (ew <= cw) {
+        wrap.scrollLeft = 0;
+      } else {
+        var wantX = (sl + cx) * ratio - cx;
+        wrap.scrollLeft = Math.max(0, Math.min(ew - cw, wantX));
+      }
+      if (eh <= ch) {
+        wrap.scrollTop = 0;
+      } else {
+        var wantY = (st + cy) * ratio - cy;
+        wrap.scrollTop = Math.max(0, Math.min(eh - ch, wantY));
+      }
     }
 
+    // 点 +/− / 1:1 时按「当前画面中心」缩放，所见即所得
     function step(f) {
       var r = wrap.getBoundingClientRect();
-      zoomAt(zoom * f, r.left + r.width / 2, r.top + r.height / 2);
+      zoomAt(zoom * f, r.left + wrap.clientWidth / 2, r.top + wrap.clientHeight / 2);
     }
 
     btnIn.addEventListener('click', function () { step(BTN_STEP); });
     btnOut.addEventListener('click', function () { step(1 / BTN_STEP); });
     btnFit.addEventListener('click', function () {
       var r = wrap.getBoundingClientRect();
-      zoomAt(zoom >= 0.99 ? MINZ : 1, r.left + r.width / 2, r.top + r.height / 2);
+      zoomAt(zoom >= 0.99 ? MINZ : 1, r.left + wrap.clientWidth / 2, r.top + wrap.clientHeight / 2);
     });
 
     // 滚轮默认交给浏览器滚动（上下/左右查看谱面），
@@ -122,12 +139,13 @@
     // 拖拽平移
     // 拖拽平移用 Pointer Events + setPointerCapture：
     // 鼠标拖出窗口、拖到工具栏上都不会断，比 mousemove 稳
-    var dragging = false, dragId = null, mx = 0, my = 0, sl0 = 0, st0 = 0;
+    var dragging = false, moved = false, dragId = null, mx = 0, my = 0, sl0 = 0, st0 = 0;
     function onDown(e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       // 点在工具栏上不拖
       if (bar.contains(e.target)) return;
       dragging = true;
+      moved = false;
       dragId = e.pointerId;
       mx = e.clientX; my = e.clientY;
       sl0 = wrap.scrollLeft; st0 = wrap.scrollTop;
@@ -137,8 +155,14 @@
     }
     function onMove(e) {
       if (!dragging || e.pointerId !== dragId) return;
-      wrap.scrollLeft = sl0 - (e.clientX - mx);
-      wrap.scrollTop = st0 - (e.clientY - my);
+      var dx = e.clientX - mx;
+      var dy = e.clientY - my;
+      // 还没拖出死区就先不动，避免按住时手抖让画面来回跳
+      if (!moved && Math.abs(dx) < DRAG_DEAD && Math.abs(dy) < DRAG_DEAD) return;
+      moved = true;
+      // 每个方向单独判死区：横向拖到底时，纵向不应被手抖带着跳
+      if (Math.abs(dx) >= DRAG_DEAD) wrap.scrollLeft = sl0 - dx;
+      if (Math.abs(dy) >= DRAG_DEAD) wrap.scrollTop = st0 - dy;
     }
     function onUp(e) {
       if (!dragging || (e && e.pointerId !== dragId)) return;
@@ -152,9 +176,14 @@
     wrap.addEventListener('pointerup', onUp);
     wrap.addEventListener('pointercancel', onUp);
 
+    // 双击切换「适应宽度 ↔ 1:1」；preventDefault 避免浏览器双击选中文字造成闪烁
     wrap.addEventListener('dblclick', function (e) {
+      e.preventDefault();
       zoomAt(zoom > MINZ * 1.05 ? MINZ : 1, e.clientX, e.clientY);
     });
+    // 拖动时禁止文本选择 / 拖拽图片，否则会出现「拖不动 + 闪烁」
+    wrap.addEventListener('selectstart', function (e) { e.preventDefault(); });
+    el.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     // 隐藏时容器宽度为 0，重新显示后要重新算一次适应宽度
     function refit() {
