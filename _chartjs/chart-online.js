@@ -35,14 +35,22 @@
 
     var i = 0;
     function next() {
-      if (i >= urls.length) return Promise.reject(new Error('谱面源都拉不到（' + rel + '）'));
+      if (i >= urls.length) {
+        var e2 = new Error('谱面源都拉不到（' + rel + '）');
+        e2.notFound = true;
+        return Promise.reject(e2);
+      }
       var u = urls[i++];
       var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
       return fetch(u, { mode: 'cors', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { if (timer) clearTimeout(timer); return r; }, function (e) { if (timer) clearTimeout(timer); throw e; })
         .then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
+          if (!r.ok) {
+            var e3 = new Error('HTTP ' + r.status);
+            e3.http = r.status;
+            throw e3;
+          }
           return r.text();
         })
         .then(function (txt) {
@@ -50,7 +58,15 @@
           MEM[ck] = txt;
           return txt;
         })
-        .catch(function (e) { return next(); });
+        .catch(function (e) {
+          // 镜像之间是同一份仓库，404/403 说明源站就没有，没必要再试
+          if (e && (e.http === 404 || e.http === 403)) {
+            var e4 = new Error('源站没有这首的谱面（' + rel + '）');
+            e4.notFound = true;
+            return Promise.reject(e4);
+          }
+          return next();
+        });
     }
     return next();
   }
@@ -92,6 +108,8 @@
       wrap.style.overflowY = 'auto';
       wrap.appendChild(cv);
       host.appendChild(wrap);
+      // 把 canvas 的显示尺寸也定死，避免外层样式（width:100%）把它压成 0 高
+      cv.style.maxWidth = 'none';
       cb && cb(null);
     }).catch(function (e) {
       cb && cb(String(e && e.message ? e.message : e));
