@@ -174,7 +174,7 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v2.9.3</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v2.9.4</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -292,8 +292,7 @@
     if (srcBtn) srcBtn.addEventListener('click', function(){
       if (!window.ChartOnline) { alert('在线谱面模块未加载'); return; }
       var cur = ChartOnline.getProxy() || '';
-      var v = prompt('填入 Cloudflare Worker 地址（留空 = 直连 GitHub 源站）
-例如：https://arcaea-proxy.xxx.workers.dev', cur);
+      var v = prompt('填入 Cloudflare Worker 地址（留空 = 直连 GitHub 源站）\n例如：https://arcaea-proxy.xxx.workers.dev', cur);
       if (v === null) return;
       ChartOnline.setProxy(v.trim());
       alert(v.trim() ? '已保存：' + v.trim() : '已清空，将直连 GitHub 源站');
@@ -480,25 +479,79 @@
     qt = setTimeout(function(){ Q = v; renderSongs(); }, 120);
   });
 
+  // 兼容两种数据格式：
+  //   ① songs-index.json（首屏用，字段短：i/n/a/p/d）
+  //   ② songs.json      （完整，字段：id/title/artist/set/diffs/cc/files/has）
+  function normSong(s){
+    if (s && (s.i || s.n)) {
+      var dd = s.d || {}, cc2 = {}, files2 = {};
+      for (var k in dd){ cc2[k] = dd[k]; files2[k] = true; }
+      return { id: s.i, title: s.n, artist: s.a || '', set: s.p || '',
+               diffs: dd, cc: cc2, files: files2, has: true };
+    }
+    return s;
+  }
+
   function build(songs){
-    ALL = songs;
+    ALL = songs.map(normSong);
     buildPacks();
     renderSongs();
     $('#songCnt').textContent = ALL.length + ' 首';
   }
 
-  fetch('songs.json?x=' + Date.now())
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      PACKS = d.packs || PACKS;
-      build(d.songs || []);
-      if (d.ver){ var v = document.getElementById('verTag'); if (v) v.textContent = 'v' + d.ver; }
-      // 自动选第一首有谱面的歌，省得每次都要点
-      for (var i = 0; i < ALL.length; i++){
-        var f = ALL[i].files || {};
-        if (Object.keys(f).some(function(k){ return f[k]; })){ pick(ALL[i].id); break; }
+  // 首屏先拉精简索引（约 66KB），立刻能点；完整数据按需再补
+  // 把紧凑数组 [id,title,artist,set,[d0..d4]] 转成完整对象
+  function fromCompact(a){
+    var out = [];
+    for (var i = 0; i < a.length; i++){
+      var g = a[i], dl = g[4] || [], diffs = {}, cc = {}, files = {};
+      for (var k = 0; k < 5; k++){
+        if (dl[k] == null) continue;
+        diffs[k] = dl[k]; cc[k] = dl[k]; files[k] = true;
       }
-    })
+      out.push({ id: g[0], title: g[1], artist: g[2], set: g[3],
+                 diffs: diffs, cc: cc, files: files, has: true });
+    }
+    return out;
+  }
+
+  function loadIndex(){
+    return fetch('songs-index.json?x=' + Date.now())
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){
+        // 数组版：{v, p, s}；对象版：{ver, packs, songs}
+        if (d.s){
+          var pk = {};
+          for (var kk in d.p){ pk[kk] = { en: d.p[kk][0], zh: d.p[kk][1], section: d.p[kk][2] }; }
+          PACKS = pk;
+          build(fromCompact(d.s));
+          if (d.v){ var v = document.getElementById('verTag'); if (v) v.textContent = 'v' + d.v; }
+        } else {
+          PACKS = d.packs || PACKS;
+          build(d.songs || []);
+          if (d.ver){ var v2 = document.getElementById('verTag'); if (v2) v2.textContent = 'v' + d.ver; }
+        }
+        if (d.ver){ var v = document.getElementById('verTag'); if (v) v.textContent = 'v' + d.ver; }
+        for (var i = 0; i < ALL.length; i++){
+          if (Object.keys(ALL[i].files || {}).length){ pick(ALL[i].id); break; }
+        }
+      });
+  }
+
+  // ① 先拉精简索引；② 失败再退回完整 songs.json
+  loadIndex().catch(function(){
+    return fetch('songs.json?x=' + Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        PACKS = d.packs || PACKS;
+        build(d.songs || []);
+        if (d.ver){ var v = document.getElementById('verTag'); if (v) v.textContent = 'v' + d.ver; }
+        for (var i = 0; i < ALL.length; i++){
+          var f = ALL[i].files || {};
+          if (Object.keys(f).some(function(k){ return f[k]; })){ pick(ALL[i].id); break; }
+        }
+      });
+  })
     .catch(function(e){
       document.getElementById('songs').innerHTML =
         '<div class="note">曲库加载失败了喵：' + esc(String(e && e.message || e)) + '</div>';
