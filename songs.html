@@ -114,6 +114,30 @@
   .cap .acts button{padding:8px 16px;font-size:13px}
   .cap .acts button[disabled]{opacity:.4}
   .thumb{display:block;width:100%;height:auto}
+  /* 谱面查看器：滚轮缩放 + 拖拽平移 */
+  .zoomwrap{position:relative;max-height:72vh;overflow:auto;border-radius:10px;
+    background:#171324;cursor:grab;overscroll-behavior:contain}
+  .zoomwrap.grabbing{cursor:grabbing}
+  .zoomwrap>img,.zoomwrap>canvas{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+  .zoombar{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:5;
+    background:rgba(23,19,36,.82);border:1px solid rgba(255,255,255,.14);border-radius:9px;
+    padding:5px;backdrop-filter:blur(6px)}
+  .zoombar button{width:30px;height:28px;border:none;border-radius:6px;cursor:pointer;
+    background:rgba(255,255,255,.09);color:#eae4f6;font-size:14px;line-height:1;padding:0}
+  .zoombar button:hover{background:rgba(255,255,255,.2)}
+  .zoombar .lv{min-width:52px;text-align:center;font-size:11.5px;color:#c8bfe0;
+    display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
+  .zoombar .fit{width:auto;padding:0 9px;font-size:11.5px}
+  .zoomhint{position:absolute;left:10px;bottom:8px;font-size:11px;color:rgba(234,228,246,.55);
+    pointer-events:none}
+
+  /* 查看器（给在线渲染的 canvas 用；本地 img 分支读的是同一套类名） */
+  .zoomwrap.light{background:#f7f4fb}
+  .zoomwrap.light .zoombar{background:rgba(255,255,255,.92);border-color:rgba(107,63,160,.16)}
+  .zoomwrap.light .zoombar button{background:rgba(107,63,160,.07);color:#3a2d52}
+  .zoomwrap.light .zoombar button:hover{background:rgba(107,63,160,.16)}
+  .zoomwrap.light .zoombar .lv{color:#6b5a8c}
+  .zoomwrap.light .zoomhint{color:rgba(70,56,96,.5)}
   .spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.16);
         border-top-color:#d3459a;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 14px}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -174,7 +198,7 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v2.9.6</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v2.9.7</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -353,6 +377,7 @@
     });
   }
 
+
   function stage(info, html){
     var st = $('#stage');
     if (html !== undefined) st.innerHTML = html;
@@ -382,7 +407,13 @@
     img.onload = function(){
       setBusy(false);
       setHead({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] || '') });
-      $('#stage').innerHTML = '<img src="' + url + '" alt="" class="thumb">';
+      var im = new Image();
+      im.alt = '';
+      im.decoding = 'async';
+      im.onload = function(){
+        ChartZoom.mount($('#stage'), im, im.naturalWidth, im.naturalHeight, { dark: false });
+      };
+      im.src = url;
       IMG_URL = url;
       IMG_NAME = (s.title || s.id) + ' - ' + DIFF_NAME[d] + '.png';
       $('#dlBtn').disabled = false;
@@ -565,6 +596,7 @@
 </script>
 <script src="_chartjs/aff-parser.js"></script>
 <script src="_chartjs/chart-overview.js"></script>
+<script src="_chartjs/chart-zoom.js"></script>
 <script src="_chartjs/chart-online.js"></script>
 </body>
 </html>

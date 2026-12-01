@@ -98,18 +98,27 @@
       }
       var cv = root.ChartOverview.render(chart, opts);
       cv.className = 'cvchart';
-      cv.style.width = cv.width + 'px';
-      cv.style.height = 'auto';
-      cv.style.display = 'block';
       cv.style.borderRadius = '10px';
       host.innerHTML = '';
-      var wrap = document.createElement('div');
-      wrap.style.maxHeight = '72vh';
-      wrap.style.overflowY = 'auto';
-      wrap.appendChild(cv);
-      host.appendChild(wrap);
-      // 把 canvas 的显示尺寸也定死，避免外层样式（width:100%）把它压成 0 高
-      cv.style.maxWidth = 'none';
+      if (root.ChartZoom) {
+        // 和本地版共用同一套查看器：滚轮缩放 + 拖拽 + 1:1
+        cv.style.width = cv.width + 'px';
+        cv.style.height = 'auto';
+        cv.style.display = 'block';
+        cv.style.maxWidth = 'none';
+        root.ChartZoom.mount(host, cv, cv.width, cv.height);
+      } else {
+        // 兜底：模块没加载时退回最朴素的滚动查看
+        cv.style.width = cv.width + 'px';
+        cv.style.height = 'auto';
+        cv.style.display = 'block';
+        cv.style.maxWidth = 'none';
+        var wrap = document.createElement('div');
+        wrap.style.maxHeight = '72vh';
+        wrap.style.overflowY = 'auto';
+        wrap.appendChild(cv);
+        host.appendChild(wrap);
+      }
       cb && cb(null);
     }).catch(function (e) {
       cb && cb(String(e && e.message ? e.message : e));

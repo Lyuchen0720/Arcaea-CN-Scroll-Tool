@@ -1,0 +1,165 @@
+/* ============================================================
+   谱面查看器：滚轮缩放 + 拖拽平移（本地版 / 在线版共用）
+   - 外层 .zoomwrap 做可视窗口，图片或 canvas 按真实像素缩放
+   - 缩放时保持鼠标指向的谱面位置不动
+   - 工具栏：− / 当前比例 / + / 1:1，双击在「适应宽度」和「1:1」间切换
+   ============================================================ */
+(function (root) {
+  'use strict';
+
+  var MINZ_LIMIT = 0.02;   // 缩放下限（相对原图像素，实际下限是「适应宽度」）
+  var MAXZ = 3;            // 缩放上限：原始像素的 3 倍
+  var WHEEL_STEP = 1.16;   // 每格滚轮的缩放倍率
+  var BTN_STEP = 1.35;     // 点一次 +/− 的缩放倍率
+
+  /**
+   * @param {HTMLElement} host   容器，会被清空后放入查看器
+   * @param {HTMLElement} el     要查看的元素（img 或 canvas）
+   * @param {number} natW        元素原始像素宽
+   * @param {number} natH        元素原始像素高
+   * @param {object} [opt]       { hint: 底部提示文字, dark: 是否深色主题 }
+   * @returns {object}           { wrap, apply, zoomAt, destroy }
+   */
+  function mount(host, el, natW, natH, opt) {
+    opt = opt || {};
+    natW = Math.max(1, natW || 1);
+    natH = Math.max(1, natH || 1);
+
+    host.innerHTML = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'zoomwrap' + (opt.dark === false ? ' light' : '');
+
+    var bar = document.createElement('div');
+    bar.className = 'zoombar';
+    var btnOut = mkBtn('\u2212', '缩小');
+    var lv = document.createElement('span');
+    lv.className = 'lv';
+    lv.textContent = '100%';
+    var btnIn = mkBtn('+', '放大');
+    var btnFit = mkBtn('1:1', '在「适应宽度」和「1:1」之间切换', 'fit');
+    bar.appendChild(btnOut); bar.appendChild(lv); bar.appendChild(btnIn); bar.appendChild(btnFit);
+
+    var hint = document.createElement('div');
+    hint.className = 'zoomhint';
+    hint.textContent = opt.hint || '滚轮缩放 · 按住拖动查看 · 双击还原';
+
+    el.style.maxWidth = 'none';
+    el.style.display = 'block';
+    el.style.userSelect = 'none';
+    wrap.appendChild(el);
+    wrap.appendChild(bar);
+    wrap.appendChild(hint);
+    host.appendChild(wrap);
+
+    // 适应宽度：容器可用宽度 ÷ 原图宽
+    var fitW = Math.max(1, host.clientWidth || host.getBoundingClientRect().width || 800) - 2;
+    var MINZ = Math.max(MINZ_LIMIT, fitW / natW);
+    var zoom = MINZ;
+
+    function mkBtn(text, title, cls) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.title = title;
+      if (cls) b.className = cls;
+      return b;
+    }
+
+    function apply() {
+      var w = Math.round(natW * zoom);
+      var h = Math.round(natH * zoom);
+      el.style.width = w + 'px';
+      el.style.height = h + 'px';
+      lv.textContent = Math.round(zoom / MINZ * 100) + '%';
+    }
+
+    function zoomAt(nz, px, py) {
+      nz = Math.min(MAXZ, Math.max(MINZ, nz));
+      var r = wrap.getBoundingClientRect();
+      var cx = px - r.left;
+      var cy = py - r.top;
+      var ratio = nz / zoom;
+      var sl = wrap.scrollLeft;
+      var st = wrap.scrollTop;
+      zoom = nz;
+      apply();
+      wrap.scrollLeft = (sl + cx) * ratio - cx;
+      wrap.scrollTop = (st + cy) * ratio - cy;
+    }
+
+    function step(f) {
+      var r = wrap.getBoundingClientRect();
+      zoomAt(zoom * f, r.left + r.width / 2, r.top + r.height / 2);
+    }
+
+    btnIn.addEventListener('click', function () { step(BTN_STEP); });
+    btnOut.addEventListener('click', function () { step(1 / BTN_STEP); });
+    btnFit.addEventListener('click', function () {
+      var r = wrap.getBoundingClientRect();
+      zoomAt(zoom >= 0.99 ? MINZ : 1, r.left + r.width / 2, r.top + r.height / 2);
+    });
+
+    function onWheel(e) {
+      e.preventDefault();
+      zoomAt(zoom * (e.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP), e.clientX, e.clientY);
+    }
+    wrap.addEventListener('wheel', onWheel, { passive: false });
+
+    // 拖拽平移
+    var dragging = false, mx = 0, my = 0, sl0 = 0, st0 = 0;
+    function onDown(e) {
+      if (e.button !== 0) return;
+      dragging = true;
+      mx = e.clientX; my = e.clientY;
+      sl0 = wrap.scrollLeft; st0 = wrap.scrollTop;
+      wrap.classList.add('grabbing');
+      e.preventDefault();
+    }
+    function onMove(e) {
+      if (!dragging) return;
+      wrap.scrollLeft = sl0 - (e.clientX - mx);
+      wrap.scrollTop = st0 - (e.clientY - my);
+    }
+    function onUp() {
+      if (!dragging) return;
+      dragging = false;
+      wrap.classList.remove('grabbing');
+    }
+    wrap.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+
+    wrap.addEventListener('dblclick', function (e) {
+      zoomAt(zoom > MINZ * 1.05 ? MINZ : 1, e.clientX, e.clientY);
+    });
+
+    // 隐藏时容器宽度为 0，重新显示后要重新算一次适应宽度
+    function refit() {
+      var w = Math.max(1, host.clientWidth || wrap.clientWidth || 800) - 2;
+      var newMin = Math.max(MINZ_LIMIT, w / natW);
+      if (Math.abs(newMin - MINZ) < 1e-6) return;
+      var wasFit = Math.abs(zoom - MINZ) < 1e-6;
+      MINZ = newMin;
+      if (wasFit) zoom = MINZ;
+      if (zoom < MINZ) zoom = MINZ;
+      apply();
+    }
+    if (root.ResizeObserver) {
+      try { new root.ResizeObserver(refit).observe(host); } catch (e) {}
+    } else {
+      root.addEventListener('resize', refit);
+    }
+
+    function destroy() {
+      wrap.removeEventListener('wheel', onWheel);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    }
+
+    apply();
+    return { wrap: wrap, apply: apply, zoomAt: zoomAt, refit: refit, destroy: destroy,
+             getZoom: function () { return zoom; }, getMin: function () { return MINZ; } };
+  }
+
+  root.ChartZoom = { mount: mount };
+})(typeof window !== 'undefined' ? window : this);
