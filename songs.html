@@ -119,7 +119,11 @@
     background:#171324;cursor:grab;overscroll-behavior:contain}
   .zoomwrap.grabbing{cursor:grabbing}
   .zoomwrap>img,.zoomwrap>canvas{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
-  .zoomouter{position:relative;border-radius:10px}
+  /* 外壳必须锁死宽度：否则 1895px 的 canvas 会把外壳一起撑开，
+     外壳和内容一样宽 → scrollWidth == clientWidth → 永远拖不动 */
+  .zoomouter{position:relative;border-radius:10px;width:100%;max-width:100%;
+    overflow:hidden;box-sizing:border-box}
+  .zoomwrap{width:100%;max-width:100%;box-sizing:border-box}
   .zoombar{position:absolute;right:10px;top:10px;z-index:6;
     background:rgba(23,19,36,.82);border:1px solid rgba(255,255,255,.14);border-radius:9px;
     padding:5px 5px 4px;backdrop-filter:blur(6px)}
@@ -203,7 +207,7 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v2.9.8</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v2.9.9</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
