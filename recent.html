@@ -183,7 +183,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v2.9.11）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v2.9.12）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -318,7 +318,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v2.9.11 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v2.9.12 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -329,7 +329,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.9.11 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.9.12 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -391,9 +391,9 @@ function pickFromRecent(me){
 
 /* CSV 行里找 PICK 对应的那条（同曲、难度名对得上）。
    难度名在 CSV 里是 Future/Beyond 这类字符串，接口里是 0-4 的数字。 */
-var DIFF_NUM = { Past: 0, Present: 1, Future: 2, Beyond: 3, Eternal: 3 };
+var DIFF_NUM = { Past: 0, Present: 1, Future: 2, Beyond: 3, Eternal: 4 };
 
-/* 服务端 recent_score 给的 diff 是数字(0=Past/1=Present/2=Future/3=Beyond)，
+/* 服务端 recent_score 给的 diff 是数字(0=Past/1=Present/2=Future/3=Beyond/4=Eternal)，
    CSV 那条是字符串。统一转成显示用的难度名，别把数字直接画到图上。 */
 var DIFF_NAME = { 0: 'PAST', 1: 'PRESENT', 2: 'FUTURE', 3: 'BEYOND', 4: 'ETERNAL' };
 function diffLabel(d){
@@ -712,11 +712,37 @@ var DIFF_COLOR = [
   { light:'#8a4876', dark:'#6f3a5f', borderL:'#aa6896', borderD:'#8f5a7f',
     innerL:'#6a2856', innerD:'#4f1a3f' },   /* Future */
   { light:'#bb2b43', dark:'#962336', borderL:'#db4b63', borderD:'#b64356',
-    innerL:'#9b0b23', innerD:'#760316' }    /* Beyond */
+    innerL:'#9b0b23', innerD:'#760316' },   /* Beyond */
+  { light:'#9478bd', dark:'#6e5291', borderL:'#e6d9ef', borderD:'#b39cd6',
+    innerL:'#8168a8', innerD:'#513c6e' }    /* Eternal（采自 max-recall-etr.png 菱形） */
 ];
+function diffNum(d){
+  /* diff 可能是数字 3、字符串 "3"，也可能是 "Beyond"/"Eternal" 这种名字，全部归一成 0~4 */
+  if (d === null || d === undefined || d === '') return 0;
+  var sv = String(d).trim();
+  if (/^\d+$/.test(sv)){
+    var n = parseInt(sv, 10);
+    return (n >= 0 && n <= 4) ? n : 0;
+  }
+  var k = sv.toLowerCase(), map = { past: 0, present: 1, future: 2, beyond: 3, eternal: 4 };
+  return (k in map) ? map[k] : 0;
+}
 function diffColor(d){
-  var i = (d === 3 || d === 4) ? 3 : (d === 2 ? 2 : (d === 1 ? 1 : 0));
-  return DIFF_COLOR[i];
+  var n = diffNum(d);
+  return DIFF_COLOR[n] || DIFF_COLOR[0];
+}
+/* 单曲 ptt：官方分段线性（10000000→+2.0 / 9900000→+1.5 / 9800000→+1.0 / 9500000→0 / 9200000→-0.5 / 8900000→-1.0 / 更低→-2.0） */
+function songPtt(constant, score){
+  var cc = parseFloat(constant) || 0, sc = parseFloat(score) || 0;
+  var base;
+  if (sc >= 10000000)      base = 2.0;
+  else if (sc >= 9900000)  base = 1.5 + (sc - 9900000) / 1000000 * 0.5;
+  else if (sc >= 9800000)  base = 1.0 + (sc - 9800000) / 1000000 * 0.5;
+  else if (sc >= 9500000)  base = (sc - 9500000) / 3000000;
+  else if (sc >= 9200000)  base = -0.5 + (sc - 9200000) / 3000000 * 0.5;
+  else if (sc >= 8900000)  base = -1.0 + (sc - 8900000) / 3000000 * 0.5;
+  else                     base = -2.0;
+  return cc + base;
 }
 
 // 连续导出时序号依次 +1：_1、_2、_3……；关掉页面就重新从 1 数
@@ -883,7 +909,7 @@ function exportImage(){
 
     /* 5. 难度底板（官方 max-recall-*.png：左菱形 + 右横条） */
     var dmX = 54, dmY = PY + 44, dmR = 30;
-    var dIdx = (r.diff === 3 || r.diff === 4) ? r.diff : (r.diff === 2 ? 2 : (r.diff === 1 ? 1 : 0));
+    var dIdx = diffNum(r.diff);
     var mrImg = DIF_IMG[dIdx];
     if (mrImg){
       /* 素材 391x110，菱形中心约 (55,55)；把菱形中心对齐 (dmX,dmY)，菱形直径拉到 dmR*2 */
@@ -1043,12 +1069,12 @@ function exportImage(){
       c.fillText(grade, (LXe + RXe) / 2, (YE + YF) / 2);
     }
 
-    /* HIGH SCORE 行：素材图里已印好「HIGH SCORE」，只往右侧填数值（图内 x=250, y=183） */
+    /* HIGH SCORE 行：素材图里已印好「HIGH SCORE」，右侧填这首歌打出来的单曲 ptt */
     var pty = (YC + YD) / 2;
     c.textAlign = 'left'; c.textBaseline = 'middle';
     c.fillStyle = '#ffffff'; c.font = '400 17px GeosansLight,Exo,Consolas,monospace';
-    var ccs = String((r.cc || 0).toFixed(1));
-    c.fillText(urate, SSX + 250 * SXY, pty);
+    var sPtt = songPtt(r.cc, r.score);
+    c.fillText(sPtt.toFixed(3), SSX + 250 * SXY, pty);
 
     /* 判定三行起点：官方素材底边 515 往下 3 */
     var JY0 = YF + GAP8;
@@ -1212,7 +1238,7 @@ if (document.readyState === 'loading'){
   arcaeaWireTheme();
 }
 </script>
-<div class="pgfoot">v2.9.11<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v2.9.12<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 <button type="button" class="tgBtn" id="themeBtn" aria-label="切换明暗">☾</button>
 <div class="tgTip" id="themeTip">切到暗色</div>
