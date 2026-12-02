@@ -183,7 +183,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v2.9.12）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v2.9.13）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -211,10 +211,17 @@ function splitCSVLine(line){
 }
 
 function pot(cc, sc){
-  cc = (cc || 0) + CONST_FIX;
-  if (sc >= 10000000) return cc + 2.0;
-  if (sc >= 9800000) return cc + 1.0 + (sc - 9800000) / 200000.0;
-  return Math.max(0, cc - (9800000 - sc) / 300000.0);
+  /* 官方单曲 ptt：1000万→+2.0 / 990万→+1.5 / 980万→+1.0 / 950万→0 / 920万→-0.5 / 890万→-1.0 / 更低→-2.0 */
+  cc = cc || 0; sc = sc || 0;
+  var base;
+  if (sc >= 10000000)      base = 2.0;
+  else if (sc >= 9900000)  base = 1.5 + (sc - 9900000) / 1000000 * 0.5;
+  else if (sc >= 9800000)  base = 1.0 + (sc - 9800000) / 1000000 * 0.5;
+  else if (sc >= 9500000)  base = (sc - 9500000) / 3000000;
+  else if (sc >= 9200000)  base = -0.5 + (sc - 9200000) / 3000000 * 0.5;
+  else if (sc >= 8900000)  base = -1.0 + (sc - 8900000) / 3000000 * 0.5;
+  else                     base = -2.0;
+  return Math.max(0, cc + base);
 }
 
 function cmOf(t){
@@ -255,6 +262,9 @@ function parseCSV(text){
       date: c[ix.date] || '',
       ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
       sig: (ix.sig != null ? String(c[ix.sig] || '') : ''),
+      /* CSV 的 pot 列是账号总 ptt（每行重复），留着给顶栏档位用；
+         单曲 ptt 另外用 pot(cc, score) 算，两者不能混。 */
+      accptt: (ix.pot != null ? (parseFloat(c[ix.pot]) || 0) : 0),
       pot: pot(cc, sc)
     });
   }
@@ -318,7 +328,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v2.9.12 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v2.9.13 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -329,7 +339,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.9.12 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v2.9.13 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -441,7 +451,7 @@ function pickToRow(pk, sm){
     ts: pk.ts || 0,
     date: pk.time || ''
   };
-  c.pot = pot(ccv + CONST_FIX, c.score);
+  c.pot = pot(ccv, c.score);
   return c;
 }
 
@@ -616,7 +626,7 @@ var RES_SRC = {
 };
 var RES_BANNER = null, BANNER_FULL = null, RES_RAIL = null, RES_SCORE = null, RES_HSCORE = null,
     PROG_ICON = null, EXP_BACK = null, EXP_GRAD = null, DIAMOND = null, CHAR_IMG = null,
-    DOT_PM = null, DOT_FR = null, RATING_IMG = {};
+    DOT_PM = null, DOT_FR = null, RATING_IMG = {}, CHAR_ICON = null, CHAR_BORDER = null;
 function _pick(src, cb){
   if (window.__OFFLINE__) src = '/' + src;
   var im = new Image();
@@ -636,6 +646,8 @@ function loadResMats(){
   _pick(RES_SRC.dotpm,  function(im){ DOT_PM = im; });
   _pick(RES_SRC.dotfr,  function(im){ DOT_FR = im; });
   _pick(RES_SRC.char,   function(im){ CHAR_IMG = im; });
+  _pick('off/char_35_icon.webp', function(im){ CHAR_ICON = im; });
+  _pick('off/char_icon_border.png', function(im){ CHAR_BORDER = im; });
   for (var k = 0; k <= 6; k++) (function(kk){
     _pick('off/rating_' + kk + '.png', function(im){ RATING_IMG[String(kk)] = im; });
   })(k);
@@ -859,21 +871,53 @@ function exportImage(){
     c.font = '700 19px Exo,"Segoe UI",sans-serif';
     c.fillText(uname, nmX + nmW / 2 - 8, nmY + nmH / 2 + 1);
 
-    /* 搭档头像 + ptt */
-    var avR = 24, avX = W / 2 + 26, avY = TB / 2;
-    var rk = Math.max(0, Math.min(6, Math.round(parseFloat(urate) || 0)));
-    var rim = RATING_IMG[String(rk)];
-    if (rim) c.drawImage(rim, avX - avR - 11, avY - avR - 11, (avR + 11) * 2, (avR + 11) * 2);
-    if (im){
-      c.save(); c.beginPath(); c.arc(avX, avY, avR, 0, Math.PI * 2); c.clip();
-      c.drawImage(im, avX - avR, avY - avR, avR * 2, avR * 2); c.restore();
+    /* 角色头像（主体）+ 档位菱形（缩小叠在右下角）+ ptt */
+    /* 档位：12.50+ → rating_6，12.00+ → rating_5，11.00+ → rating_4 …（floor(ptt - 6.5)） */
+    var accPtt = (r.accptt > 0) ? r.accptt : (parseFloat(urate) || 0);
+    var rk = Math.max(0, Math.min(6, Math.floor(accPtt - 6.5)));
+    var avR = 28, avX = W / 2 + 34, avY = TB / 2 + 2;     /* 头像半径 28 → 直径 56 */
+    var iconIm = CHAR_ICON || im;
+    /* ① 头像：菱形裁切（外圈用官方 char_icon_border.png 描边） */
+    function diamondPath(cx, cy, r){
+      c.beginPath();
+      c.moveTo(cx, cy - r); c.lineTo(cx + r, cy);
+      c.lineTo(cx, cy + r); c.lineTo(cx - r, cy);
+      c.closePath();
     }
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.font = '700 20px ui-monospace,Consolas,monospace';
-    c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(90,40,120,.55)'; c.shadowBlur = 6;
-    var rt = String(urate);
-    c.fillText(rt, avX + 4 - c.measureText(rt).width / 2, avY + 40);
-    c.shadowBlur = 0;
+    if (iconIm){
+      c.save();
+      diamondPath(avX, avY, avR);
+      c.clip();
+      var sScale = Math.max((avR * 2) / iconIm.width, (avR * 2) / iconIm.height);
+      var sw = (avR * 2) / sScale, sh = (avR * 2) / sScale;
+      c.drawImage(iconIm, (iconIm.width - sw) / 2, (iconIm.height - sh) / 2, sw, sh,
+                  avX - avR, avY - avR, avR * 2, avR * 2);
+      c.restore();
+      /* 官方菱形描边框，比头像略大一点点 */
+      if (CHAR_BORDER){
+        var bs = avR * 2 * 1.20;   /* 素材内部有透明边距，放大才和头像菱形对齐 */
+        c.drawImage(CHAR_BORDER, avX - bs / 2, avY - bs / 2, bs, bs);
+      }
+    }
+    /* ② 档位菱形：缩到 26，叠在头像右下角，微微重叠 */
+    var dz2 = 36, dx2 = avX + avR * 0.70, dy2 = avY + avR * 0.70;
+    var rim = RATING_IMG[String(rk)];
+    if (rim){
+      c.save();
+      c.shadowColor = 'rgba(40,20,60,.35)'; c.shadowBlur = 6;
+      c.drawImage(rim, dx2 - dz2 / 2, dy2 - dz2 / 2, dz2, dz2);
+      c.restore();
+    }
+    /* ③ ptt 数字：写在小菱形（档位）正中 */
+    var rt = (isFinite(accPtt) && accPtt > 0) ? accPtt.toFixed(3) : '—';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 11px ui-monospace,Consolas,monospace';
+    c.lineJoin = 'round';
+    c.lineWidth = 3.2; c.strokeStyle = 'rgba(20,8,34,.96)';
+    c.strokeText(rt, dx2, dy2 + 0.5);
+    c.fillStyle = '#ffffff';
+    c.fillText(rt, dx2, dy2 + 0.5);
+    c.textBaseline = 'alphabetic';
 
     /* 3. 曲名横幅（在立绘下面） */
     if (im){ cover(im, 0, TB, W, BAN); }
@@ -1073,8 +1117,7 @@ function exportImage(){
     var pty = (YC + YD) / 2;
     c.textAlign = 'left'; c.textBaseline = 'middle';
     c.fillStyle = '#ffffff'; c.font = '400 17px GeosansLight,Exo,Consolas,monospace';
-    var sPtt = songPtt(r.cc, r.score);
-    c.fillText(sPtt.toFixed(3), SSX + 250 * SXY, pty);
+    c.fillText((r.pot != null ? r.pot : 0).toFixed(3), SSX + 250 * SXY, pty);
 
     /* 判定三行起点：官方素材底边 515 往下 3 */
     var JY0 = YF + GAP8;
@@ -1238,7 +1281,7 @@ if (document.readyState === 'loading'){
   arcaeaWireTheme();
 }
 </script>
-<div class="pgfoot">v2.9.12<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v2.9.13<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 <button type="button" class="tgBtn" id="themeBtn" aria-label="切换明暗">☾</button>
 <div class="tgTip" id="themeTip">切到暗色</div>
