@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArcaeaCN查分站 · BEST 50</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="alternate icon" href="favicon.ico">
+<style>
+@font-face{font-family:Exo;src:url("off/fonts/Exo-Light.ttf");font-weight:300;font-display:swap}
+@font-face{font-family:Exo;src:url("off/fonts/Exo-Regular.ttf");font-weight:400;font-display:swap}
+@font-face{font-family:Exo;src:url("off/fonts/Exo-Medium.ttf");font-weight:500;font-display:swap}
+@font-face{font-family:Exo;src:url("off/fonts/Exo-SemiBold.ttf");font-weight:600;font-display:swap}
+@font-face{font-family:Exo;src:url("off/fonts/Exo-SemiBold.ttf");font-weight:700;font-display:swap}
+@font-face{font-family:GeosansLight;src:url("off/fonts/GeosansLight.ttf");font-weight:100 900;font-display:block}
+:root{
+  --bg:#fff; --panel:#fff; --line:#eae7f0; --line2:#f4f1fa;
+  --pink:#d3459a; --cyan:#2bb8d4; --purple:#6b3fa0; --txt:#2b2733; --dim:#938fa0;
+}
+html[data-theme=dark]{
+  --bg:#14111d; --panel:#1b1727; --line:#2c2540; --line2:#221d31;
+  --pink:#f472b6; --cyan:#4cc9e0; --purple:#a78bfa; --txt:#ece8f6; --dim:#9a93ad;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Exo,"Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased}
+html[data-theme=dark] body{background:var(--bg);color:var(--txt)}
+.wrap{max-width:900px;margin:0 auto;padding:26px 18px 60px}
+h1{font-size:clamp(19px,2.4vw,26px);font-weight:700;letter-spacing:.01em;margin-bottom:4px}
+.sub{font-size:12px;color:var(--dim);margin-bottom:18px;line-height:1.7}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  font:400 12px ui-monospace,Consolas,monospace;background:var(--line2);color:var(--txt);resize:vertical}
+textarea:focus{outline:none;border-color:var(--purple)}
+button{border:1px solid var(--line);background:var(--line2);color:var(--txt);border-radius:10px;
+  padding:9px 18px;font:600 13px Exo,"Microsoft YaHei",sans-serif;cursor:pointer;transition:.16s}
+button:hover{background:var(--purple);color:#fff;border-color:var(--purple)}
+button.p{background:var(--purple);color:#fff;border-color:var(--purple)}
+button.p:hover{filter:brightness(1.1)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:11px}
+.note{font-size:12px;color:var(--dim);margin:10px 0 0;line-height:1.7}
+.pv{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line2);margin-top:14px}
+.pv canvas{display:block;width:100%;height:auto}
+.stat{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--dim)}
+.stat b{color:var(--purple);font-size:15px;margin-left:4px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>BEST 50 成绩图</h1>
+  <div class="sub">
+    按单曲潜力值从高到低取前 50 首，算 B50 平均。潜力值用官方分段公式本地计算，
+    边界段（低于 950 万、满分段）可能与游戏内显示有 ±0.01 的误差，图底会注明。
+  </div>
+  <div class="card">
+    <textarea id="csv" placeholder="粘贴 scores.csv 内容…"></textarea>
+    <div class="row">
+      <button class="p" id="parse">生成 B50</button>
+      <button id="exp">导出图片</button>
+    </div>
+    <p class="note" id="note">粘贴 CSV 后点「生成 B50」看预览。</p>
+    <div class="stat hide" id="stat"></div>
+    <div class="pv hide" id="pv"></div>
+  </div>
+</div>
+<script>
+/* ========== 工具 ========== */
+function $(s){ return document.querySelector(s); }
+function splitCSVLine(line){
+  var out = [], cur = '', q = false;
+  for (var i = 0; i < line.length; i++){
+    var ch = line[i];
+    if (q){
+      if (ch === '"'){
+        if (line[i+1] === '"'){ cur += '"'; i++; }
+        else q = false;
+      } else cur += ch;
+    } else {
+      if (ch === '"') q = true;
+      else if (ch === ','){ out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+var CONST_FIX = 0.4;   /* 标准定数修正，与 export-engine.js 一致 */
+function songPtt(constant, score){
+  var cc = (parseFloat(constant) || 0) + CONST_FIX, sc = parseFloat(score) || 0;
+  if (sc >= 10000000) return cc + 2.0;
+  if (sc >= 9800000)  return cc + 1.0 + (sc - 9800000) / 200000;
+  return Math.max(0, cc - (9800000 - sc) / 300000);
+}
+var DIFF_COLOR = [
+  { light:'#51a9c8', dark:'#4188a1', borderL:'#71c9e8', borderD:'#61a8c1' },
+  { light:'#a8c96b', dark:'#87a256', borderL:'#c8e98b', borderD:'#a7c276' },
+  { light:'#8a4876', dark:'#6f3a5f', borderL:'#aa6896', borderD:'#8f5a7f' },
+  { light:'#bb2b43', dark:'#962336', borderL:'#db4b63', borderD:'#b64356' },
+  { light:'#9478bd', dark:'#6e5291', borderL:'#e6d9ef', borderD:'#b39cd6' }
+];
+var DIFF_NAME = ['PAST','PRESENT','FUTURE','BEYOND','ETERNAL'];
+function diffNum(d){
+  if (d === null || d === undefined || d === '') return 0;
+  var sv = String(d).trim();
+  if (/^[0-9]+$/.test(sv)){
+    var n = parseInt(sv, 10);
+    return (n >= 0 && n <= 4) ? n : 0;
+  }
+  var k = sv.toLowerCase(), map = { past:0, present:1, future:2, beyond:3, eternal:4 };
+  return (k in map) ? map[k] : 0;
+}
+function diffColor(d){ return DIFF_COLOR[diffNum(d)] || DIFF_COLOR[0]; }
+function parseCSV(text){
+  var lines = String(text || '').split(/[\r\n]+/).filter(function(l){ return l.trim(); });
+  if (!lines.length) return [];
+  var head = splitCSVLine(lines[0].replace(/^[\uFEFF]/, ''));
+  var ix = {};
+  for (var h = 0; h < head.length; h++) ix[head[h].trim()] = h;
+  var out = [];
+  for (var i = 1; i < lines.length; i++){
+    var c = splitCSVLine(lines[i]);
+    if (c.length < 6) continue;
+    var sc = parseInt(c[ix.score], 10) || 0;
+    var cc = parseFloat(c[ix.const]) || 0;
+    out.push({
+      id: c[ix.id] || '', song: c[ix.song] || '', diff: c[ix.diff] || '',
+      cc: cc, score: sc,
+      pure: parseInt(c[ix.pure], 10) || 0,
+      far:  parseInt(c[ix.far], 10) || 0,
+      lost: parseInt(c[ix.lost], 10) || 0,
+      date: c[ix.date] || '',
+      accptt: (ix.pot != null ? (parseFloat(c[ix.pot]) || 0) : 0),
+      pot: songPtt(cc, sc)
+    });
+  }
+  return out;
+}
+function fnum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); }
+function jacketSrc(id){ return 'jackets/' + id + '.webp'; }
+function loadImg(src){
+  return new Promise(function(res){
+    var done = false;
+    function fin(v){ if (!done){ done = true; res(v); } }
+    var im = new Image();
+    im.onload = function(){ fin(im); };
+    im.onerror = function(){ fin(null); };
+    setTimeout(function(){ fin(null); }, 4000);
+    im.src = src;
+  });
+}
+
+/* ========== B50 逻辑 ========== */
+var ROWS = [], B50 = [], JACKETS = {};
+var LAST_NAME = 'PLAYER', LAST_RATE = 0;
+
+function computeB50(){
+  var best = {};
+  ROWS.forEach(function(r){
+    var k = r.id + '|' + diffNum(r.diff);
+    if (!best[k] || r.pot > best[k].pot || (r.pot === best[k].pot && r.score > best[k].score)) best[k] = r;
+  });
+  var list = Object.keys(best).map(function(k){ return best[k]; });
+  list.sort(function(a, b){ return (b.pot - a.pot) || (b.score - a.score); });
+  B50 = list.slice(0, 50);
+  return B50;
+}
+function b50avg(){
+  if (!B50.length) return 0;
+  var s = 0;
+  B50.forEach(function(r){ s += r.pot; });
+  return s / B50.length;
+}
+
+/* 官方口径：ptt = (B30 + R10) / 40（R10 不足 10 首时用第 31~40 名补齐） */
+function computePtt(){
+  var best = {}, all = [];
+  ROWS.forEach(function(r){
+    var k = r.id + '|' + diffNum(r.diff);
+    if (!best[k] || r.pot > best[k].pot) best[k] = r;
+  });
+  all = Object.keys(best).map(function(k){ return best[k]; })
+            .sort(function(a, b){ return b.pot - a.pot; });
+  var b30 = all.slice(0, 30);
+
+  /* R10：最近 30 天内、且有日期记录的成绩，按 pot 降序取 10 */
+  var cut = Date.now() - 30 * 864e5, rec = [], dated = 0;
+  ROWS.forEach(function(r){
+    var t = Date.parse(r.date);
+    if (!t) return;
+    dated++;
+    if (t < cut) return;
+    var k = r.id + '|' + diffNum(r.diff);
+    rec.push(best[k] || r);
+  });
+  rec.sort(function(a, b){ return b.pot - a.pot; });
+  var r10 = rec.slice(0, 10);
+
+  /* date 覆盖率不足 50% 时，「最近 30 天」不可信 → 用历史最高 10 首估算 */
+  var dateFellBack = false;
+  if (dated < ROWS.length * 0.5 || r10.length < 10){
+    r10 = all.slice(0, 10);
+    dateFellBack = true;
+  }
+
+  var sb = 0; b30.forEach(function(r){ sb += r.pot; });
+  var sr = 0; r10.forEach(function(r){ sr += r.pot; });
+  return { b30: b30, r10: r10, dated: dated,
+           fellBack: dateFellBack,
+           est: (b30.length + r10.length) ? (sb + sr) / 40 : 0 };
+}
+
+/* ========== 绘制：曲绘墙 5列 x 10排 ========== */
+var W = 1080, HEAD = 214, FOOT = 78;
+var COLS = 5, PAD = 18, GAP = 9;
+var cellW = (W - PAD * 2 - GAP * (COLS - 1)) / COLS;
+var ART = cellW;
+var INFO = 58;
+var cellH = ART + INFO;
+var ROWS_N = 10;
+
+function rrPath(c, x, y, w, h, r){
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+function clipText(c, t, x, y, maxW){
+  var s = String(t);
+  if (c.measureText(s).width <= maxW){ c.fillText(s, x, y); return; }
+  while (s.length > 1 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+  c.fillText(s + '…', x, y);
+}
+function gradeOf(score){
+  if (score >= 9900000) return { t:'EX+', c:'#f6c96a' };
+  if (score >= 9800000) return { t:'EX',  c:'#c9a4f0' };
+  if (score >= 9500000) return { t:'AA',  c:'#8fd0ea' };
+  if (score >= 9200000) return { t:'A',   c:'#8ee0b0' };
+  if (score >= 8900000) return { t:'B',   c:'#f0d090' };
+  if (score >= 8600000) return { t:'C',   c:'#e8a0a0' };
+  return { t:'D', c:'#a8a4b8' };
+}
+
+function drawB50(){
+  var n = B50.length;
+  var rowsUsed = Math.max(1, Math.ceil(n / COLS));
+  var H = HEAD + rowsUsed * cellH + FOOT;
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var c = cv.getContext('2d');
+
+  /* 1 底 */
+  var g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#241a3a'); g.addColorStop(0.3, '#1d1730'); g.addColorStop(1, '#171225');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+  /* 2 顶部虚化曲绘 */
+  var top = B50[0] ? JACKETS[B50[0].id] : null;
+  if (top){
+    c.save();
+    c.globalAlpha = 0.30;
+    c.filter = 'blur(46px) saturate(0.75) brightness(1.1)';
+    var sc = Math.max(W / top.width, HEAD * 2 / top.height);
+    c.drawImage(top, W/2 - top.width*sc/2, HEAD/2 - top.height*sc/2, top.width*sc, top.height*sc);
+    c.restore();
+  }
+  var g2 = c.createLinearGradient(0, 0, 0, HEAD);
+  g2.addColorStop(0, 'rgba(24,18,38,.55)'); g2.addColorStop(1, 'rgba(24,18,38,.92)');
+  c.fillStyle = g2; c.fillRect(0, 0, W, HEAD);
+
+  /* 3 头部 */
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#ffffff';
+  c.font = '600 40px Exo,"Microsoft YaHei",sans-serif';
+  c.fillText(LAST_NAME || 'PLAYER', 42, 92);
+  c.fillStyle = 'rgba(200,180,240,.72)';
+  c.font = '600 13px Exo,sans-serif';
+  c.fillText('BEST 50', 44, 124);
+
+  /* 右上：B30+R10 计算值（大）+ 实际 ptt（小） */
+  var pst = computePtt();
+  c.textAlign = 'right';
+  c.fillStyle = '#ffffff';
+  c.font = '400 62px GeosansLight,Exo,monospace';
+  c.fillText(pst.est ? pst.est.toFixed(3) : '—', W - 42, 96);
+  c.fillStyle = 'rgba(200,180,240,.78)';
+  c.font = '600 12px Exo,"Microsoft YaHei",sans-serif';
+  c.fillText('实际  ' + (LAST_RATE ? String(LAST_RATE) : '—'), W - 44, 122);
+  c.fillStyle = 'rgba(200,180,240,.55)';
+  c.font = '600 10px Exo,sans-serif';
+  c.fillText('B30 + R10 计算', W - 44, 142);
+
+  c.textAlign = 'left';
+  c.fillStyle = 'rgba(214,200,244,.80)';
+  c.font = '500 13px Exo,"Microsoft YaHei",sans-serif';
+  var avg = b50avg();
+  c.fillText('B50 平均  ' + (avg ? avg.toFixed(3) : '—')
+           + '      最高  ' + (B50[0] ? B50[0].pot.toFixed(3) : '—')
+           + '      共 ' + n + ' 首'
+           + (LAST_RATE ? '      ·  实际 ' + LAST_RATE : ''), 44, 176);
+  c.fillStyle = 'rgba(255,255,255,.10)';
+  c.fillRect(0, HEAD - 1, W, 1);
+
+  /* 4 曲绘墙 */
+  for (var i = 0; i < n; i++){
+    var r = B50[i];
+    var col = i % COLS, row = Math.floor(i / COLS);
+    var x = PAD + col * (cellW + GAP);
+    var y = HEAD + row * cellH;
+    var dc = diffColor(r.diff);
+    var jk = JACKETS[r.id];
+
+    /* 曲绘 */
+    c.save();
+    rrPath(c, x, y, ART, ART, 10); c.clip();
+    if (jk) c.drawImage(jk, x, y, ART, ART);
+    else { c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x, y, ART, ART); }
+    /* 底部渐变，让 ptt 更清楚 */
+    var gg = c.createLinearGradient(0, y + ART - 56, 0, y + ART);
+    gg.addColorStop(0, 'rgba(10,6,18,0)'); gg.addColorStop(1, 'rgba(10,6,18,.72)');
+    c.fillStyle = gg; c.fillRect(x, y + ART - 56, ART, 56);
+    c.restore();
+
+    /* 难度色描边 */
+    c.strokeStyle = dc.light; c.globalAlpha = .62; c.lineWidth = 2;
+    rrPath(c, x + 1, y + 1, ART - 2, ART - 2, 10); c.stroke();
+    c.globalAlpha = 1;
+
+    /* 右上角小难度标签 */
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(10,6,18,.62)';
+    var tn = DIFF_NAME[diffNum(r.diff)];
+    c.font = '700 10px Exo,sans-serif';
+    var tw = c.measureText(tn).width;
+    rrPath(c, x + ART - tw - 18, y + 8, tw + 12, 17, 5); c.fill();
+    c.fillStyle = dc.borderL;
+    c.fillText(tn, x + ART - 12, y + 17);
+
+    /* 右下角 ptt */
+    var pt = r.pot.toFixed(2);
+    c.font = '700 19px Exo,monospace';
+    c.textAlign = 'right';
+    c.fillStyle = '#ffffff';
+    c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 6; c.shadowOffsetY = 1;
+    c.fillText(pt, x + ART - 9, y + ART - 15);
+    c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+    /* 下面：成绩 + 评分 */
+    c.textBaseline = 'alphabetic';
+    var s2 = String(r.score);
+    while (s2.length < 8) s2 = '0' + s2;
+    var gr = gradeOf(r.score);
+
+    /* 成绩（左） */
+    c.textAlign = 'left';
+    c.fillStyle = 'rgba(238,232,250,.94)';
+    c.font = '400 17px GeosansLight,Exo,monospace';
+    c.fillText(fnum(s2), x, y + ART + 24);
+
+    /* 评分（右） */
+    c.textAlign = 'right';
+    c.fillStyle = gr.c;
+    c.font = '700 17px Exo,sans-serif';
+    c.fillText(gr.t, x + ART - 1, y + ART + 24);
+
+    /* 定数（左，小字） */
+    c.textAlign = 'left';
+    c.fillStyle = 'rgba(178,168,204,.72)';
+    c.font = '500 11.5px Exo,sans-serif';
+    c.fillText(DIFF_NAME[diffNum(r.diff)] + ' · ' + (r.cc || 0).toFixed(1), x, y + ART + 43);
+
+    /* 曲名（右，小字，截断） */
+    c.textAlign = 'right';
+    c.fillStyle = 'rgba(178,168,204,.60)';
+    c.font = '500 11.5px Exo,"Microsoft YaHei",sans-serif';
+    clipText(c, r.song || '', x + ART - 1, y + ART + 43, cellW * 0.52);
+  }
+
+  /* 5 底部 */
+  var fy = HEAD + rowsUsed * cellH;
+  c.fillStyle = 'rgba(255,255,255,.09)'; c.fillRect(0, fy, W, 1);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+
+  var r10note = pst.fellBack
+    ? 'R10 因日期缺失按历史最高 10 首估算'
+    : 'R10 取最近 30 天内成绩最高 10 首';
+
+  c.fillStyle = 'rgba(186,174,214,.80)';
+  c.font = '500 12px Exo,"Microsoft YaHei",sans-serif';
+  c.fillText('单曲潜力值按官方分段公式本地计算（含定数 +0.4 修正）· 右上角为 B30 + R10 推算', W/2, fy + 26);
+
+  c.fillStyle = 'rgba(176,164,204,.66)';
+  c.font = '500 11px Exo,"Microsoft YaHei",sans-serif';
+  c.fillText(r10note + ' · 存在四舍五入与口径差异，实际 ptt 以游戏内显示为准', W/2, fy + 46);
+
+  c.fillStyle = 'rgba(176,164,204,.42)';
+  c.font = '500 10px Exo,sans-serif';
+  c.fillText('曲绘版权归 lowiro 所有 · 仅用于曲目识别', W/2, fy + 64);
+
+  return cv;
+}
+
+/* ========== 交互 ========== */
+function prefetchJackets(){
+  return Promise.all(B50.map(function(r){
+    if (JACKETS[r.id]) return Promise.resolve();
+    return loadImg(jacketSrc(r.id)).then(function(im){ if (im) JACKETS[r.id] = im; });
+  }));
+}
+function go(){
+  var txt = $('#csv').value.trim();
+  if (!txt){ $('#note').textContent = '先把 scores.csv 粘进来喵。'; return; }
+  ROWS = parseCSV(txt);
+  if (!ROWS.length){ $('#note').textContent = 'CSV 解析不出成绩，检查一下表头和数据行。'; return; }
+  computeB50();
+  LAST_NAME = localStorage.getItem('arcaea_name') || localStorage.getItem('arcaea_player') || 'PLAYER';
+  LAST_RATE = parseFloat(localStorage.getItem('arcaea_rate') || '0') || (ROWS[0] && ROWS[0].accptt) || 0;
+  $('#note').textContent = '正在加载曲绘…';
+  prefetchJackets().then(function(){
+    var cv = drawB50();
+    var pv = $('#pv'); pv.innerHTML = ''; pv.appendChild(cv); pv.classList.remove('hide');
+    $('#note').textContent = '预览已生成，点「导出图片」保存 PNG。';
+    var st = $('#stat');
+    st.innerHTML = '<div>收录 <b>' + B50.length + '</b> 首</div>'
+                 + '<div>B50 平均 <b>' + b50avg().toFixed(3) + '</b></div>'
+                 + '<div>最高 <b>' + B50[0].pot.toFixed(3) + '</b></div>'
+                 + '<div>图片尺寸 <b>' + cv.width + '×' + cv.height + '</b></div>';
+    st.classList.remove('hide');
+  });
+}
+$('#parse').addEventListener('click', go);
+$('#exp').addEventListener('click', function(){
+  if (!B50.length){ $('#note').textContent = '还没有数据，先点「生成 B50」。'; return; }
+  var cv = drawB50();
+  cv.toBlob(function(b){
+    if (!b) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    var d = new Date(), pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    a.download = 'B50_' + (LAST_NAME || 'player') + '_' + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + '.png';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }, 'image/png');
+});
+
+(function init(){
+  try {
+    var t = localStorage.getItem('arcaea_csv') || sessionStorage.getItem('arcaea_csv') || '';
+    if (t) $('#csv').value = t;
+    LAST_NAME = localStorage.getItem('arcaea_name') || localStorage.getItem('arcaea_player') || 'PLAYER';
+    LAST_RATE = parseFloat(localStorage.getItem('arcaea_rate') || '0') || 0;
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
