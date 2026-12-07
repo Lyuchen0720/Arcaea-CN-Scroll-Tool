@@ -237,8 +237,7 @@ var TPL_VER = 2;
 var TPL_KEY = 'arcaea_tpl_ver' + TPL_VER;
 var TLIST = [
   { id: 'portrait', name: '竖版长图' },
-  { id: 'wide',     name: '横版 16:9' },
-  { id: 'wall',     name: '曲绘墙' }
+  { id: 'wide',     name: '横版 16:9' }
 ];
 var TDESC = {
   portrait: 'B30 / R10 完整列表，发群塞满屏',
@@ -548,7 +547,7 @@ function f_drawHead(G, W, PAD, opt){
     c.textAlign = 'right';
     c.font = '600 ' + (13 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
     c.fillStyle = light ? T.dim2 : 'rgba(196,181,253,.55)';
-    c.fillText(opt.badge, W - PAD, y + 62);
+    c.fillText(opt.badge, W - PAD, y + 82);   /* 下移 20px，避免和上面的 sub 重叠 */
     c.textAlign = 'left';
   }
   if (light){
@@ -621,7 +620,7 @@ function drawFoot(G, W, H, PAD, alphabetic){
   c.textBaseline = alphabetic ? 'alphabetic' : 'top';
   c.font = (13 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
   c.fillStyle = G_isLight(G) ? '#a9a3b6' : 'rgba(255,255,255,.26)';
-  c.fillText('定数已按 +0.4 修正 · B30/R10 为本地估算，官方 rating 以游戏内为准', PAD, H - 60.5);
+  c.fillText('定数已按 +0.4 修正 · 总 ptt = (B10 + B50) / 60 + 0.2，本地估算仅供参考，以游戏内为准', PAD, H - 60.5);
   c.textAlign = 'right';
   c.fillText('曲绘版权归 lowiro 所有 · 仅用于曲目识别', W - PAD, H - 60.5);
   c.textAlign = 'left';
@@ -686,6 +685,22 @@ function drawWallTile(G, x, y, w, h, r, rank, im, opt){
   c.fillRect(x, y, w, h);
   c.restore();
 
+  /* 评级图标（off/grade_*.png）：叠在曲绘正中 */
+  var _gim = GRADE_IMGS[gradeOf(r.score)];
+  if (_gim){
+    /* 统一缩放系数（以 EX+ 素材宽 180 为基准）：
+       所有评级乘同一个比例，保持素材之间的原始大小关系——
+       EX 151 宽、A 84 宽，A 天然就约等于 EX 的一半，不做任何拉伸。 */
+    var _sc = (w * 0.40) / 180;
+    var _gw = (_gim.naturalWidth || _gim.width || 1) * _sc;
+    var _gh = (_gim.naturalHeight || _gim.height || 1) * _sc;
+    c.save();
+    c.globalAlpha = 0.96;
+    /* 左下角：x 留 12，底边留 10 */
+    c.drawImage(_gim, x + 12 * s, y + h - _gh - 10 * s, _gw, _gh);
+    c.restore();
+  }
+
   f_rrPath(G, x + 0.5, y + 0.5, w - 1, h - 1, 12);
   c.strokeStyle = light ? T.cardLine : 'rgba(255,255,255,.10)';
   c.lineWidth = 1;
@@ -698,6 +713,23 @@ function drawWallTile(G, x, y, w, h, r, rank, im, opt){
     ? (light ? T.pink : '#f472b6')
     : (light ? '#ffffff' : 'rgba(255,255,255,.55)');
   c.fillText(String(rank), x + 12 * s, y + 10);
+
+  /* 右上角：难度标签（PST / PRS / FTR / BYD / ETR），按难度配色 */
+  var _dn = diffShort(r.diff);
+  if (_dn){
+    var _fs = 10 * s;
+    c.font = '700 ' + _fs.toFixed(1) + 'px "Exo","Segoe UI",sans-serif';
+    var _dw = c.measureText(_dn).width;
+    var _px = 5 * s, _bh = 15 * s;
+    var _bx = x + w - 12 * s - _dw - _px * 2;
+    var _by = y + 10 * s;
+    f_rrPath(G, _bx, _by, _dw + _px * 2, _bh, 4 * s);
+    c.fillStyle = DIFF_COLOR[_dn] || '#a35bd8';
+    c.fill();
+    c.fillStyle = '#ffffff';
+    c.textAlign = 'left';
+    c.fillText(_dn, _bx + _px, _by + (_bh - _fs) / 2 - 0.5 * s);
+  }
 
   c.textAlign = 'right';
   c.font = '600 ' + (17 * s * (opt.a) ).toFixed(1) + 'px "Consolas","Segoe UI",monospace';
@@ -734,7 +766,7 @@ function buildRecentList(me, sm){
   });
 }
 
-function computeBest(rows){
+function computeBest(rows, n){
   var best = {};
   rows.forEach(function(r){
     var k = r.id + '|' + r.diff;
@@ -744,7 +776,21 @@ function computeBest(rows){
     var r = best[k];
     return { song: r.song, diff: r.diff, cc: r.cc, score: r.score,
              pot: f_pot(r.cc + CONST_FIX, r.score), date: r.date, id: r.id };
-  }).sort(function(a, b){ return b.pot - a.pot; }).slice(0, 30);
+  }).sort(function(a, b){ return b.pot - a.pot; }).slice(0, n || 30);
+}
+
+/* 官方 2024 改版口径：ptt = (B10 + B50) / 60 + 0.2 通关加成
+   旧的 (B30 + R10) / 40 已废弃，新公式不依赖成绩日期 */
+function computePtt(all50){
+  var list = all50 || [];
+  var b10 = list.slice(0, 10), b50 = list.slice(0, 50);
+  var s10 = 0, s50 = 0;
+  b10.forEach(function(r){ s10 += r.pot; });
+  b50.forEach(function(r){ s50 += r.pot; });
+  return {
+    b10: b10, b50: b50, s10: s10, s50: s50,
+    est: b50.length ? (s10 + s50) / 60 + 0.2 : 0
+  };
 }
 
 function computeRecent(rows){
@@ -772,7 +818,13 @@ function collectExportData(opt){
   var me = (opt.me !== undefined) ? opt.me
          : ((typeof LAST !== 'undefined' && LAST) ? LAST.me : null);
   var sm = opt.sm || (typeof LAST !== 'undefined' && LAST && LAST.sm) || {};
-  return { sm: sm, me: me, b30: computeBest(rows), r10: computeRecent(rows), recent: buildRecentList(me, sm) };
+  var b50 = computeBest(rows, 50);
+  return {
+    sm: sm, me: me,
+    b30: b50.slice(0, 30), b50: b50,
+    r10: computeRecent(rows), recent: buildRecentList(me, sm),
+    ptt: computePtt(b50)
+  };
 }
 
 /* 曲绘目录：默认 jackets/；预览页会把它改成查分页的绝对目录。
@@ -802,7 +854,7 @@ function TjacketUrls(id){
 
 function jacketNeeds(d){
   var need = {};
-  [d.b30, d.r10, d.recent].forEach(function(list){
+  [d.b50, d.b30, d.r10, d.recent].forEach(function(list){
     if (!list) return;
     list.forEach(function(r){ if (r.id && !need[r.id]) need[r.id] = TjacketUrl(r.id); });
   });
@@ -839,6 +891,40 @@ function defaultImgLoad(src){
   });
 }
 
+/* 评级图：off/grade_*.png，键是评级文字（EX+ / EX / AA / A / B / C / D） */
+var GRADE_IMGS = {}, GRADE_TRIED = false;
+function loadGradeImages(){
+  if (GRADE_TRIED) return Promise.resolve(GRADE_IMGS);
+  GRADE_TRIED = true;
+  var MAP = { 'D': 'grade_d', 'C': 'grade_c', 'B': 'grade_b', 'A': 'grade_a',
+              'AA': 'grade_aa', 'EX': 'grade_ex', 'EX+': 'grade_explus' };
+  var loader = (typeof imgLoad === 'function') ? imgLoad : defaultImgLoad;
+  return Promise.all(Object.keys(MAP).map(function(k){
+    return loader('off/' + MAP[k] + '.png').then(function(im){ if (im) GRADE_IMGS[k] = im; });
+  })).then(function(){ return GRADE_IMGS; });
+}
+
+/* 评级（与游戏一致）：9'900'000 起 EX+，9'800'000 起 EX ... */
+/* 难度缩写 + 配色（右上角标签用） */
+var DIFF_SHORT = { past: 'PST', present: 'PRS', future: 'FTR', beyond: 'BYD', eternal: 'ETR' };
+var DIFF_COLOR = { PST: '#4bb6e8', PRS: '#6dc22e', FTR: '#a35bd8', BYD: '#e8324b', ETR: '#8b5cf6' };
+function diffShort(d){
+  if (!d) return '';
+  var k = String(d).trim().toLowerCase();
+  return DIFF_SHORT[k] || '';
+}
+
+function gradeOf(sc){
+  sc = sc || 0;
+  if (sc >= 9900000) return 'EX+';     /* Pure Memory 也归这里 */
+  if (sc >= 9800000) return 'EX';
+  if (sc >= 9500000) return 'AA';
+  if (sc >= 9200000) return 'A';
+  if (sc >= 8900000) return 'B';
+  if (sc >= 8600000) return 'C';
+  return 'D';
+}
+
 function loadJacketImages(need){
   var imgs = {};
   var loader = (typeof imgLoad === 'function') ? imgLoad : defaultImgLoad;
@@ -861,28 +947,30 @@ function loadJacketImages(need){
 
 /* ---------- 模板一：竖版长图（沿用第一版查分页的原版布局） ---------- */
 function portraitSize(d){
-  var HEAD = 54, ROW = 74, COLS = 2, GAP = 14;
-  var hRec = d.recent.length ? HEAD + Math.ceil(d.recent.length / COLS) * ROW + 12 : 0;
-  var hB30 = d.b30.length ? HEAD + Math.ceil(d.b30.length / COLS) * ROW + 12 : 0;
-  var hR10 = d.r10.length ? HEAD + Math.ceil(d.r10.length / COLS) * ROW + 12 : 0;
+  var HEAD = 54, GAP = 14, COLS = 5, W = 1400;
+  var tile = Math.floor((W - 80 - 14 * (COLS - 1)) / COLS);
+  var hRec = d.recent.length ? HEAD + Math.ceil(d.recent.length / 2) * 74 + 12 : 0;
+  var n50 = (d.b50 || d.b30).length;
+  var hB50 = n50 ? HEAD + Math.ceil(n50 / COLS) * (tile + 14) + 12 : 0;
   return {
-    W: 1080,
+    W: W,
     H: 30 + 96 + GAP + (d.me ? 132 + GAP : 0) + (charInfo(d.me) ? CHAR_H + GAP : 0)
-       + (hRec ? hRec + GAP : 0)
-       + (hB30 ? hB30 + GAP : 0) + (hR10 ? hR10 + GAP : 0) + 62
+       + (hRec ? hRec + GAP : 0) + (hB50 ? hB50 + GAP : 0) + 62
   };
 }
 
 function renderPortrait(G, W, H, d, imgs, opts){
-  var PAD = 40, CW = W - PAD * 2, ROW = 74, HEAD = 54, GAP = 14, COLS = 2;
-  var me = d.me, b30 = d.b30, r10 = d.r10, recent = d.recent, sm = d.sm;
+  var PAD = 40, CW = W - PAD * 2, ROW = 74, HEAD = 54, GAP = 14;
+  var me = d.me, b50 = d.b50 || d.b30, recent = d.recent, sm = d.sm;
+  var COLS = 5, tile = Math.floor((W - PAD * 2 - GAP * (COLS - 1)) / COLS);
+  var COLS2 = 2;
   var _dark = (opts && opts.theme) ? (opts.theme === 'dark') : (ThGet() === 'dark');
   G.TH = _dark ? THEME_DARK : THEME_LIGHT;
   paintBg(G, W, H, { light: !_dark });
   G.c.textBaseline = 'top';
   G.c.textAlign = 'left';
   var y = 30;
-  f_drawHead(G, W, PAD, { sub: 'BEST 30 + RECENT 10' });
+  f_drawHead(G, W, PAD, { sub: 'BEST 50' });
   f_drawStamp(G, W, PAD, 30 + 74, opts);     /* 右上角：生成时间 */
   y += 96;
 
@@ -896,52 +984,63 @@ function renderPortrait(G, W, H, d, imgs, opts){
     y += CHAR_H + GAP;
   }
   if (recent.length){
-    var hRec = HEAD + Math.ceil(recent.length / COLS) * ROW + 12;
+    var hRec = HEAD + Math.ceil(recent.length / COLS2) * ROW + 12;
     f_drawCard(G, PAD, y, CW, hRec);
     f_drawBlockHead(G, PAD, y, CW, '最近成绩', '', '');
-    f_drawBlock(G, PAD + 14, y + HEAD, CW - 28, recent, COLS, ROW, sm, imgs);
+    f_drawBlock(G, PAD + 14, y + HEAD, CW - 28, recent, COLS2, ROW, sm, imgs);
     y += hRec + GAP;
   }
-  if (b30.length){
-    var hB30 = HEAD + Math.ceil(b30.length / COLS) * ROW + 12;
-    f_drawCard(G, PAD, y, CW, hB30);
-    f_drawBlockHead(G, PAD, y, CW, 'BEST 30', 'AVG ' + avgOf(b30).toFixed(3), '#c4b5fd');
-    f_drawBlock(G, PAD + 14, y + HEAD, CW - 28, b30, COLS, ROW, sm, imgs);
-    y += hB30 + GAP;
-  }
-  if (r10.length){
-    var hR10 = HEAD + Math.ceil(r10.length / COLS) * ROW + 12;
-    f_drawCard(G, PAD, y, CW, hR10);
-    f_drawBlockHead(G, PAD, y, CW, 'RECENT 10', 'AVG ' + avgOf(r10).toFixed(3), '#f9a8d4');
-    f_drawBlock(G, PAD + 14, y + HEAD, CW - 28, r10, COLS, ROW, sm, imgs);
-    y += hR10 + GAP;
+  if (b50.length){
+    var hB50 = HEAD + Math.ceil(b50.length / COLS) * (tile + GAP) + 12;
+    f_drawCard(G, PAD, y, CW, hB50);
+    var ptt = d.ptt || { est: 0 };
+    f_drawBlockHead(G, PAD, y, CW, 'BEST 50',
+                    ptt.est ? ('PTT ' + ptt.est.toFixed(3)) : ('AVG ' + avgOf(b50).toFixed(3)),
+                    '#c4b5fd');
+    var gw = tile * COLS + GAP * (COLS - 1);
+    var gx = PAD + Math.round((CW - gw) / 2);
+    for (var i = 0; i < b50.length; i++){
+      var col = i % COLS, row = Math.floor(i / COLS);
+      drawWallTile(G, gx + col * (tile + GAP), y + HEAD + row * (tile + GAP),
+                   tile, tile, b50[i], i + 1, imgs[b50[i].id]);
+    }
+    y += hB50 + GAP;
   }
   drawFoot(G, W, H, PAD, true);
 }
 
 
-/* ---------- 模板二：横版 16:9（1920×1080，B30 六列网格） ---------- */
-var WIDE_W = 1920, WIDE_H = 1080;
+/* ---------- 模板二：横版（2200 宽，BEST 50 十列五行） ---------- */
+var WIDE_W = 2200;   /* 10 列 × 5 行，格子约 159px */
 
-function wideSize(){ return { W: WIDE_W, H: WIDE_H }; }
+function wideSize(d){
+  var W = WIDE_W, PAD = 60, GAP = 18, LW = 340;
+  var RX = PAD + LW + GAP;
+  var RW = W - RX - PAD;
+  var cols = 10, rowsN = 5, cgap = 10;
+  var cellW = Math.floor((RW - 40 - cgap * (cols - 1)) / cols);
+  /* 曲绘一律正方形：格高 = 格宽。高度由内容撑开 */
+  var H = 140 + 56 + rowsN * (cellW + 8) - 8 + 24 + 84;
+  return { W: W, H: H };
+}
 
-function renderWide(G, d, imgs, opts){
+function renderWide(G, W, H, d, imgs, opts){
   var c = G.c, s = G.s;
   var _dark = (opts && opts.theme) ? (opts.theme === 'dark') : (ThGet() === 'dark');
   G.TH = _dark ? THEME_DARK : THEME_LIGHT;
   var T = G.TH;
-  var W = WIDE_W, H = WIDE_H, PAD = 60, GAP = 18;
-  var me = d.me, b30 = d.b30, r10 = d.r10, recent = d.recent;
+  var PAD = 60, GAP = 18;
+  var me = d.me, b30 = d.b30, b50 = d.b50 || d.b30, r10 = d.r10, recent = d.recent;
   paintBg(G, W, H, { light: !_dark, glow2: _dark });
   c.textBaseline = 'top';
   c.textAlign = 'left';
-  f_drawHead(G, W, PAD, { big: 46, sub: 'BEST 30', badge: '国服 · 本地成绩提取' });
-  f_drawStamp(G, W, PAD, 30 + 78, opts);     /* 右上角：生成时间 */
+  f_drawHead(G, W, PAD, { big: 46, sub: 'BEST 50', badge: '国服 · 本地成绩提取' });
+  f_drawStamp(G, W, PAD, 30 + 106, opts);    /* 右上角：生成时间（在 sub/badge 下方） */
 
-  var LW = 404, LX = PAD, LY = 140, LH = H - LY - 84;
+  var LW = 340, LX = PAD, LY = 140, LH = H - LY - 84;
   f_drawCard(G, LX, LY, LW, LH);
   if (me){
-    var av = 120, ax = LX + (LW - av) / 2, ay = LY + 44;
+    var av = 104, ax = LX + (LW - av) / 2, ay = LY + 40;
     var ag = c.createLinearGradient(ax, ay, ax + av, ay + av);
     ag.addColorStop(0, '#8b5cf6');
     ag.addColorStop(1, '#ec4899');
@@ -956,46 +1055,46 @@ function renderWide(G, d, imgs, opts){
     c.fillText('✦', ax + av / 2, ay + av / 2 + 3);
     c.textBaseline = 'top';
     c.fillStyle = T.text;
-    c.font = 'bold ' + (34 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
-    c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), LW - 40), LX + LW / 2, ay + av + 26);
+    c.font = 'bold ' + (30 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
+    c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), LW - 36), LX + LW / 2, ay + av + 22);
     c.font = (14 * s).toFixed(1) + 'px "Consolas",monospace';
     c.fillStyle = T.dim;
-    c.fillText('USER CODE ' + (me.user_code || ''), LX + LW / 2, ay + av + 74);
+    c.fillText('USER CODE ' + (me.user_code || ''), LX + LW / 2, ay + av + 66);
 
     var pb = c.createLinearGradient(LX + 40, 0, LX + LW - 40, 0);
     pb.addColorStop(0, '#a78bfa');
     pb.addColorStop(1, '#f472b6');
-    c.font = 'bold ' + (76 * s) + 'px "Consolas","Segoe UI",monospace';
+    c.font = 'bold ' + (60 * s) + 'px "Consolas","Segoe UI",monospace';
     var pText = ((me.rating || 0) / 1000).toFixed(3);
     var pW = c.measureText(pText).width;
     c.textAlign = 'left';
     c.fillStyle = pb;
-    c.fillText(pText, LX + (LW - pW) / 2, LY + 300);
+    c.fillText(pText, LX + (LW - pW) / 2, LY + 268);
     c.textAlign = 'center';
-    c.font = (13 * s).toFixed(1) + 'px "Consolas",monospace';
+    c.font = (12 * s).toFixed(1) + 'px "Consolas",monospace';
     c.fillStyle = T.dim2;
-    c.fillText('OFFICIAL RATING', LX + LW / 2, LY + 396);
+    c.fillText('OFFICIAL RATING', LX + LW / 2, LY + 344);
 
     var stats = [
-      ['B30 均值', avgOf(b30).toFixed(3), T.purple],
-      ['R10 均值', avgOf(r10).toFixed(3), T.pink],
+      ['B10 均值', avgOf(b50.slice(0, 10)).toFixed(3), T.purple],
+      ['B50 均值', avgOf(b50).toFixed(3), T.pink],
       ['最近成绩', String(recent.length) + ' 条', T.text]
     ];
-    var sy = LY + 456;
+    var sy = LY + 386;
     for (var i = 0; i < stats.length; i++){
-      f_rrPath(G, LX + 28, sy, LW - 56, 74, 12);
+      f_rrPath(G, LX + 24, sy, LW - 48, 66, 12);
       c.fillStyle = T.barBg;
       c.fill();
       c.textAlign = 'left';
       c.textBaseline = 'top';
       c.font = (15 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
       c.fillStyle = T.dim;
-      c.fillText(stats[i][0], LX + 48, sy + 27);
+      c.fillText(stats[i][0], LX + 40, sy + 23);
       c.textAlign = 'right';
-      c.font = 'bold ' + (26 * s).toFixed(1) + 'px "Consolas",monospace';
+      c.font = 'bold ' + (23 * s).toFixed(1) + 'px "Consolas",monospace';
       c.fillStyle = stats[i][2];
-      c.fillText(stats[i][1], LX + LW - 48, sy + 20);
-      sy += 74 + 14;
+      c.fillText(stats[i][1], LX + LW - 40, sy + 18);
+      sy += 66 + 13;
     }
     c.textAlign = 'left';
   } else {
@@ -1006,70 +1105,45 @@ function renderWide(G, d, imgs, opts){
     c.textAlign = 'left';
   }
 
-  /* 右上：最近 10 横排缩略图 */
+  /* 右侧：BEST 50 网格 10×5 */
   var RX = LX + LW + GAP, RW = W - RX - PAD;
-  var RHY = 140, RHh = 150;
-  f_drawCard(G, RX, RHY, RW, RHh);
-  c.textAlign = 'left';
-  c.textBaseline = 'top';
-  c.font = '600 ' + (18 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
-  c.fillStyle = T.mark;
-  c.fillText('最近成绩', RX + 20, RHY + 14);
-  var ts = 54, tgap = 12;
-  var slotW = (RW - 40 - tgap * 9) / 10;
-  var recentList = recent.length ? recent : r10;
-  for (var j = 0; j < 10; j++){
-    var rj = recentList[j];
-    var tx = RX + 20 + j * (slotW + tgap);
-    if (rj){
-      f_drawJacket(G, imgs[rj.id], tx, RHY + 50, ts);
-      c.textAlign = 'center';
-      c.textBaseline = 'top';
-      c.font = (11 * s).toFixed(1) + 'px "Consolas",monospace';
-      c.fillStyle = T.dim;
-      c.fillText(f_fmt(rj.score).slice(2), tx + ts / 2, RHY + 108);
-    } else {
-      f_rrPath(G, tx, RHY + 50, ts, ts, 8);
-      c.fillStyle = T.barBg;
-      c.fill();
-    }
-    c.textAlign = 'left';
-  }
-
-  /* 右下：B30 网格 6×5 */
-  var BY = RHY + RHh + GAP, BH = H - BY - 84;
+  var BY = LY, BH = H - BY - 84;
   f_drawCard(G, RX, BY, RW, BH);
   c.font = '600 ' + (18 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
   c.fillStyle = T.mark;
-  c.fillText('BEST 30', RX + 20, BY + 14);
+  c.fillText('BEST 50', RX + 20, BY + 14);
+  var _ptt = d.ptt || { est: 0 };
   c.textAlign = 'right';
   c.font = 'bold ' + (22 * s).toFixed(1) + 'px "Consolas",monospace';
   c.fillStyle = T.purple;
-  c.fillText('AVG ' + avgOf(b30).toFixed(3), RX + RW - 20, BY + 11);
+  c.fillText(_ptt.est ? ('PTT ' + _ptt.est.toFixed(3)) : ('AVG ' + avgOf(b50).toFixed(3)),
+             RX + RW - 20, BY + 11);
   c.textAlign = 'left';
 
-  var cols = 6, rowsN = 5, cgap = 12;
+  var list50 = b50 || b30;
+  var cols = 10, rowsN = 5, cgap = 10;
   var cellW = (RW - 40 - cgap * (cols - 1)) / cols;
-  var cellH = Math.min(cellW, (BH - 56 - 10 * (rowsN - 1)) / rowsN);
-  for (var k = 0; k < Math.min(30, b30.length); k++){
+  var cellH = cellW;                       /* 曲绘正方形 */
+  for (var k = 0; k < Math.min(50, list50.length); k++){
     var col = k % cols, row = Math.floor(k / cols);
-    drawWallTile(G, RX + 20 + col * (cellW + cgap), BY + 56 + row * (cellH + 10),
-                 cellW, cellH, b30[k], k + 1, imgs[b30[k].id], { a: 0.9 });
+    drawWallTile(G, RX + 20 + col * (cellW + cgap), BY + 56 + row * (cellH + 8),
+                 cellW, cellH, list50[k], k + 1, imgs[list50[k].id], { a: 0.9 });
   }
   drawFoot(G, W, H, PAD);
 }
 
 /* ---------- 模板三：曲绘墙（宽 1080，5 列成品字排） ---------- */
 function wallSize(d){
-  var W = 1080, PAD = 40, COLS = 5, GAP = 12;
-  /* 取整：1080-80-48 = 952，除以 5 得 190.4 除不尽。
+  var W = 1400, PAD = 40, COLS = 5, GAP = 14;
+  /* 取整：1400-80-56 = 1264，除以 5 得 252.8 除不尽。
      除不尽时 x/宽都带小数，clip() 和 drawImage 的采样点在像素格上错开，
-     抗锯齿会把曲绘"漏"出格子 1px。floor 成 190 后整块对齐到像素格。 */
+     抗锯齿会把曲绘"漏"出格子 1px。floor 成 252 后整块对齐到像素格。 */
   var tile = Math.floor((W - PAD * 2 - GAP * (COLS - 1)) / COLS);
-  var secH = function(n){ return n ? 54 + Math.ceil(n / COLS) * (tile + GAP) + 14 : 0; };
+  var rows = 10;                                  /* BEST 50 固定 5 列 x 10 行 */
+  var n = (d.b50 || d.b30 || []).length;
   var H = 30 + 96 + (d.me ? 132 + 14 : 0) + (charInfo(d.me) ? CHAR_H + 14 : 0)
-        + secH(d.recent.length) + secH(d.b30.length) + secH(d.r10.length) + 84;
-  return { W: W, H: H, PAD: PAD, COLS: COLS, GAP: GAP, tile: tile };
+        + (n ? (54 + rows * (tile + GAP) + 14) : 0) + 96;
+  return { W: W, H: H, PAD: PAD, COLS: COLS, GAP: GAP, tile: tile, rows: rows };
 }
 
 function renderWall(G, W, H, d, imgs, opts){
@@ -1082,7 +1156,7 @@ function renderWall(G, W, H, d, imgs, opts){
   c.textBaseline = 'top';
   c.textAlign = 'left';
   var y = 30;
-  f_drawHead(G, W, PAD, { sub: 'BEST 30 · CURTAIN WALL' });
+  f_drawHead(G, W, PAD, { sub: 'BEST 50 · CURTAIN WALL' });
   f_drawStamp(G, W, PAD, 30 + 74, opts);     /* 右上角：生成时间 */
   y += 96;
   if (d.me){
@@ -1094,30 +1168,32 @@ function renderWall(G, W, H, d, imgs, opts){
     f_drawCharacter(G, PAD, y, W - PAD * 2, CHAR_H, ci, imgs && imgs.charImg);
     y += CHAR_H + 14;
   }
-  var drawSec = function(title, list, color){
+  var drawSec = function(title, list, color, sub){
     if (!list || !list.length) return;
     var h = 54 + Math.ceil(list.length / COLS) * (tile + GAP) + 14;
     f_drawCard(G, PAD, y, W - PAD * 2, h);
     c.textAlign = 'left';
-    c.font = '600 ' + (20 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
+    c.font = '600 ' + (26 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
     c.fillStyle = T.mark;
-    c.fillText(title, PAD + 24, y + 18);
+    c.fillText(title, PAD + 28, y + 16);
     c.textAlign = 'right';
-    c.font = 'bold ' + (20 * s).toFixed(1) + 'px "Consolas",monospace';
+    c.font = 'bold ' + (24 * s).toFixed(1) + 'px "Consolas",monospace';
     c.fillStyle = color;
-    c.fillText('AVG ' + avgOf(list).toFixed(3), W - PAD - 24, y + 19);
+    c.fillText(sub || ('AVG ' + avgOf(list).toFixed(3)), W - PAD - 28, y + 17);
     c.textAlign = 'left';
+    /* 网格整体居中 */
+    var gw = tile * COLS + GAP * (COLS - 1);
+    var gx = PAD + Math.round((W - PAD * 2 - gw) / 2);
     for (var i = 0; i < list.length; i++){
       var col = i % COLS, row = Math.floor(i / COLS);
-      /* 网格整体居中：190*5+12*4 = 998，左右各留 (1080-998)/2 = 41 */
-      drawWallTile(G, 41 + col * (tile + GAP), y + 46 + row * (tile + GAP),
+      drawWallTile(G, gx + col * (tile + GAP), y + 52 + row * (tile + GAP),
                    tile, tile, list[i], i + 1, imgs[list[i].id]);
     }
-    y += h + 14;
+    y += h + 16;
   };
-  drawSec('最近成绩', d.recent, T.purple);
-  drawSec('BEST 30', d.b30, T.purple);
-  drawSec('RECENT 10', d.r10, T.pink);
+  var ptt = d.ptt || { est: 0, s10: 0, s50: 0 };
+  var pttTxt = ptt.est ? ('PTT ' + ptt.est.toFixed(3)) : 'PTT —';
+  drawSec('BEST 50', d.b50 || d.b30, T.purple, pttTxt);
   drawFoot(G, W, H, PAD);
 }
 
@@ -1125,13 +1201,11 @@ function renderWall(G, W, H, d, imgs, opts){
 /* ---------- 统一出口 ---------- */
 function tplSize(tpl, d){
   if (tpl === 'wide') return wideSize(d);
-  if (tpl === 'wall') return wallSize(d);
   return portraitSize(d);
 }
 
 function drawTemplate(G, tpl, W, H, d, imgs, opts){
-  if (tpl === 'wide') renderWide(G, d, imgs, opts);
-  else if (tpl === 'wall') renderWall(G, W, H, d, imgs, opts);
+  if (tpl === 'wide') renderWide(G, W, H, d, imgs, opts);
   else renderPortrait(G, W, H, d, imgs, opts);
   G.TH = null;          /* 还原默认深色，后续模板不受影响 */
 }
@@ -1142,7 +1216,7 @@ async function buildScoreImage(opt){
   var d = opt.data || collectExportData(opt);
   if (!d) return null;
   var tpl = opt.tpl || TtGet();
-  var got = await Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d)]);
+  var got = await Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d), loadGradeImages()]);
   var imgs = got[0];
   imgs.charImg = got[2];
   var S = tplSize(tpl, d);
@@ -1164,7 +1238,7 @@ function buildScaled(opt){
   var tpl = opt.tpl || TtGet();
   var S = tplSize(tpl, d);
   var k = Math.max(1, Math.min(4, Math.round(opt.scale || 1)));
-  return Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d)]).then(function(got){
+  return Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d), loadGradeImages()]).then(function(got){
     var cv = document.createElement('canvas');
     cv.width = Math.round(S.W * k);
     cv.height = Math.round(S.H * k);

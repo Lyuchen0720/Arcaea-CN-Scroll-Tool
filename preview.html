@@ -236,7 +236,7 @@
   // 预览页关掉/被切走，就认为这一轮导出结束，下次重新从 1 数
   function resetSeq(){
     try {
-      ['portrait', 'wide', 'wall'].forEach(function(k){ sessionStorage.removeItem('arcaea_export_seq_' + k); });
+      ['portrait', 'wide'].forEach(function(k){ sessionStorage.removeItem('arcaea_export_seq_' + k); });
     } catch (e) {}
   }
   window.addEventListener('pagehide', resetSeq);
