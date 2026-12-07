@@ -130,15 +130,15 @@
   .rating .lbl{font-size:10px;color:var(--dim);letter-spacing:.24em;margin-top:4px;font-weight:700}
   #partner{position:relative;overflow:hidden}
   #partner .plbl{font-size:11px;color:var(--dim);letter-spacing:.2em;font-weight:700;
-    font-family:"Consolas",monospace}
+    font-family:"PingFangSC",monospace}
   #partner .pbody{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:8px}
   #partner .pinfo{flex:1;min-width:0}
   #partner .pname{font-size:30px;font-weight:700;letter-spacing:.01em;line-height:1.15}
-  #partner .plv{font-size:14px;font-weight:700;color:var(--purple);font-family:"Consolas",monospace;margin-top:4px}
+  #partner .plv{font-size:14px;font-weight:700;color:var(--purple);font-family:"PingFangSC",monospace;margin-top:4px}
   #partner .pstats{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px}
   #partner .pstats span{font-size:10px;color:var(--dim2);letter-spacing:.12em;font-weight:700;
-    font-family:"Consolas",monospace}
-  #partner .pstats b{display:block;font-size:22px;color:var(--txt);font-family:"Consolas",monospace;
+    font-family:"PingFangSC",monospace}
+  #partner .pstats b{display:block;font-size:22px;color:var(--txt);font-family:"PingFangSC",monospace;
     margin-top:2px}
   #partner .partimg{width:150px;max-height:190px;object-fit:contain;flex:none;align-self:flex-end}
   #partner .partimg:not([src]),#partner .partimg[src=""]{display:none}
@@ -259,7 +259,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
 <div class="wrap">
-  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.0.1</span></div>
+  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.0.2</span></div>
   <div class="sub" style="font-size:10.5px;opacity:.5;margin-top:2px">曲绘版权归 lowiro 所有，仅用于曲目识别</div>
 
   <div class="card">
@@ -471,7 +471,7 @@ function parseCSV(text){
       ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
       /* 潜力值必须在这里算出来：renderStats 里到处 avgOf(...).toFixed(3)，
          少了这个字段就是 undefined.toFixed → 整块渲染直接抛异常，
-         表现成「最近成绩」空白 / 停在旧数据（v3.0.1 修）。 */
+         表现成「最近成绩」空白 / 停在旧数据（v3.0.2 修）。 */
       pot: pot((parseFloat(c[ix.const]) || 0) + CONST_FIX, parseInt(c[ix.score], 10) || 0),
       sig: (c[ix.sig] || '').trim()
     };
@@ -907,7 +907,7 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
   var H = (mid._h || 66);
 
   // 名次
-  c.font = '700 14px "Consolas",monospace';
+  c.font = '700 14px "PingFangSC",monospace';
   c.textAlign = 'right';
   c.textBaseline = 'middle';
   c.fillStyle = rank <= 3 ? '#f472b6' : 'rgba(255,255,255,.30)';
@@ -927,7 +927,7 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
   var tw = w - (tx - x) - scW - 22;
 
   // 定数 [10.7]
-  c.font = '700 13px "Consolas","Microsoft YaHei",monospace';
+  c.font = '700 13px "PingFangSC","Microsoft YaHei",monospace';
   var ccTxt = '[' + (r.cc == null || r.cc === '' ? '-' : String(r.cc)) + ']';
   c.textBaseline = 'top'; c.textAlign = 'left';
   c.fillStyle = 'rgba(196,181,253,.85)';
@@ -948,7 +948,7 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
 
   var hasJudge = (typeof r.pure === 'number' && !isNaN(r.pure) && r.pure > 0);
   if (hasJudge){
-    var base = '12px "Consolas","Segoe UI",monospace';
+    var base = '12px "PingFangSC","Segoe UI",monospace';
     c.font = base;
     c.fillStyle = 'rgba(255,255,255,.58)';
     var a1 = 'P' + r.pure;
@@ -977,12 +977,12 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
   // 分数
   c.textAlign = 'right';
   c.textBaseline = 'top';
-  c.font = '600 18px "Consolas","Segoe UI",monospace';
+  c.font = '600 18px "PingFangSC","Segoe UI",monospace';
   c.fillStyle = '#ffffff';
   c.fillText(fmt(r.score), x + w - 10, y + 8);
 
   // 潜力
-  c.font = '600 14px "Consolas",monospace';
+  c.font = '600 14px "PingFangSC",monospace';
   c.fillStyle = '#c4b5fd';
   c.fillText(r.pot.toFixed(3), x + w - 10, y + 31);
 

@@ -109,7 +109,7 @@ function f_drawSongRow(G, x, y, w, r, rank, im, sm, opt){
   var c = G.c, s = G.s, T = G_theme(G), light = G_isLight(G);
   var H = (opt && opt.rowH) || 66;
 
-  c.font = '700 ' + (14 * s).toFixed(1) + 'px "Consolas",monospace';
+  c.font = '700 ' + (14 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.textAlign = 'right';
   c.textBaseline = 'middle';
   c.fillStyle = rank <= 3 ? (light ? '#d3459a' : '#f472b6') : (light ? '#c9c3d6' : 'rgba(255,255,255,.30)');
@@ -127,7 +127,7 @@ function f_drawSongRow(G, x, y, w, r, rank, im, sm, opt){
   var tx = x + 50 * s + size + 14 * s;
   var tw = w - (tx - x) - scW - 22 * s;
 
-  c.font = '700 ' + (13 * s).toFixed(1) + 'px "Consolas","Microsoft YaHei",monospace';
+  c.font = '700 ' + (13 * s).toFixed(1) + 'px "PingFangSC","Microsoft YaHei",monospace';
   var ccTxt = '[' + (r.cc == null || r.cc === '' ? '-' : String(r.cc)) + ']';
   c.textBaseline = 'top';
   c.textAlign = 'left';
@@ -147,7 +147,7 @@ function f_drawSongRow(G, x, y, w, r, rank, im, sm, opt){
 
   var hasJudge = (typeof r.pure === 'number' && !isNaN(r.pure) && r.pure > 0);
   if (hasJudge){
-    var base = (12 * s).toFixed(1) + 'px "Consolas","Segoe UI",monospace';
+    var base = (12 * s).toFixed(1) + 'px "PingFangSC","Segoe UI",monospace';
     c.font = base;
     c.fillStyle = light ? '#5f5870' : 'rgba(255,255,255,.58)';
     var a1 = 'P' + r.pure;
@@ -175,13 +175,13 @@ function f_drawSongRow(G, x, y, w, r, rank, im, sm, opt){
 
   c.textAlign = 'right';
   c.textBaseline = 'top';
-  c.font = '600 ' + (18 * s).toFixed(1) + 'px "Consolas","Segoe UI",monospace';
+  c.font = '700 ' + (21 * s).toFixed(1) + 'px "PingFangSC","Segoe UI",monospace';
   c.fillStyle = light ? T.text : '#ffffff';
-  c.fillText(f_fmt(r.score), x + w - 10 * s, y + 8 * s);
+  c.fillText(f_fmt(r.score), x + w - 10 * s, y + 7 * s);
 
-  c.font = '600 ' + (14 * s).toFixed(1) + 'px "Consolas",monospace';
+  c.font = '700 ' + (15 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = light ? '#8b6cc4' : '#c4b5fd';
-  c.fillText(potOf(r).toFixed(3), x + w - 10 * s, y + 31 * s);
+  c.fillText(potOf(r).toFixed(3), x + w - 10 * s, y + 33 * s);
 
   c.textAlign = 'left';
 
@@ -332,7 +332,7 @@ function f_drawCharacter(G, x, y, w, h, ci, im){
 
   c.textAlign = 'left';
   c.textBaseline = 'top';
-  c.font = '600 ' + (12.5 * s).toFixed(1) + 'px "Consolas",monospace';
+  c.font = '600 ' + (12.5 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = T.dim;
   c.fillText('CURRENT PARTNER', tx, ty);
 
@@ -340,7 +340,7 @@ function f_drawCharacter(G, x, y, w, h, ci, im){
   c.fillStyle = T.text;
   c.fillText(f_clipText(G, String(ci.name), tw), tx, ty + 20 * s);
 
-  c.font = '600 ' + (15 * s).toFixed(1) + 'px "Consolas",monospace';
+  c.font = '600 ' + (15 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = T.purple;
   c.fillText('Lv.' + ci.level, tx, ty + 66 * s);
 
@@ -352,10 +352,10 @@ function f_drawCharacter(G, x, y, w, h, ci, im){
   ];
   var gx = tx, gy = ty + 92 * s;
   for (var i = 0; i < items.length; i++){
-    c.font = '600 ' + (10.5 * s).toFixed(1) + 'px "Consolas",monospace';
+    c.font = '600 ' + (10.5 * s).toFixed(1) + 'px "PingFangSC",monospace';
     c.fillStyle = T.dim2;
     c.fillText(items[i][0], gx, gy);
-    c.font = 'bold ' + (22 * s).toFixed(1) + 'px "Consolas","Segoe UI",monospace';
+    c.font = 'bold ' + (22 * s).toFixed(1) + 'px "PingFangSC","Segoe UI",monospace';
     c.fillStyle = T.text;
     c.fillText(items[i][1], gx, gy + 15 * s);
     gx += Math.min(118 * s, tw / 3);
@@ -485,7 +485,7 @@ function f_drawStamp(G, W, PAD, yBottom, opt){
   c.save();
   c.textAlign = 'right';
   c.textBaseline = 'alphabetic';
-  c.font = '500 ' + (12 * s).toFixed(1) + 'px "Consolas","Menlo",monospace';
+  c.font = '500 ' + (12 * s).toFixed(1) + 'px "PingFangSC","Menlo",monospace';
   c.fillStyle = light ? T.dim2 : 'rgba(196,181,253,.62)';
   c.fillText(stamp, W - PAD, yBottom);
   c.restore();
@@ -578,19 +578,19 @@ function f_drawProfile(G, x, y, w, h, me){
   c.fillStyle = G_theme(G).text;
   c.font = 'bold ' + (30 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
   c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), w * 0.52), ax + av + 22 * s, y + 30);
-  c.font = (14 * s).toFixed(1) + 'px "Consolas",monospace';
+  c.font = (14 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = G_theme(G).dim;
   c.fillText('USER CODE ' + (me.user_code || ''), ax + av + 22 * s, y + 76);
 
   c.textAlign = 'right';
   var rnum = ((me.rating || 0) / 1000).toFixed(3);
-  c.font = 'bold ' + (46 * s).toFixed(1) + 'px "Consolas","Segoe UI",monospace';
+  c.font = 'bold ' + (46 * s).toFixed(1) + 'px "PingFangSC","Segoe UI",monospace';
   var pg = c.createLinearGradient(x + w - 320, y, x + w - 40, y + h);
   pg.addColorStop(0, '#a78bfa');
   pg.addColorStop(1, '#f472b6');
   c.fillStyle = pg;
   c.fillText(rnum, x + w - 30 * s, y + 26);
-  c.font = (12 * s).toFixed(1) + 'px "Consolas",monospace';
+  c.font = (12 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = G_theme(G).dim2;
   c.fillText('POTENTIAL', x + w - 30 * s, y + 82);
   c.textAlign = 'left';
@@ -606,7 +606,7 @@ function f_drawBlockHead(G, x, y, w, title, right, rightColor){
   c.fillText(title, x + 22 * s, y + 18);
   if (right){
     c.textAlign = 'right';
-    c.font = 'bold ' + (22 * s).toFixed(1) + 'px "Consolas",monospace';
+    c.font = 'bold ' + (22 * s).toFixed(1) + 'px "PingFangSC",monospace';
     c.fillStyle = G_isLight(G) ? G_theme(G).purple : (rightColor || '#c4b5fd');
     c.fillText(right, x + w - 22 * s, y + 17);
     c.textAlign = 'left';
@@ -707,7 +707,7 @@ function drawWallTile(G, x, y, w, h, r, rank, im, opt){
 
   c.textAlign = 'left';
   c.textBaseline = 'top';
-  c.font = '700 ' + (13 * s).toFixed(1) + 'px "Consolas",monospace';
+  c.font = '700 ' + (13 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = rank <= 3
     ? (light ? T.pink : '#f472b6')
     : (light ? '#ffffff' : 'rgba(255,255,255,.55)');
@@ -731,12 +731,12 @@ function drawWallTile(G, x, y, w, h, r, rank, im, opt){
   }
 
   c.textAlign = 'right';
-  c.font = '700 ' + (17 * s * (opt.a) ).toFixed(1) + 'px "PingFangSC","Consolas","Segoe UI",monospace';
+  c.font = '700 ' + (21 * s * (opt.a || 1)).toFixed(1) + 'px "PingFangSC","PingFangSC","Segoe UI",monospace';
   c.fillStyle = light ? T.mark : '#fff';
-  c.fillText(f_fmt(r.score), x + w - 12 * s, y + h - 42 * s * (opt.a || 1));
-  c.font = '700 ' + (12 * s * (opt.a || 1)).toFixed(1) + 'px "PingFangSC","Consolas",monospace';
+  c.fillText(f_fmt(r.score), x + w - 12 * s, y + h - 46 * s * (opt.a || 1));
+  c.font = '700 ' + (14 * s * (opt.a || 1)).toFixed(1) + 'px "PingFangSC","PingFangSC",monospace';
   c.fillStyle = light ? T.purple : '#c4b5fd';
-  c.fillText(potOf(r).toFixed(3), x + w - 12 * s, y + h - 23 * s * (opt.a || 1));
+  c.fillText(potOf(r).toFixed(3), x + w - 12 * s, y + h - 20 * s * (opt.a || 1));
   c.textAlign = 'left';
 }
 
@@ -1056,21 +1056,21 @@ function renderWide(G, W, H, d, imgs, opts){
     c.fillStyle = T.text;
     c.font = 'bold ' + (30 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
     c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), LW - 36), LX + LW / 2, ay + av + 22);
-    c.font = (14 * s).toFixed(1) + 'px "Consolas",monospace';
+    c.font = (14 * s).toFixed(1) + 'px "PingFangSC",monospace';
     c.fillStyle = T.dim;
     c.fillText('USER CODE ' + (me.user_code || ''), LX + LW / 2, ay + av + 66);
 
     var pb = c.createLinearGradient(LX + 40, 0, LX + LW - 40, 0);
     pb.addColorStop(0, '#a78bfa');
     pb.addColorStop(1, '#f472b6');
-    c.font = 'bold ' + (60 * s) + 'px "Consolas","Segoe UI",monospace';
+    c.font = 'bold ' + (60 * s) + 'px "PingFangSC","Segoe UI",monospace';
     var pText = ((me.rating || 0) / 1000).toFixed(3);
     var pW = c.measureText(pText).width;
     c.textAlign = 'left';
     c.fillStyle = pb;
     c.fillText(pText, LX + (LW - pW) / 2, LY + 268);
     c.textAlign = 'center';
-    c.font = (12 * s).toFixed(1) + 'px "Consolas",monospace';
+    c.font = (12 * s).toFixed(1) + 'px "PingFangSC",monospace';
     c.fillStyle = T.dim2;
     c.fillText('OFFICIAL RATING', LX + LW / 2, LY + 344);
 
@@ -1090,7 +1090,7 @@ function renderWide(G, W, H, d, imgs, opts){
       c.fillStyle = T.dim;
       c.fillText(stats[i][0], LX + 40, sy + 23);
       c.textAlign = 'right';
-      c.font = 'bold ' + (23 * s).toFixed(1) + 'px "Consolas",monospace';
+      c.font = 'bold ' + (23 * s).toFixed(1) + 'px "PingFangSC",monospace';
       c.fillStyle = stats[i][2];
       c.fillText(stats[i][1], LX + LW - 40, sy + 18);
       sy += 66 + 13;
@@ -1113,7 +1113,7 @@ function renderWide(G, W, H, d, imgs, opts){
   c.fillText('BEST 50', RX + 20, BY + 14);
   var _ptt = d.ptt || { est: 0 };
   c.textAlign = 'right';
-  c.font = 'bold ' + (22 * s).toFixed(1) + 'px "Consolas",monospace';
+  c.font = 'bold ' + (22 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = T.purple;
   c.fillText(_ptt.est ? ('PTT ' + _ptt.est.toFixed(3)) : ('AVG ' + avgOf(b50).toFixed(3)),
              RX + RW - 20, BY + 11);
@@ -1176,7 +1176,7 @@ function renderWall(G, W, H, d, imgs, opts){
     c.fillStyle = T.mark;
     c.fillText(title, PAD + 28, y + 16);
     c.textAlign = 'right';
-    c.font = 'bold ' + (24 * s).toFixed(1) + 'px "Consolas",monospace';
+    c.font = 'bold ' + (24 * s).toFixed(1) + 'px "PingFangSC",monospace';
     c.fillStyle = color;
     c.fillText(sub || ('AVG ' + avgOf(list).toFixed(3)), W - PAD - 28, y + 17);
     c.textAlign = 'left';
