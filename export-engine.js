@@ -240,9 +240,8 @@ var TLIST = [
   { id: 'wide',     name: '横版 16:9' }
 ];
 var TDESC = {
-  portrait: 'B30 / R10 完整列表，发群塞满屏',
-  wide:     '1920×1080 横版，B30 六列，当壁纸',
-  wall:     '曲绘九宫格风格，只有图没有长文字'
+  portrait: 'BEST 50 五列十行，1400×2942',
+  wide:     'BEST 50 十列五行，2200×1131'
 };
 
 /* ---------- 明暗主题：全局一份，导出图跟着走 ---------- */
@@ -732,10 +731,10 @@ function drawWallTile(G, x, y, w, h, r, rank, im, opt){
   }
 
   c.textAlign = 'right';
-  c.font = '600 ' + (17 * s * (opt.a) ).toFixed(1) + 'px "Consolas","Segoe UI",monospace';
+  c.font = '700 ' + (17 * s * (opt.a) ).toFixed(1) + 'px "PingFangSC","Consolas","Segoe UI",monospace';
   c.fillStyle = light ? T.mark : '#fff';
   c.fillText(f_fmt(r.score), x + w - 12 * s, y + h - 42 * s * (opt.a || 1));
-  c.font = '600 ' + (12 * s * (opt.a || 1)).toFixed(1) + 'px "Consolas",monospace';
+  c.font = '700 ' + (12 * s * (opt.a || 1)).toFixed(1) + 'px "PingFangSC","Consolas",monospace';
   c.fillStyle = light ? T.purple : '#c4b5fd';
   c.fillText(potOf(r).toFixed(3), x + w - 12 * s, y + h - 23 * s * (opt.a || 1));
   c.textAlign = 'left';
