@@ -175,13 +175,13 @@ function f_drawSongRow(G, x, y, w, r, rank, im, sm, opt){
 
   c.textAlign = 'right';
   c.textBaseline = 'top';
-  c.font = '700 ' + (21 * s).toFixed(1) + 'px "PingFangSC","Segoe UI",monospace';
+  c.font = '700 ' + (18 * s).toFixed(1) + 'px "PingFangSC","Segoe UI",monospace';
   c.fillStyle = light ? T.text : '#ffffff';
-  c.fillText(f_fmt(r.score), x + w - 10 * s, y + 7 * s);
+  c.fillText(f_fmt(r.score), x + w - 10 * s, y + 9 * s);
 
-  c.font = '700 ' + (15 * s).toFixed(1) + 'px "PingFangSC",monospace';
+  c.font = '700 ' + (14 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = light ? '#8b6cc4' : '#c4b5fd';
-  c.fillText(potOf(r).toFixed(3), x + w - 10 * s, y + 33 * s);
+  c.fillText(potOf(r).toFixed(3), x + w - 10 * s, y + 32 * s);
 
   c.textAlign = 'left';
 
@@ -731,9 +731,9 @@ function drawWallTile(G, x, y, w, h, r, rank, im, opt){
   }
 
   c.textAlign = 'right';
-  c.font = '700 ' + (21 * s * (opt.a || 1)).toFixed(1) + 'px "PingFangSC","PingFangSC","Segoe UI",monospace';
+  c.font = '700 ' + (18 * s * (opt.a || 1)).toFixed(1) + 'px "PingFangSC","PingFangSC","Segoe UI",monospace';
   c.fillStyle = light ? T.mark : '#fff';
-  c.fillText(f_fmt(r.score), x + w - 12 * s, y + h - 46 * s * (opt.a || 1));
+  c.fillText(f_fmt(r.score), x + w - 12 * s, y + h - 43 * s * (opt.a || 1));
   c.font = '700 ' + (14 * s * (opt.a || 1)).toFixed(1) + 'px "PingFangSC","PingFangSC",monospace';
   c.fillStyle = light ? T.purple : '#c4b5fd';
   c.fillText(potOf(r).toFixed(3), x + w - 12 * s, y + h - 20 * s * (opt.a || 1));
