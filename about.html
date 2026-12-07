@@ -259,7 +259,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
 <div class="wrap">
-  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.0.0</span></div>
+  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.0.1</span></div>
   <div class="sub" style="font-size:10.5px;opacity:.5;margin-top:2px">曲绘版权归 lowiro 所有，仅用于曲目识别</div>
 
   <div class="card">
@@ -284,7 +284,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   </div>
 
   <div class="card">
-    <h2>导出成绩图 <span class="tag">三种排版</span></h2>
+    <h2>导出成绩图 <span class="tag">两种排版</span></h2>
     <div class="sub" style="margin:0 0 10px">
       选好模板点「导出图片」，会先打开预览页，确认无误再下载 PNG。
     </div>
@@ -371,7 +371,7 @@ var CONST_FIX = 0.4;
 
 function showErr(m){ var e=$('#err'); e.textContent=m; e.classList.remove('hide'); }
 function hideErr(){ $('#err').classList.add('hide'); }
-function fmt(n){ return (n/1e6).toFixed(6); }
+function fmt(n){ return String(Math.max(0, Math.round(Number(n) || 0))).padStart(8, '0'); }
 
 function cleanToken(v){
   v = (v||'').trim();
@@ -471,7 +471,7 @@ function parseCSV(text){
       ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
       /* 潜力值必须在这里算出来：renderStats 里到处 avgOf(...).toFixed(3)，
          少了这个字段就是 undefined.toFixed → 整块渲染直接抛异常，
-         表现成「最近成绩」空白 / 停在旧数据（v3.0.0 修）。 */
+         表现成「最近成绩」空白 / 停在旧数据（v3.0.1 修）。 */
       pot: pot((parseFloat(c[ix.const]) || 0) + CONST_FIX, parseInt(c[ix.score], 10) || 0),
       sig: (c[ix.sig] || '').trim()
     };

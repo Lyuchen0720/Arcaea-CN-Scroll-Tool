@@ -7,7 +7,7 @@
 var ARC_TPL = (function(){
 
 var CONST_FIX = 0.4;
-function f_fmt(n){ return (n / 1e6).toFixed(6); }
+function f_fmt(n){ return String(Math.max(0, Math.round(Number(n) || 0))).padStart(8, '0'); }
 function f_pot(cc, sc){
   if (sc >= 10000000) return cc + 2;
   if (sc >= 9800000) return cc + 1 + (sc - 9800000) / 200000;
