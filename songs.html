@@ -210,7 +210,7 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.0.4</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.0.5</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -408,9 +408,11 @@
     if (typeof refreshGo === 'function') refreshGo();
   }
 
+  var RENDER_ERR = '';
   function doRender(){
     if (!CUR || DIFF < 0 || BUSY) return;
     var s = CUR, d = DIFF;
+    RENDER_ERR = '';
     stage({ title: s.title, sub: DIFF_NAME[d] + ' · 渲染中' },
       '<div class="ph"><div class="spin"></div>正在渲染谱面…<br><span style="font-size:11.5px">首次可能需要几秒</span></div>');
     setBusy(true);
@@ -438,6 +440,19 @@
         + '<span>' + img.naturalWidth + ' × ' + img.naturalHeight + '</span>';
     };
     img.onerror = function(){
+      // 先问一下服务端到底哪儿出错（源站没谱面 / 网络不通 / 解析异常）
+      // /api/chartimg 的 404 正文里带着具体原因，X-Chart-Err:1 表示「源站没有」
+      if (isLocal()){
+        fetch('/api/chartimg?song=' + encodeURIComponent(s.id) + '&diff=' + d, { cache: 'no-store' })
+          .then(function(r){ return r.text().then(function(t){ return { r: r, t: t }; }); })
+          .then(function(o){ RENDER_ERR = (o.t || '').trim().slice(0, 160) || ('HTTP ' + o.r.status); })
+          .catch(function(){})
+          .then(finishFail);
+        return;
+      }
+      finishFail();
+    };
+    function finishFail(){
       // 本地接口不可用：在线版改用浏览器端 JS 实时渲染
       if (!isLocal() && window.ChartOnline) {
         ChartOnline.drawTo($('#stage'), s, d, function(err){
@@ -468,15 +483,24 @@
       var msg;
       if (!isLocal()){
         msg = '<b>在线版不支持谱面渲染</b>谱面由本地程序实时生成，请下载 ArcaeaScoreTool.exe 后在本机打开此页面';
+      } else if (RENDER_ERR.indexOf('尚未收录') >= 0 || RENDER_ERR.indexOf('暂无') >= 0){
+        msg = '<b>这份谱面还没有收录</b>谱面源站里没有这个难度的文件，'
+            + '换个难度试试，或者等谱面源更新后重试。<br>'
+            + '<span style="font-size:11.5px;opacity:.7">曲目 ' + esc(s.id) + ' · 难度 ' + d + '</span>';
+      } else if (RENDER_ERR.indexOf('连不上') >= 0 || RENDER_ERR.indexOf('网络') >= 0){
+        msg = '<b>谱面源连不上</b>按源顺序试过 GitHub 直连、jsDelivr、ghproxy、statically，全都没回。<br>'
+            + '检查一下网络 / 代理，稍后再点「确定」。<br>'
+            + '<span style="font-size:11.5px;opacity:.7">' + esc(RENDER_ERR) + '</span>';
       } else {
-        msg = '<b>渲染失败了喵</b>可能是谱面还没下载好，再点一次难度按钮试试；<br>如果一直失败，看看「提取工具」页有没有报错';
+        msg = '<b>渲染失败了喵</b>' + esc(RENDER_ERR || '渲染器报错') + '<br>'
+            + '<span style="font-size:11.5px">如果是谱面解析出错，可以到「提取工具」页看看有没有报错</span>';
       }
       stage({ title: s.title, sub: '' }, '<div class="ph">' + msg + '</div>');
       $('#metaRow').innerHTML = '';
       IMG_URL = ''; IMG_NAME = '';
       $('#dlBtn').disabled = true;
       $('#openBtn').disabled = true;
-    };
+    }
     img.src = url;
   }
 
