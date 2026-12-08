@@ -53,6 +53,8 @@
   button:hover{filter:brightness(1.06)}
   button:disabled{opacity:.45;cursor:not-allowed;filter:none}
   button.ghost{background:#fff;border:1px solid var(--line);color:var(--txt)}
+  button.go{background:linear-gradient(135deg,#d3459a,#f472b6);padding:10px 26px;letter-spacing:.06em;box-shadow:0 3px 14px rgba(211,69,154,.28)}
+  button.go:disabled{box-shadow:none}
   /* ---------- 曲包选择 ---------- */
   .sec{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
   .sec h2{font-size:14px;font-weight:700;letter-spacing:.08em;color:#241033;display:flex;align-items:baseline;gap:8px}
@@ -201,13 +203,14 @@
       <div class="acts">
         <button id="dlBtn" disabled>导出图片</button>
         <button id="openBtn" class="ghost" disabled>新窗口打开</button>
+        <button id="goBtn" class="go">确定</button>
         <button id="affSrcBtn" class="ghost" title="配置在线谱面的拉取地址">谱面源设置</button>
       </div>
     </div>
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.0.3</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.0.4</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -402,7 +405,7 @@
 
   function setBusy(t){
     BUSY = t;
-    if (!t) return;
+    if (typeof refreshGo === 'function') refreshGo();
   }
 
   function doRender(){
@@ -477,6 +480,7 @@
     img.src = url;
   }
 
+  // 选中曲目：只记录 + 刷新按钮状态，不渲染。渲染要用户点「确定」
   function pick(id){
     var s = null;
     for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { s = ALL[i]; break; }
@@ -487,12 +491,27 @@
     if (ks.length) DIFF = Number(ks[ks.length - 1]);
     renderSongs();
     renderDiffs(s);
+    setHead({ title: s.title, sub: '' });
     $('#metaRow').innerHTML = '';
-    if (DIFF >= 0){
-      doRender();
+    IMG_URL = ''; IMG_NAME = '';
+    $('#dlBtn').disabled = true;
+    $('#openBtn').disabled = true;
+    refreshGo();
+    if (DIFF < 0){
+      stage({ title: s.title, sub: '' },
+        '<div class="ph"><b>暂无谱面</b>这首歌还没下载到谱面文件，<br>先在游戏里玩一次再来试试喵</div>');
     } else {
-      stage({ title: s.title, sub: '' }, '<div class="ph"><b>暂无谱面</b>这首歌还没下载到谱面文件，<br>先在游戏里玩一次再来试试喵</div>');
+      stage({ title: s.title, sub: '' },
+        '<div class="ph"><b>已选好《' + esc(s.title) + '》</b>难度选 ' + DIFF_NAME[DIFF]
+        + '，点右下角「确定」开始渲染</div>');
     }
+  }
+
+  // 「确定」按钮的可用状态：没选曲或没难度就置灰
+  function refreshGo(){
+    var btn = $('#goBtn');
+    if (!btn) return;
+    btn.disabled = !CUR || DIFF < 0 || BUSY;
   }
 
   document.getElementById('packChips').addEventListener('click', function(e){
@@ -515,7 +534,24 @@
     if (!t || t.disabled) return;
     DIFF = Number(t.getAttribute('data-d'));
     renderDiffs(CUR);
+    setHead({ title: CUR ? CUR.title : '谱面', sub: '' });
+    IMG_URL = ''; IMG_NAME = '';
+    $('#dlBtn').disabled = true;
+    $('#openBtn').disabled = true;
+    refreshGo();
+    if (CUR){
+      stage({ title: CUR.title, sub: '' },
+        '<div class="ph"><b>' + esc(CUR.title) + '</b>难度选 ' + DIFF_NAME[DIFF]
+        + '，点右下角「确定」开始渲染</div>');
+    }
+  });
+
+  // 「确定」：用户确认后才真正请求渲染
+  var GO_BTN = document.getElementById('goBtn');
+  if (GO_BTN) GO_BTN.addEventListener('click', function(){
+    if (!CUR || DIFF < 0) return;
     doRender();
+    refreshGo();
   });
 
   var qt = null;
@@ -577,8 +613,8 @@
           build(d.songs || []);
           if (d.ver){ var v2 = document.getElementById('verTag'); if (v2) v2.textContent = 'v' + d.ver; }
         }
-        // 默认选一首确认有谱面的曲子（cyaegha 在 Arcaea-AFF 里一定在）
-        for (var j = 0; j < ALL.length; j++) if (ALL[j].id === 'cyaegha'){ pick('cyaegha'); break; }
+        // 不自动选曲、不自动渲染：等用户挑好曲目和难度再点「确定」
+        refreshGo();
       });
   }
 
@@ -590,10 +626,7 @@
         PACKS = d.packs || PACKS;
         build(d.songs || []);
         if (d.ver){ var v = document.getElementById('verTag'); if (v) v.textContent = 'v' + d.ver; }
-        for (var i = 0; i < ALL.length; i++){
-          var f = ALL[i].files || {};
-          if (Object.keys(f).some(function(k){ return f[k]; })){ pick(ALL[i].id); break; }
-        }
+        refreshGo();
       });
   })
     .catch(function(e){
