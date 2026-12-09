@@ -232,7 +232,7 @@ html[data-theme=dark] .tbl .hd{background:#221d31}
 
   <div class="pgfoot">
     <span>成绩轨迹 · 数据来自本地快照存档</span>
-    <div class="fa" style="margin-top:6px">v3.0.6 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+    <div class="fa" style="margin-top:6px">v3.0.7 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
   </div>
 </div>
 
@@ -541,15 +541,25 @@ function renderStats(){
 function renderRows(){
   var box = $('#rows');
   if (!SERIES.length){ box.innerHTML = ''; return; }
-  var arr = [];
-  for (var i = SERIES.length - 1; i >= 0; i--){
+  /* 只列「真正有变化」的记录：分数没动的快照（同一首歌反复提取、最高分没刷新）
+     全是 0，刷屏且没信息量，直接折叠掉。首条记作基准（较上次显示 —），
+     之后只在分数变了才出一行。 */
+  var keep = [];
+  var lastScore = null;
+  for (var i = 0; i < SERIES.length; i++){
     var p = SERIES[i];
-    var prev = i > 0 ? SERIES[i - 1] : null;
-    var d = prev ? p.score - prev.score : null;
+    if (lastScore === null || p.score !== lastScore){
+      keep.push({ p: p, prev: lastScore });
+      lastScore = p.score;
+    }
+  }
+  var arr = [];
+  for (var k = keep.length - 1; k >= 0; k--){
+    var cur = keep[k], pp = cur.p, d = cur.prev === null ? null : pp.score - cur.prev;
     arr.push('<div class="tr">' +
-      '<span class="t">' + fmtAt(p.at) + '</span>' +
-      '<span class="s">' + fmtScore(p.score) + '</span>' +
-      '<span>' + p.pot.toFixed(3) + '</span>' +
+      '<span class="t">' + fmtAt(pp.at) + '</span>' +
+      '<span class="s">' + fmtScore(pp.score) + '</span>' +
+      '<span>' + pp.pot.toFixed(3) + '</span>' +
       '<span class="d ' + (d == null ? 'flat' : (d > 0 ? 'up' : (d < 0 ? 'dn' : 'flat'))) + '">' +
         (d == null ? '—' : ((d > 0 ? '+' : '') + fmtScore(d))) + '</span>' +
     '</div>');
