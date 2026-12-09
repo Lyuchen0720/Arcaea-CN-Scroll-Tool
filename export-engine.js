@@ -187,7 +187,7 @@ function f_drawSongRow(G, x, y, w, r, rank, im, sm, opt){
 
   /* 判定占比条：把 PURE / FAR / LOST 按比例画成一条 3px 的细条挂在行底。
      金色 = PURE（其中 shiny 亮一档），紫色 = FAR，红色 = LOST。
-     没有判定数据（老 CSV / 纯 B30）就不画，行高不变。
+     没有判定数据（老 CSV / 纯分数行）就不画，行高不变。
      judgeBar:false 可以关掉（默认开）。 */
   if (!(opt && opt.judgeBar === false) && typeof r.pure === 'number' && !isNaN(r.pure)){
     var tot = r.pure + (r.far || 0) + (r.lost || 0);
@@ -741,7 +741,7 @@ function drawWallTile(G, x, y, w, h, r, rank, im, opt){
 }
 
 
-/* ---------- 数据层：B30 / R10 / recent 一次算好，所有模板共用 ---------- */
+/* ---------- 数据层：BEST 50 / recent 一次算好，所有模板共用 ---------- */
 function csvRows(){
   if (typeof LAST !== 'undefined' && LAST && LAST.rows && LAST.rows.length) return LAST.rows;
   var el = document.querySelector('#csv');

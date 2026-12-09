@@ -79,7 +79,7 @@ dl.faq dd{margin:0;font-size:12.8px;color:#736d82;line-height:1.8}
 .tnav li.on{border-bottom-color:var(--pink)}
 .tnav a{color:inherit;text-decoration:none}
 .tnav a:hover{color:var(--pink)}
-/* 页面中下部左右两侧的「光」与「对立」立绘（v3.0.5）
+/* 页面中下部左右两侧的「光」与「对立」立绘（v3.0.6）
    只在够宽的屏幕上出现，窄屏自动隐藏，绝不压住正文。 */
 .pairfx{position:relative;height:0}
 /* 两张立绘都按「统一高度」缩放：光 731x900、对立 539x899 宽度差很多，
@@ -126,7 +126,7 @@ footer a:hover{color:var(--pink)}
     <div class="badge">Windows · 免安装 · 57 MB</div>
     <h1>把手机里的 Arcaea 成绩，搬到网页上</h1>
     <p>国服 Arcaea 没有公开的成绩接口，网页版只能看到 rating 和最近一条记录。
-       这个小工具从模拟器里读一次本地成绩库，把完整的 150 条成绩、B30、R10 全部导出来，
+       这个小工具从模拟器里读一次本地成绩库，把完整的 150 条成绩、BEST 50 全部导出来，
        之后就能在查分页上用一辈子。</p>
   </div>
 
@@ -179,7 +179,7 @@ footer a:hover{color:var(--pink)}
   <ol class="steps">
     <li><b>装好模拟器</b>：推荐 MuMu 12，装好后在里面安装 TapTap + Arcaea 国服，<b>登录并打完一次歌</b>（只需一次）。</li>
     <li><b>双击 exe</b>：托盘会出现一个小图标，浏览器自动打开 <code>http://127.0.0.1:8770/</code>。</li>
-    <li><b>点「一键同步并提取」</b>：等 1~2 分钟，看到账号、成绩数、B30 就成功了。</li>
+    <li><b>点「一键同步并提取」</b>：等 1~2 分钟，看到账号、成绩数、BEST 50 就成功了。</li>
     <li><b>复制 a_t</b>：粘到查分页的输入框，之后随时打开网页就能看成绩、导出长图。</li>
   </ol>
   <div class="warn">
@@ -197,7 +197,7 @@ footer a:hover{color:var(--pink)}
   <h2 class="sec">常见问题</h2>
   <dl class="faq">
     <dt>每次打完歌都要重新提取吗？</dt>
-    <dd>a_t 不用重新提取，长期有效。「最近成绩」页会直接读服务端记录的最后一次游玩，打完歌刷新网页就能看到；但完整的 B30 / 全部成绩来自本地成绩库，想看最新数据要再点一次「一键同步并提取」。</dd>
+    <dd>a_t 不用重新提取，长期有效。「最近成绩」页会直接读服务端记录的最后一次游玩，打完歌刷新网页就能看到；但完整的 BEST 50 / 全部成绩来自本地成绩库，想看最新数据要再点一次「一键同步并提取」。</dd>
 
     <dt>能不能查别人的成绩？</dt>
     <dd>不能。国服接口只开放了 <code>/webapi/user/me</code>，没有任何读取他人成绩的端点。这不是工具的限制，是服务端没开。</dd>
@@ -222,7 +222,7 @@ footer a:hover{color:var(--pink)}
     <div><a href="./">成绩查询页</a> · <a href="rank.html">难度排行</a> · <a href="history.html">成绩轨迹</a> ·
       <a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool">GitHub 仓库</a></div>
     <div>作者 Lyuchen0720 · 曲绘与素材版权归 lowiro 所有，仅用于曲目识别</div>
-    <div style="font-size:11px;opacity:.6;margin-top:4px">v3.0.5</div>
+    <div style="font-size:11px;opacity:.6;margin-top:4px">v3.0.6</div>
   </footer>
 
 </div>
