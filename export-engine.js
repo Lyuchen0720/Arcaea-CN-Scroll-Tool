@@ -556,24 +556,160 @@ function f_drawHead(G, W, PAD, opt){
 }
 
 /* 账号卡，返回占用高度 */
+/* 头衔头像：菱形裁切 + 官方描边 + 右下角档位菱形（和查分页 DOM 里那套口径一致）。
+   im 拿不到（没有搭档 / 图没下载成功）时退回原来的紫色渐变圆 + 四角星。 */
+var AV_ICON_CACHE = {}, AV_BORDER = null;
+function avLoadImg(src){
+  if (!src) return Promise.resolve(null);
+  if (AV_ICON_CACHE[src] !== undefined) return Promise.resolve(AV_ICON_CACHE[src]);
+  return new Promise(function(res){
+    var im = new Image(), done = false;
+    function fin(v){ if (!done){ done = true; AV_ICON_CACHE[src] = v; res(v); } }
+    im.onload = function(){ fin(im); };
+    im.onerror = function(){ fin(null); };
+    im.src = src;
+    if (im.complete && im.naturalWidth) fin(im);
+  });
+}
+function avLoadIcon(cid){
+  if (cid == null) return Promise.resolve(null);
+  return avLoadImg('off/char_' + cid + '_icon.webp').then(function(im){
+    if (im) return im;
+    return avLoadImg('off/chars/' + cid + '.webp');
+  });
+}
+function avLoadBorder(){
+  if (AV_BORDER) return Promise.resolve(AV_BORDER);
+  return avLoadImg('off/char_icon_border.png').then(function(im){
+    AV_BORDER = im || null;
+    return AV_BORDER;
+  });
+}
+/* 档位：和查分页一致，floor(ptt-6.5) 夹在 0..6 */
+function avRank(ptt){
+  var n = Math.floor((parseFloat(ptt) || 0) - 6.5);
+  return Math.max(0, Math.min(6, n));
+}
+
+/* 在 (x,y) 画一个 size×size 的菱形头像；cid/ptt 决定内容，im 是头像图 */
+function f_drawAvatar(G, x, y, size, cid, ptt, im){
+  var c = G.c, s = G.s;
+  var cx = x + size / 2, cy = y + size / 2;
+  var half = size / 2;
+  function dia(pad){
+    var r = half - pad;
+    c.beginPath();
+    c.moveTo(cx, cy - r);
+    c.lineTo(cx + r, cy);
+    c.lineTo(cx, cy + r);
+    c.lineTo(cx - r, cy);
+    c.closePath();
+  }
+  var hasImg = !!(im && im.naturalWidth);
+  if (hasImg){
+    c.save();
+    dia(0);
+    c.clip();
+    /* 等比铺满菱形外接框，居中裁切 */
+    var iw = im.naturalWidth, ih = im.naturalHeight;
+    var scale = Math.max(size / iw, size / ih);
+    var dw = iw * scale, dh = ih * scale;
+    c.drawImage(im, cx - dw / 2, cy - dh / 2, dw, dh);
+    c.restore();
+  } else {
+    /* 占位：紫色渐变圆 + 四角星（保持和旧版一致） */
+    var ag = c.createLinearGradient(x, y, x + size, y + size);
+    ag.addColorStop(0, '#8b5cf6');
+    ag.addColorStop(1, '#ec4899');
+    c.beginPath();
+    c.arc(cx, cy, half, 0, Math.PI * 2);
+    c.fillStyle = ag;
+    c.fill();
+    c.fillStyle = '#fff';
+    c.font = 'bold ' + Math.round(size * 0.47) + 'px sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('✦', cx, cy + 2);
+    c.textAlign = 'left';
+    c.textBaseline = 'top';
+  }
+  /* 官方描边叠在最上面，尺寸略大于头像本体 */
+  if (AV_BORDER && AV_BORDER.naturalWidth){
+    var bs = size * 1.30;
+    c.drawImage(AV_BORDER, cx - bs / 2, cy - bs / 2, bs, bs);
+  } else {
+    c.save();
+    dia(0);
+    c.lineWidth = Math.max(1.5 * s, 1.5);
+    c.strokeStyle = 'rgba(255,255,255,.85)';
+    c.stroke();
+    c.restore();
+  }
+  /* 右下角档位菱形 */
+  if (cid != null){
+    var rk = avRank(ptt);
+    var rs = size * 0.42;
+    var rx = x + size - rs * 0.55, ry = y + size - rs * 0.55;
+    var rimg = AV_ICON_CACHE['__rating_' + rk + '__'];
+    if (rimg && rimg.naturalWidth){
+      c.drawImage(rimg, rx, ry, rs, rs);
+    } else {
+      var cxr = rx + rs / 2, cyr = ry + rs / 2, rr = rs / 2;
+      c.beginPath();
+      c.moveTo(cxr, cyr - rr); c.lineTo(cxr + rr, cyr);
+      c.lineTo(cxr, cyr + rr); c.lineTo(cxr - rr, cyr);
+      c.closePath();
+      c.fillStyle = 'rgba(30,18,48,.85)';
+      c.fill();
+      c.lineWidth = Math.max(1.2 * s, 1.2);
+      c.strokeStyle = 'rgba(255,255,255,.9)';
+      c.stroke();
+    }
+    /* 档位中央写 ptt */
+    var pv = (parseFloat(ptt) || 0);
+    if (pv > 0){
+      c.font = 'bold ' + Math.round(rs * 0.30) + 'px "PingFangSC","Segoe UI",monospace';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#fff';
+      c.shadowColor = 'rgba(20,8,34,.95)';
+      c.shadowBlur = Math.max(3 * s, 2);
+      c.fillText(pv.toFixed(3), rx + rs / 2, ry + rs / 2 + 1);
+      c.shadowBlur = 0;
+      c.textAlign = 'left';
+      c.textBaseline = 'top';
+    }
+  }
+}
+
+/* 预加载：头像 + 描边 + 全部档位菱形都进缓存后再画，避免缺图 */
+function preloadAvatars(d){
+  var cid = d && d.me ? d.me.character : null;
+  var ptt = d && d.me ? (d.me.rating || 0) / 1000 : 0;
+  var jobs = [avLoadBorder()];
+  jobs.push(avLoadIcon(cid).then(function(im){
+    if (cid != null) AV_ICON_CACHE['__char_' + cid + '__'] = im;
+    return im;
+  }));
+  for (var k = 0; k <= 6; k++){
+    (function(kk){
+      jobs.push(avLoadImg('off/rating_' + kk + '.png').then(function(im){
+        AV_ICON_CACHE['__rating_' + kk + '__'] = im;
+        return im;
+      }));
+    })(k);
+  }
+  return Promise.all(jobs).then(function(){ return { cid: cid, ptt: ptt }; });
+}
+
 function f_drawProfile(G, x, y, w, h, me){
   var c = G.c, s = G.s;
   f_drawCard(G, x, y, w, h);
   var av = Math.min(76 * s, h - 32), ax = x + 24, ay = y + (h - av) / 2;
-  var ag = c.createLinearGradient(ax, ay, ax + av, ay + av);
-  ag.addColorStop(0, '#8b5cf6');
-  ag.addColorStop(1, '#ec4899');
-  c.beginPath();
-  c.arc(ax + av / 2, ay + av / 2, av / 2, 0, Math.PI * 2);
-  c.fillStyle = ag;
-  c.fill();
-  c.fillStyle = '#fff';
-  c.font = 'bold ' + Math.round(av * 0.47) + 'px sans-serif';
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText('✦', ax + av / 2, ay + av / 2 + 2);
-  c.textAlign = 'left';
-  c.textBaseline = 'top';
+  var cid = me.character;
+  f_drawAvatar(G, ax, ay, av, cid,
+               ((me.rating || 0) / 1000),
+               cid != null ? AV_ICON_CACHE['__char_' + cid + '__'] : null);
 
   c.fillStyle = G_theme(G).text;
   c.font = 'bold ' + (30 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
@@ -1040,19 +1176,8 @@ function renderWide(G, W, H, d, imgs, opts){
   f_drawCard(G, LX, LY, LW, LH);
   if (me){
     var av = 104, ax = LX + (LW - av) / 2, ay = LY + 40;
-    var ag = c.createLinearGradient(ax, ay, ax + av, ay + av);
-    ag.addColorStop(0, '#8b5cf6');
-    ag.addColorStop(1, '#ec4899');
-    c.beginPath();
-    c.arc(ax + av / 2, ay + av / 2, av / 2, 0, Math.PI * 2);
-    c.fillStyle = ag;
-    c.fill();
-    c.fillStyle = '#fff';
-    c.font = 'bold ' + Math.round(56 * s) + 'px sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText('✦', ax + av / 2, ay + av / 2 + 3);
-    c.textBaseline = 'top';
+    f_drawAvatar(G, ax, ay, av, me.character, ((me.rating || 0) / 1000),
+                 me.character != null ? AV_ICON_CACHE['__char_' + me.character + '__'] : null);
     c.fillStyle = T.text;
     c.font = 'bold ' + (30 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
     c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), LW - 36), LX + LW / 2, ay + av + 22);
@@ -1215,7 +1340,7 @@ async function buildScoreImage(opt){
   var d = opt.data || collectExportData(opt);
   if (!d) return null;
   var tpl = opt.tpl || TtGet();
-  var got = await Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d), loadGradeImages()]);
+  var got = await Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d), loadGradeImages(), preloadAvatars(d)]);
   var imgs = got[0];
   imgs.charImg = got[2];
   var S = tplSize(tpl, d);
@@ -1237,7 +1362,7 @@ function buildScaled(opt){
   var tpl = opt.tpl || TtGet();
   var S = tplSize(tpl, d);
   var k = Math.max(1, Math.min(4, Math.round(opt.scale || 1)));
-  return Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d), loadGradeImages()]).then(function(got){
+  return Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d), loadGradeImages(), preloadAvatars(d)]).then(function(got){
     var cv = document.createElement('canvas');
     cv.width = Math.round(S.W * k);
     cv.height = Math.round(S.H * k);
