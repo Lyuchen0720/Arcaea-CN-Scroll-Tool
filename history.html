@@ -204,7 +204,7 @@ html[data-theme=dark] .tbl .hd{background:#221d31}
   <img class="pageheadbg" src="off/hero_s.webp" alt="" fetchpriority="high" decoding="async">
   <div class="pageheadnav">
     <img class="pageheadlogo" src="off/logo.png" alt="ARCAEA">
-    <ul><li><a href="about.html">成绩查询</a></li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li><a href="recent.html">最近</a></li><li class="on">轨迹</li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+    <ul><li><a href="about.html">成绩查询</a></li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li class="on">轨迹</li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
   </div>
   <div class="hex"><b>成绩轨迹</b><small>SCORE HISTORY</small></div>
 </div>
@@ -232,7 +232,7 @@ html[data-theme=dark] .tbl .hd{background:#221d31}
 
   <div class="pgfoot">
     <span>成绩轨迹 · 数据来自本地快照存档</span>
-    <div class="fa" style="margin-top:6px">v3.0.13 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+    <div class="fa" style="margin-top:6px">v3.0.14 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
   </div>
 </div>
 
@@ -249,9 +249,16 @@ var SONG = {};       /* id -> {name, difficulties:{}} */
 function $(s){ return document.querySelector(s); }
 
 function pot(cc, sc){
-  if (sc >= 10000000) return cc + 2;
-  if (sc >= 9800000)  return cc + 1 + (sc - 9800000) / 200000;
-  return Math.max(0, cc - (9800000 - sc) / 300000);
+  /* 跟「最近成绩」页同一套口径（recent.html 的 songPtt），cc 传「定数」 */
+  var c = parseFloat(cc) || 0, s = parseFloat(sc) || 0, base;
+  if (s >= 10000000)      base = 2.0;
+  else if (s >= 9900000)  base = 1.5 + (s - 9900000) / 1000000 * 0.5;
+  else if (s >= 9800000)  base = 1.0 + (s - 9800000) / 1000000 * 0.5;
+  else if (s >= 9500000)  base = (s - 9500000) / 3000000;
+  else if (s >= 9200000)  base = -0.5 + (s - 9200000) / 3000000 * 0.5;
+  else if (s >= 8900000)  base = -1.0 + (s - 8900000) / 3000000 * 0.5;
+  else                    base = -2.0;
+  return c + base;
 }
 function fmtScore(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function pad2(n){ return (n < 10 ? '0' : '') + n; }
