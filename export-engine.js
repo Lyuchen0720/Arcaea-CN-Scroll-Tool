@@ -573,7 +573,12 @@ function avLoadImg(src){
 }
 function avLoadIcon(cid){
   if (cid == null) return Promise.resolve(null);
-  return avLoadImg('off/char_' + cid + '_icon.webp').then(function(im){
+  /* 首选从 APK 解出的官方角色头像 off/char_<id>_mini.webp，
+     没有再退回旧的 char_<id>_icon.webp / 立绘 */
+  return avLoadImg('off/char_' + cid + '_mini.webp').then(function(im){
+    if (im) return im;
+    return avLoadImg('off/char_' + cid + '_icon.webp');
+  }).then(function(im){
     if (im) return im;
     return avLoadImg('off/chars/' + cid + '.webp');
   });
@@ -711,12 +716,18 @@ function f_drawProfile(G, x, y, w, h, me){
                ((me.rating || 0) / 1000),
                cid != null ? AV_ICON_CACHE['__char_' + cid + '__'] : null);
 
+  /* 文字块跟头像同一条中线；原先写死的 y+30 / y+76 在卡片变矮时会往下掉 */
+  var tx = ax + av + 22 * s;
+  var nameY = y + h / 2 - 20 * s;
+  var codeY = y + h / 2 + 16 * s;
+  c.textAlign = 'left';
+  c.textBaseline = 'alphabetic';
   c.fillStyle = G_theme(G).text;
   c.font = 'bold ' + (30 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
-  c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), w * 0.52), ax + av + 22 * s, y + 30);
+  c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), w * 0.52), tx, nameY);
   c.font = (14 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = G_theme(G).dim;
-  c.fillText('USER CODE ' + (me.user_code || ''), ax + av + 22 * s, y + 76);
+  c.fillText('USER CODE ' + (me.user_code || ''), tx, codeY);
 
   c.textAlign = 'right';
   var rnum = ((me.rating || 0) / 1000).toFixed(3);
@@ -725,11 +736,12 @@ function f_drawProfile(G, x, y, w, h, me){
   pg.addColorStop(0, '#a78bfa');
   pg.addColorStop(1, '#f472b6');
   c.fillStyle = pg;
-  c.fillText(rnum, x + w - 30 * s, y + 26);
+  c.fillText(rnum, x + w - 30 * s, y + h / 2 + 4 * s);
   c.font = (12 * s).toFixed(1) + 'px "PingFangSC",monospace';
   c.fillStyle = G_theme(G).dim2;
-  c.fillText('POTENTIAL', x + w - 30 * s, y + 82);
+  c.fillText('POTENTIAL', x + w - 30 * s, y + h / 2 + 26 * s);
   c.textAlign = 'left';
+  c.textBaseline = 'top';
 }
 
 /* 区块标题，固定占 54 */
