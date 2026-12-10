@@ -117,9 +117,27 @@
   html[data-theme=dark] #profile::before{
     background:linear-gradient(90deg,rgba(20,16,30,.25) 0%,rgba(20,16,30,.52) 45%,rgba(20,16,30,.30) 100%)}
   html[data-theme=dark] #profile .pempty{color:#cdbcf5}
-  .avatar{width:72px;height:72px;border-radius:50%;flex:none;
-          background:linear-gradient(135deg,#8b5cf6,#ec4899);
-          display:grid;place-items:center;font-size:28px;color:#fff}
+  /* 角色头像：菱形裁切 + 官方描边 + 右下角档位菱形（和成绩图口径一致） */
+  .avatar{position:relative;width:84px;height:84px;flex:none}
+  .avatar .dwrap{position:absolute;inset:0;display:grid;place-items:center}
+  .avatar .dchar,.avatar .dborder,.avatar .drank{
+    position:absolute;left:50%;top:50%;-webkit-transform:translate(-50%,-50%);
+            transform:translate(-50%,-50%)}
+  .avatar .dchar{width:60px;height:60px;object-fit:cover;
+    -webkit-clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+            clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  .avatar .dborder{width:78px;height:78px;pointer-events:none}
+  .avatar .drank{width:30px;height:30px;left:auto;right:-2px;top:auto;bottom:-2px;
+    -webkit-transform:none;transform:none;filter:drop-shadow(0 1px 2px rgba(40,20,60,.35))}
+  .avatar .drank b{position:absolute;inset:0;display:grid;place-items:center;
+    font:700 9px ui-monospace,Consolas,monospace;color:#fff;
+    text-shadow:0 0 3px rgba(20,8,34,.95),0 1px 2px rgba(20,8,34,.9)}
+  /* 没登录 / 拿不到搭档时的占位 */
+  .avatar.empty .dchar{display:none}
+  .avatar.empty .dwrap::after{content:'&#10022;';position:absolute;font-size:26px;color:#fff}
+  .avatar.empty{background:linear-gradient(135deg,#8b5cf6,#ec4899);
+    -webkit-clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+            clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
   .who{flex:1;min-width:160px}
   .name{font-size:23px;font-weight:700;letter-spacing:.01em}
   .code{color:var(--dim);font-size:11px;letter-spacing:.14em;font-weight:700;margin-top:3px}
@@ -259,7 +277,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
 <div class="wrap">
-  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.0.8</span></div>
+  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.0.9</span></div>
   <div class="sub" style="font-size:10.5px;opacity:.5;margin-top:2px">曲绘版权归 lowiro 所有，仅用于曲目识别</div>
 
   <div class="card">
@@ -313,7 +331,14 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 
   <div id="profile" class="card hide">
     <div class="hero">
-      <div class="avatar">&#10022;</div>
+      <div class="avatar empty" id="pavatar">
+        <img class="dborder" src="off/char_icon_border.png" alt="" onerror="this.style.visibility='hidden'">
+        <img class="dchar" id="pavatarimg" alt="">
+        <span class="drank" id="pavatarrk" style="display:none">
+          <img src="" alt="" id="pavatarrkimg">
+          <b id="pavatarrkptt"></b>
+        </span>
+      </div>
       <div class="who">
         <div class="name" id="pname">—</div>
         <div class="code" id="pcode"></div>
@@ -323,6 +348,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
         <div class="lbl">POTENTIAL</div>
       </div>
     </div>
+    <div class="pempty" id="pempty"></div>
   </div>
 
   <div id="partner" class="card hide">
@@ -467,7 +493,7 @@ function parseCSV(text){
       ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
       /* 潜力值必须在这里算出来：renderStats 里到处 avgOf(...).toFixed(3)，
          少了这个字段就是 undefined.toFixed → 整块渲染直接抛异常，
-         表现成「最近成绩」空白 / 停在旧数据（v3.0.8 修）。 */
+         表现成「最近成绩」空白 / 停在旧数据（v3.0.9 修）。 */
       pot: pot((parseFloat(c[ix.const]) || 0) + CONST_FIX, parseInt(c[ix.score], 10) || 0),
       sig: (c[ix.sig] || '').trim()
     };
@@ -771,13 +797,13 @@ function load(){
    立绘是 https://arcaea.xd.cn/webassets/profile/<profile_image>.png */
 function paintPartner(v){
   var cid = v && v.character;
-  if (cid == null) return;
+  if (cid == null){ paintAvatar(null, numOr0(v && v.rating) / 1000); return; }
   var stats = v.character_stats || [];
   var st = null;
   for (var i = 0; i < stats.length; i++){
     if (stats[i] && stats[i].character_id === cid){ st = stats[i]; break; }
   }
-  if (!st) return;
+  if (!st){ paintAvatar(cid, numOr0(v && v.rating) / 1000); return; }
   var dn = st.display_name || {};
   $('#cname').textContent = dn['zh-Hans'] || dn.en || st.name || ('#' + cid);
   $('#clv').textContent = 'Lv.' + (st.level || 0);
@@ -789,6 +815,41 @@ function paintPartner(v){
   img.src = 'off/chars/' + cid + '.webp';
   img.alt = dn.en || st.name || 'partner';
   $('#partner').classList.remove('hide');
+  /* 同步个人信息卡的头像：跟着当前搭档，档位用账号 ptt */
+  paintAvatar(cid, numOr0(v.rating) / 1000);   /* rating 是千分制（12145 → 12.145） */
+}
+function numOr0(x){ var n = parseFloat(x); return isFinite(n) ? n : 0; }
+
+/* 个人信息卡头像：跟着当前搭档走，口径与成绩图一致
+   菱形裁切 + 官方 char_icon_border 描边 + 右下角档位菱形（floor(ptt-6.5)，夹在 0..6） */
+function paintAvatar(cid, ptt){
+  var box = $('#pavatar');
+  if (!box) return;
+  var img = $('#pavatarimg');
+  if (cid == null || cid === ''){
+    box.classList.add('empty');
+    if (img) img.removeAttribute('src');
+    var rk0 = $('#pavatarrk'); if (rk0) rk0.style.display = 'none';
+    return;
+  }
+  box.classList.remove('empty');
+  if (img){
+    /* 头像是 off/char_<id>_icon.webp（只有部分角色有）；没有再退回 off/chars/<id>.webp 立绘 */
+    var tries = ['off/char_' + cid + '_icon.webp', 'off/chars/' + cid + '.webp'];
+    var ti = 0;
+    img.onerror = function(){
+      ti++;
+      if (ti < tries.length){ this.src = tries[ti]; return; }
+      box.classList.add('empty'); this.removeAttribute('src');
+    };
+    img.src = tries[0];
+    img.alt = 'partner';
+  }
+  var rk = Math.max(0, Math.min(6, Math.floor((parseFloat(ptt) || 0) - 6.5)));
+  var rim = $('#pavatarrkimg'), rtag = $('#pavatarrk'), rt = $('#pavatarrkptt');
+  if (rim) rim.src = 'off/rating_' + rk + '.png';
+  if (rt) rt.textContent = (isFinite(ptt) && ptt > 0) ? Number(ptt).toFixed(3) : '—';
+  if (rtag) rtag.style.display = '';
 }
 
 function calcOnly(){
@@ -968,7 +1029,7 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
 
 // 统一块绘制：一列就列数=1，双列就列数=2
 /* 导出模板引擎在 export-engine.js 里，查分页和预览页共用同一份代码 */
-// 引擎在 body 末尾的 <script src> 里加载，这时还不能直接绑；用 DOMContentLoaded 兜住
+// 引擎在 body 末尾的 script src 里加载，这时还不能直接绑；用 DOMContentLoaded 兜住
 /* ---------- 明暗主题：悬浮窗 + 导出卡片两个入口，共用 localStorage ---------- */
 function paintTheme(){
   var t = (window.ARC_TPL && ARC_TPL.themeGet) ? ARC_TPL.themeGet() : (function(){ try { return localStorage.getItem('arcaea_theme') === 'dark' ? 'dark' : 'light'; } catch(e){ return 'light'; } })();
@@ -1055,8 +1116,51 @@ $('#calc').onclick = calcOnly;
     var p = $('#profile');
     if (p){
       p.classList.remove('hide');
-      p.innerHTML = '<div class="pempty" style="padding:8px 2px;color:#5b3d94;font-size:14px;line-height:1.7;font-weight:600">'
-        + '还没有提取到数据喵。<br>回到工具页点「开始提取」，提取完这里会自动带上成绩和曲绘。
+      /* 只写提示区，别整块覆盖 #profile —— 头衔块（菱形头像）是静态结构，
+         用 innerHTML 重写会把 #pavatar 整个冲掉，后面 paintAvatar 就找不到挂载点 */
+      var pe = $('#pempty');
+      if (pe && !pe.innerHTML.trim()){
+        pe.className = 'pempty';
+        pe.style.cssText = 'padding:8px 2px;color:#5b3d94;font-size:14px;line-height:1.7;font-weight:600';
+        pe.innerHTML = '还没有提取到数据喵。<br>回到工具页点「开始提取」，提取完这里会自动带上成绩和曲绘';
+      }
+      paintAvatar(null, 0);      // 没数据时头像回到占位态
+    }
+  }
+})();
+
+$('#csv').addEventListener('change', function(){
+  localStorage.setItem('arcaea_csv', $('#csv').value);
+  renderFromCsv();          // 换一份 CSV 也能立刻重算，别等下一次查询
+});
+
+function loadLocalDir(){
+  try {
+    var v = localStorage.getItem('arcaea_localdir');
+    if (!v) return 0;
+    var m = JSON.parse(v);
+    LOCAL = { __base: m.base || '' };
+    return LOCAL.__base ? 1 : 0;
+  } catch(e){ return 0; }
+}
+function setLocalDir(base){
+  var b = (base || '').replace(/\/+$/, '');
+  if (!b) { LOCAL = {}; localStorage.removeItem('arcaea_localdir'); return 0; }
+  LOCAL = {};            // 懒生成：jacketImg 里按实际 id 拼路径
+  LOCAL.__base = b;
+  try { localStorage.setItem('arcaea_localdir', JSON.stringify({base: b})); } catch(e){}
+  return 1;
+}
+function loadJackets(){
+  loadLocalDir();
+  try {
+    var v = sessionStorage.getItem('arcaea_jackets');
+    if (v) JACKETS = JSON.parse(v);
+  } catch(e){ JACKETS = {}; }
+  return Object.keys(JACKETS).length;
+}
+</script>
+
   <div class="card">
     <h2>Arcaea 游戏本体 <span class="tag">官方渠道</span></h2>
     <div class="gamehead">
