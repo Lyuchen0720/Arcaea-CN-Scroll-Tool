@@ -148,11 +148,14 @@
       background:linear-gradient(100deg,#8b5cf6,#d3459a);
       -webkit-background-clip:text;background-clip:text;color:transparent}
   .rating .lbl{font-size:10px;color:var(--dim);letter-spacing:.24em;margin-top:4px;font-weight:700}
-  #partner{position:relative;overflow:hidden}
+  /* 搭档卡：外层 28/16，配合内层高 132 → 内容块正好在卡片高度中点 */
+  #partner{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+    height:calc(132px + 32px + 2px)}
+  #partner .partinner{display:flex;flex-direction:column;justify-content:center;margin:0;text-align:center}
   #partner .plbl{font-size:11px;color:var(--dim);letter-spacing:.2em;font-weight:700;
-    font-family:"PingFangSC",monospace;text-align:center}
-  /* 搭档卡：立绘在左、文字块在右，整块在卡片里水平+垂直居中 */
-  #partner .pbody{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:8px;
+    font-family:"PingFangSC",monospace;text-align:center;line-height:15px}
+  /* 立绘在左、文字块在右，整体水平居中 */
+  #partner .pbody{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:6px;
     text-align:center;overflow:hidden}
   #partner .pinfo{flex:0 1 auto;min-width:0}
   #partner .pstats{justify-content:center}
@@ -283,7 +286,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
 <div class="wrap">
-  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.0.20</span></div>
+  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.0.21</span></div>
   <div class="sub" style="font-size:10.5px;opacity:.5;margin-top:2px">曲绘版权归 lowiro 所有，仅用于曲目识别</div>
 
   <div class="card">
@@ -358,6 +361,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   </div>
 
   <div id="partner" class="card hide">
+    <div class="partinner">
     <div class="plbl">CURRENT PARTNER</div>
     <div class="pbody">
       <div class="pinfo">
@@ -370,6 +374,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
         </div>
       </div>
       <img class="partimg" id="cimg" alt="">
+    </div>
     </div>
   </div>
 
@@ -508,7 +513,7 @@ function parseCSV(text){
       ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
       /* 潜力值必须在这里算出来：renderStats 里到处 avgOf(...).toFixed(3)，
          少了这个字段就是 undefined.toFixed → 整块渲染直接抛异常，
-         表现成「最近成绩」空白 / 停在旧数据（v3.0.20 修）。 */
+         表现成「最近成绩」空白 / 停在旧数据（v3.0.21 修）。 */
       pot: pot(parseFloat(c[ix.const]) || 0, parseInt(c[ix.score], 10) || 0),
       sig: (c[ix.sig] || '').trim()
     };
