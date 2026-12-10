@@ -1190,12 +1190,15 @@ function renderWide(G, W, H, d, imgs, opts){
     var av = 104, ax = LX + (LW - av) / 2, ay = LY + 40;
     f_drawAvatar(G, ax, ay, av, me.character, ((me.rating || 0) / 1000),
                  me.character != null ? AV_ICON_CACHE['__char_' + me.character + '__'] : null);
+    /* 名字与 USER CODE 都以卡片中线为基准居中：先量宽再算起点，
+       避免 textAlign 被上一段代码改过、以及 f_clipText 截断后仍按旧宽度排 */
+    c.textAlign = 'center';
     c.fillStyle = T.text;
     c.font = 'bold ' + (30 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
-    c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), LW - 36), LX + LW / 2, ay + av + 22);
-    c.font = (14 * s).toFixed(1) + 'px "PingFangSC",monospace';
+    c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), LW - 40), LX + LW / 2, ay + av + 22 * s);
+    c.font = (14 * s).toFixed(1) + 'px "Consolas",monospace';
     c.fillStyle = T.dim;
-    c.fillText('USER CODE ' + (me.user_code || ''), LX + LW / 2, ay + av + 66);
+    c.fillText('USER CODE ' + (me.user_code || ''), LX + LW / 2, ay + av + 66 * s);
 
     var pb = c.createLinearGradient(LX + 40, 0, LX + LW - 40, 0);
     pb.addColorStop(0, '#a78bfa');
