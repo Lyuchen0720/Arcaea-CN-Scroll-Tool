@@ -1370,26 +1370,6 @@ async function buildScoreImage(opt){
 }
 
 /* 倍率版：纸面坐标不变，整体放大到 round(scale) 倍，字体/线宽跟着放大，糊不了 */
-function buildScaled(opt){
-  opt = opt || {};
-  var d = opt.data || collectExportData(opt);
-  if (!d) return null;
-  var tpl = opt.tpl || TtGet();
-  var S = tplSize(tpl, d);
-  var k = Math.max(1, Math.min(4, Math.round(opt.scale || 1)));
-  return Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d), loadGradeImages(), preloadAvatars(d)]).then(function(got){
-    var cv = document.createElement('canvas');
-    cv.width = Math.round(S.W * k);
-    cv.height = Math.round(S.H * k);
-    var G = G_make(cv, k, 1);
-    G.logo = got[1];
-    got[0].charImg = got[2];
-    drawTemplate(G, tpl, S.W, S.H, d, got[0],
-      { theme: opt.theme || ThGet(), at: opt.at || new Date() });
-    return cv;
-  });
-}
-
 function tplNote(){
   var el = document.getElementById('tplState');
   if (el) el.textContent = TDESC[TtGet()] || '';
@@ -1462,7 +1442,6 @@ return {
   signature: TSIG,
   exportImage: exportScoreImage,
   build: buildScoreImage,
-  buildScaled: buildScaled,
   setJacketDir: function(dir, ext){ ARC_FS_DIR = dir || ''; ARC_FS_EXT = ext || ''; },
   jacketSrc: TjacketUrls,
   _collect: collectExportData,

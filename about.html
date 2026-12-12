@@ -749,7 +749,8 @@ function load(){
   var tok = cleanToken($('#tok').value);
   if (!tok){ showErr('请先粘贴 a_t'); return; }
   var btn = $('#go'); btn.disabled = true; btn.textContent = '查询中...';
-  localStorage.setItem('arcaea_token', tok);
+  try { sessionStorage.setItem('arcaea_token', tok); } catch(e){}
+  try { localStorage.removeItem('arcaea_token'); } catch(e){}
 
   var smP = loadSongmap();
 
@@ -1089,7 +1090,15 @@ else hookTheme();
   function go(){
     var el = document.getElementById('expImg');
     if (!el || !window.ARC_TPL) return false;
-    el.onclick = function(){ ARC_TPL.exportImage(); };
+    el.onclick = function(){
+      var now = Date.now();
+      if (el.dataset.busy === '1' || now - (Number(el.dataset.last) || 0) < 800) return;
+      el.dataset.last = String(now);
+      el.dataset.busy = '1';
+      try { ARC_TPL.exportImage(); } finally {
+        setTimeout(function(){ el.dataset.busy = ''; }, 300);
+      }
+    };
     return true;
   }
   if (go()) return;
@@ -1118,7 +1127,8 @@ $('#calc').onclick = calcOnly;
       try { localStorage.setItem('arcaea_csv', window.__AUTOCSV__); } catch(e){}
     }
   }
-  var savedTok = localStorage.getItem('arcaea_token') || '';
+  var savedTok = '';
+  try { savedTok = sessionStorage.getItem('arcaea_token') || localStorage.getItem('arcaea_token') || ''; } catch(e){ savedTok = ''; }
   $('#tok').value = qt || (window.__AUTOTOKEN__ || savedTok);
   if ($('#csv').value.trim()) renderFromCsv();
   if ($('#tok').value) load();

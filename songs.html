@@ -221,6 +221,9 @@
   var SONG = {};
   var ALL = [];
   var PACK = 'all', Q = '', CUR = null, DIFF = -1, BUSY = false;
+  /* 渲染请求序号：每次 doRender 自增，回调里发现对不上就丢弃 */
+  var REQ_SEQ = 0;
+  var ZOOM_INST = null;
   var DIFF_NAME = { 0:'Past', 1:'Present', 2:'Future', 3:'Beyond', 4:'Eternal' };
   var DIFF_CLS = { 0:'pst', 1:'prs', 2:'ftr', 3:'byd', 4:'etr' };
   var SEC_NAME = { arcaea:'Arcaea 系列', mainstory:'主线', mainstory2:'主线 2', sidestory:'支线', collab:'联动', variety:'精选' };
@@ -412,20 +415,27 @@
   function doRender(){
     if (!CUR || DIFF < 0 || BUSY) return;
     var s = CUR, d = DIFF;
+    var MY_SEQ = ++REQ_SEQ;
     RENDER_ERR = '';
+    function stale(){ return MY_SEQ !== REQ_SEQ; }
     stage({ title: s.title, sub: DIFF_NAME[d] + ' · 渲染中' },
       '<div class="ph"><div class="spin"></div>正在渲染谱面…<br><span style="font-size:11.5px">首次可能需要几秒</span></div>');
     setBusy(true);
     var url = '/api/chartimg?song=' + encodeURIComponent(s.id) + '&diff=' + d;
     var img = new Image();
     img.onload = function(){
+      if (stale()) return;
       setBusy(false);
       setHead({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] || '') });
       var im = new Image();
       im.alt = '';
       im.decoding = 'async';
       im.onload = function(){
-        ChartZoom.mount($('#stage'), im, im.naturalWidth, im.naturalHeight, { dark: false });
+        if (stale()) return;
+        if (ZOOM_INST && typeof ZOOM_INST.destroy === 'function'){
+          try { ZOOM_INST.destroy(); } catch (e) {}
+        }
+        ZOOM_INST = ChartZoom.mount($('#stage'), im, im.naturalWidth, im.naturalHeight, { dark: false });
       };
       im.src = url;
       IMG_URL = url;
@@ -440,6 +450,7 @@
         + '<span>' + img.naturalWidth + ' × ' + img.naturalHeight + '</span>';
     };
     img.onerror = function(){
+      if (stale()) return;
       // 先问一下服务端到底哪儿出错（源站没谱面 / 网络不通 / 解析异常）
       // /api/chartimg 的 404 正文里带着具体原因，X-Chart-Err:1 表示「源站没有」
       if (isLocal()){
@@ -456,6 +467,7 @@
       // 本地接口不可用：在线版改用浏览器端 JS 实时渲染
       if (!isLocal() && window.ChartOnline) {
         ChartOnline.drawTo($('#stage'), s, d, function(err){
+          if (stale()) return;
           if (err) {
             setBusy(false);
             stage({ title: s.title, sub: '' },
@@ -479,6 +491,7 @@
         });
         return;
       }
+      if (stale()) return;
       setBusy(false);
       var msg;
       if (!isLocal()){
