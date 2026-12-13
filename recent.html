@@ -183,7 +183,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v3.0.31）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v3.0.32）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -325,7 +325,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v3.0.31 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v3.0.32 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -336,7 +336,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v3.0.31 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v3.0.32 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -1163,18 +1163,43 @@ function exportImage(){
     c.font = '11px Exo,"Segoe UI",sans-serif';
     c.fillText('定数 +0.4 修正 · 曲绘版权归 lowiro 所有', 16, H - 12);
 
-    var dd = new Date();
-    var ymd = '' + dd.getFullYear() + ('0' + (dd.getMonth() + 1)).slice(-2) + ('0' + dd.getDate()).slice(-2);
-    var songName = (r.song || r.title || 'recent').toString().replace(/[\/:*?"<>|]/g, '_').replace(/\s+$/, '');
+    /* 不再直接下载：和查分页导出 B50 一样，先开预览窗看效果，满意再下载 */
     cv.toBlob(function(b){
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(b);
-      a.download = songName + '-' + ymd + '_' + nextSeq() + '.png';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
       btn.disabled = false; btn.textContent = old;
+      if (!b){ $('#note').textContent = '生成失败喵，换个数据再试。'; return; }
+      openPreview(b, r);
     }, 'image/png');
   });
+}
+
+/* 预览：把渲染好的 PNG 塞进 window.ARC_PREVIEW，preview.html 会直接用这张图。
+   预览页需要 dataURL（跨窗口传 ImageBitmap/Canvas 不稳），这里转一次。 */
+function openPreview(blob, row){
+  var rd = new FileReader();
+  rd.onload = function(){
+    var url = String(rd.result || '');
+    var w = window.open('preview.html?tpl=recent', '_blank');
+    if (!w){
+      $('#note').textContent = '预览窗被浏览器拦了，右上角允许弹窗后再试喵。';
+      return;
+    }
+    var dd = new Date();
+    var ymd = '' + dd.getFullYear() + ('0' + (dd.getMonth() + 1)).slice(-2) + ('0' + dd.getDate()).slice(-2);
+    var songName = (row.song || row.title || 'recent').toString().replace(/[\/:*?"<>|]/g, '_').replace(/\s+$/, '');
+    try {
+      w.ARC_PREVIEW = {
+        kind: 'image',
+        img: url,
+        name: songName + '-' + ymd + '_' + nextSeq() + '.png',
+        song: songName,
+        sitename: '最近成绩',
+        site: location.href.split('#')[0]
+      };
+    } catch (e) {
+      try { localStorage.setItem('arcaea_preview_img', JSON.stringify({ img: url, name: songName + '-' + ymd + '.png', song: songName })); } catch(e2){}
+    }
+  };
+  rd.readAsDataURL(blob);
 }
 
 /* ---------- 玩家信息 ---------- */
@@ -1280,7 +1305,7 @@ if (document.readyState === 'loading'){
   arcaeaWireTheme();
 }
 </script>
-<div class="pgfoot">v3.0.31<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v3.0.32<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 <button type="button" class="tgBtn" id="themeBtn" aria-label="切换明暗">☾</button>
 <div class="tgTip" id="themeTip">切到暗色</div>

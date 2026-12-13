@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ArcaeaCN查分站 · 导出预览</title>
+<meta name="arcaea-ver" content="3.0.32">
 <style>
 @font-face{font-family:PingFangSC;src:url("off/fonts/PingFangSC-Semibold.woff2");font-weight:600 900;font-display:swap}
 
@@ -52,7 +53,7 @@
   <button class="sec" id="back">回查分页</button>
   <button class="dl" id="dl" disabled>下载 PNG</button>
 </div>
-<div class="stage"><div class="empty" id="empty">正在生成…</div><canvas id="cv"></canvas></div>
+<div class="stage"><div class="empty" id="empty">正在生成…</div><canvas id="cv"></canvas><img id="imgv" alt="" style="display:none;max-width:min(100%,1400px);max-height:calc(100vh - 175px);width:auto;height:auto;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.55);object-fit:contain;cursor:zoom-in"></div>
 <div class="tip">点图片可放大 / 再点缩小 · 曲绘版权归 lowiro 所有 · 定数已按 +0.4 修正 · 图片完全在你的浏览器里生成，不上传任何数据</div>
 
 <script src="export-engine.js"></script>
@@ -82,7 +83,16 @@
 
   /* 数据来源优先级：window 注入（同源新窗口） > localStorage 缓存 */
   function readPayload(){
-    if (window.ARC_PREVIEW && window.ARC_PREVIEW.rows && window.ARC_PREVIEW.rows.length) return window.ARC_PREVIEW;
+    if (window.ARC_PREVIEW && (window.ARC_PREVIEW.img || (window.ARC_PREVIEW.rows && window.ARC_PREVIEW.rows.length))) return window.ARC_PREVIEW;
+    /* 弹窗被拦时的兜底：查分页把成品 PNG 写进 localStorage，这里读回来 */
+    var rawImg = null;
+    try { rawImg = localStorage.getItem('arcaea_preview_img'); } catch (e) {}
+    if (rawImg){
+      try {
+        var pv = JSON.parse(rawImg);
+        if (pv && pv.img){ try { localStorage.removeItem('arcaea_preview_img'); } catch(e){} return { kind:'image', img:pv.img, name:pv.name || 'arcaea-recent.png', song:pv.song || '', sitename:'最近成绩' }; }
+      } catch (e) {}
+    }
     var raw = settingsGet('arcaea_preview_' + ARC_TPL.ver);
     if (raw){ try { return JSON.parse(raw); } catch(e){} }
     return null;
@@ -150,6 +160,23 @@
 
   async function render(){
     if (!state.data) return;
+    /* 图片模式（最近成绩页传过来的成品 PNG）：不重算，直接显示并允许下载 */
+    if (state.data.kind === 'image' && state.data.img){
+      var box = $('#cv'), iv = $('#imgv');
+      box.style.display = 'none';
+      iv.src = state.data.img;
+      iv.style.display = 'block';
+      $('#empty').style.display = 'none';
+      $('#res').textContent = '最近成绩';
+      $('#sw').style.display = 'none';
+      $('#hint').textContent = state.data.sitename || '先看效果，满意就下载 PNG';
+      iv.onload = function(){
+        $('#meta').textContent = iv.naturalWidth + ' × ' + iv.naturalHeight + ' px';
+        $('#dl').disabled = false;
+      };
+      document.title = '导出预览 · 最近成绩';
+      return;
+    }
     var seq = ++state.seq;
     $('#dl').disabled = true;
     $('#cv').style.display = 'none';
@@ -179,13 +206,16 @@
     }
   }
   /* 点画布 → 放大到 1:1（超过视口就滚动看），再点回「适应窗口」 */
+  document.getElementById('imgv').addEventListener('click', function(){ this.classList.toggle('fit'); });
   document.getElementById('cv').addEventListener('click', function(){
     this.classList.toggle('fit');
   });
   window.ARC_PREVIEW_RENDER = render;
 
   window.setup = function(p){
-    if (!p || !p.rows || !p.rows.length) return;
+    if (!p) return;
+    if (p.kind === 'image' && p.img){ state.data = p; paintSwitch(); render(); return; }
+    if (!p.rows || !p.rows.length) return;
     state.data = p;
     state.site = p.site || p.siteUrl || '';
     if (p.tpl && TPL_DESC[p.tpl]) state.tpl = p.tpl;
@@ -214,6 +244,14 @@
   }
 
   function download(){
+    if (state.data && state.data.kind === 'image' && state.data.img){
+      var a0 = state.data.img, b0 = new Date();
+      var nm = state.data.name || ('arcaea-recent_' + (a0 ? 1 : 1) + '.png');
+      var lk = document.createElement('a');
+      lk.href = a0; lk.download = nm;
+      document.body.appendChild(lk); lk.click(); document.body.removeChild(lk);
+      return;
+    }
     if (!state.cv) return;
     var me = state.data.me;
     var name = 'arcaea-' + ((me && (me.name || me.display_name)) || 'score') + '-' + state.tpl + '_' + nextSeq(state.tpl) + '.png';
@@ -255,7 +293,7 @@
     var t = qs('tpl');
     if (t && TPL_DESC[t]) state.tpl = t;
     var p = readPayload();
-    if (!p || !p.rows || !p.rows.length){
+    if (!p || (!p.img && (!p.rows || !p.rows.length))){
       paintSwitch();
       $('#empty').innerHTML = '没有拿到成绩数据喵。<br>请从 <a href="index.html">查分页</a> 点「导出图片」打开这里。';
       return;
