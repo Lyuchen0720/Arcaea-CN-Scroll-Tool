@@ -9,9 +9,23 @@ var ARC_TPL = (function(){
 var CONST_FIX = 0.4;
 function f_fmt(n){ return String(Math.max(0, Math.round(Number(n) || 0))).padStart(8, '0'); }
 function f_pot(cc, sc){
-  if (sc >= 10000000) return cc + 2;
-  if (sc >= 9800000) return cc + 1 + (sc - 9800000) / 200000;
-  return Math.max(0, cc - (9800000 - sc) / 300000);
+  /* 与各页面 songPtt 完全一致：官方分段线性，区间内连续。
+     cc 传「定数」（已补偿），不再在这里加 CONST_FIX。 */
+  var c = parseFloat(cc) || 0, s = parseFloat(sc) || 0;
+  if (s >= 10000000) return c + 2.0;
+  if (s >= 9900000)  return c + 1.5 + (s - 9900000) / 200000 * 1.0;
+  if (s >= 9800000)  return c + 1.0 + (s - 9800000) / 200000 * 1.0;
+  if (s >= 9500000)  return c + (s - 9500000) / 300000 * 1.0;
+  if (s >= 9200000)  return c - 0.5 + (s - 9200000) / 300000 * 0.5;
+  if (s >= 8900000)  return c - 1.0 + (s - 8900000) / 300000 * 0.5;
+  if (s >= 8600000)  return c - 1.5 + (s - 8600000) / 300000 * 0.5;
+  return c - 2.0;
+}
+/* 定数归一：整数定数 +0.4 补偿，小数定数原样用 */
+function f_constCC(v){
+  var n = parseFloat(v);
+  if (!isFinite(n)) return 0;
+  return (Math.abs(n - Math.round(n)) < 1e-9) ? n + CONST_FIX : n;
 }
 
 /* 行的 pot 可能来自不同数据源（CSV 原始行没有 pot），统一在这里兜底 */
@@ -26,7 +40,7 @@ function potOf(r, a){
   var cc = r.cc;
   var ccn = (cc == null || cc === '-') ? 0 : parseFloat(cc);
   if (!isFinite(ccn)) ccn = 0;
-  return f_pot(ccn + CONST_FIX, r.score || 0);
+  return f_pot(f_constCC(ccn), r.score || 0);
 }
 function f_diffLabel(d){
   var m = { 0: 'PAST', 1: 'PRESENT', 2: 'FUTURE', 3: 'BEYOND', 4: 'BEYOND' };
@@ -906,7 +920,7 @@ function buildRecentList(me, sm){
     var ccv = (cc == null) ? 0 : cc;
     return { id: s.song_id, song: info.title || s.song_id, diff: s.difficulty,
              cc: (cc == null ? '-' : cc), score: s.score,
-             pot: f_pot(ccv + CONST_FIX, s.score),
+             pot: f_pot(f_constCC(ccv), s.score),
              shiny: s.shiny_perfect_count || 0,
              pure: (s.perfect_count != null ? s.perfect_count : (s.shiny_perfect_count || 0)),
              far: s.near_count || 0, lost: s.miss_count || 0 };
@@ -922,7 +936,7 @@ function computeBest(rows, n){
   return Object.keys(best).map(function(k){
     var r = best[k];
     return { song: r.song, diff: r.diff, cc: r.cc, score: r.score,
-             pot: f_pot(r.cc + CONST_FIX, r.score), date: r.date, id: r.id };
+             pot: f_pot(f_constCC(r.cc), r.score), date: r.date, id: r.id };
   }).sort(function(a, b){ return b.pot - a.pot; }).slice(0, n || 30);
 }
 
@@ -947,7 +961,7 @@ function computeRecent(rows){
     var t = Date.parse(r.date);
     if (!t || t < cut) return;
     rec.push({ song: r.song, diff: r.diff, cc: r.cc, score: r.score,
-               pot: f_pot(r.cc + CONST_FIX, r.score), date: r.date, id: r.id });
+               pot: f_pot(f_constCC(r.cc), r.score), date: r.date, id: r.id });
   });
   rec.sort(function(a, b){ return b.pot - a.pot; });
   return rec.slice(0, 10);

@@ -183,7 +183,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </div>
 <script>
 /* 显示最近多少条。以前是 1，页面上只有一张卡，
-   用户很容易把「只显示了一条」理解成「选错了歌」（v3.0.32）。 */
+   用户很容易把「只显示了一条」理解成「选错了歌」（v3.0.33）。 */
 var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
 var LAST_NAME = '', LAST_RATE = '';
 var CONST_FIX = 0.4;
@@ -210,15 +210,17 @@ function splitCSVLine(line){
   return out;
 }
 
+
+/* 定数归一：songlist 的定数是整数（10/11/12），官方真实定数是小数，
+   整数时 +0.4 补偿；已经是小数（CSV 里改过的正确定数）就原样用，不再重复 +0.4。 */
+function constCC(v){
+  var n = parseFloat(v);
+  if (!isFinite(n)) return 0;
+  return (Math.abs(n - Math.round(n)) < 1e-9) ? n + CONST_FIX : n;
+}
 function pot(cc, sc){
-  /* 官方单曲潜力：分界线 800w / 950w / 980w / 1000w。
-     cc 传进来的是「定数 + 2」，所以整体减 2 后套公式。 */
-  var x = cc - 2;
-  if (sc >= 10000000) return x + 2;
-  if (sc >= 9800000)  return x + 1 + (sc - 9800000) / 200000;
-  if (sc >= 9500000)  return 0.8 * x + (sc - 9500000) / 300000;
-  if (sc >= 8000000)  return 0.8 * x * (sc - 8000000) / 1500000;
-  return 0;
+  /* 单曲潜力：跟 songPtt 同一套官方分段（cc 现在是「定数」本身，不再 -2）。 */
+  return songPtt(cc, sc);
 }
 
 function cmOf(t){
@@ -262,7 +264,7 @@ function parseCSV(text){
       /* CSV 的 pot 列是账号总 ptt（每行重复），留着给顶栏档位用；
          单曲 ptt 另外用 pot(cc, score) 算，两者不能混。 */
       accptt: (ix.pot != null ? (parseFloat(c[ix.pot]) || 0) : 0),
-      pot: pot(cc, sc)
+      pot: pot(constCC(cc), sc)
     });
   }
   return out;
@@ -325,7 +327,7 @@ function verifyCsv(rows){
 /* 成绩排序：时间新的在前。
    优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
    实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
-   只要有一行 ts=0（v3.0.32 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   只要有一行 ts=0（v3.0.33 及以前的 CSV 全如此）就整盘退化成按 pot 排，
    于是「最新打歌」显示的是 pot 最高的那首老歌。 */
 function tsOf(r){
   if (r.ts > 0) return r.ts;
@@ -336,7 +338,7 @@ function tsOf(r){
 }
 
 /* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
-   否则同一个 CSV 在两页会选出不同的「最新一条」（v3.0.32 踩过）。
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v3.0.33 踩过）。
    date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
 function byRecent(a, b){
   var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -448,7 +450,7 @@ function pickToRow(pk, sm){
     ts: pk.ts || 0,
     date: pk.time || ''
   };
-  c.pot = pot(ccv, c.score);
+  c.pot = pot(constCC(ccv), c.score);
   return c;
 }
 
@@ -465,7 +467,7 @@ function applyPick(row, pk, sm){
     clear: (pk.clear != null ? pk.clear : row.clear),
     sig: row.sig, ts: row.ts
   };
-  c.pot = pot(c.cc, c.score);
+  c.pot = pot(constCC(c.cc), c.score);
   c.date = pk.time || row.date;
   return c;
 }
@@ -495,7 +497,7 @@ function cardHTML(r, i){
     + '<img class="cov" src="' + esc(src) + '" alt="">'
     + '<div class="body">'
     +   '<div class="r1"><span class="ttl">' + esc(title) + '</span><span class="no">#' + (i + 1) + '</span></div>'
-    +   '<div class="r2"><span class="cc">[' + (r.cc + CONST_FIX).toFixed(1) + ']</span>'
+    +   '<div class="r2"><span class="cc">[' + constCC(r.cc).toFixed(1) + ']</span>'
     +     '<span class="dif">' + esc(diffLabel(r.diff)) + '</span></div>'
     +   '<div class="r3"><span class="sc">' + sc8(r.score) + '</span>'
     +     '<span class="cm ' + cm.k + '">' + esc(cm.t) + '</span>'
@@ -742,16 +744,20 @@ function diffColor(d){
   var n = diffNum(d);
   return DIFF_COLOR[n] || DIFF_COLOR[0];
 }
-/* 单曲 ptt：官方分段线性（10000000→+2.0 / 9900000→+1.5 / 9800000→+1.0 / 9500000→0 / 9200000→-0.5 / 8900000→-1.0 / 更低→-2.0） */
+/* 单曲 ptt：官方分段线性
+   10000000→+2.0 / 9900000→+1.5 / 9800000→+1.0 / 9500000→0 / 9200000→-0.5 / 9000000→-1.0 / 更低→-2.0
+   斜率按官方「分数差 → 潜力差」换算：9.8M 以上每 20 万 +0.5，9.5~9.8M 每 30 万 +1.0，
+   9.2~9.5M 每 30 万 +0.5，8.9~9.2M 每 30 万 +0.5。区间内连续，不会在 9800000 处跳 1.0。 */
 function songPtt(constant, score){
   var cc = parseFloat(constant) || 0, sc = parseFloat(score) || 0;
   var base;
   if (sc >= 10000000)      base = 2.0;
-  else if (sc >= 9900000)  base = 1.5 + (sc - 9900000) / 1000000 * 0.5;
-  else if (sc >= 9800000)  base = 1.0 + (sc - 9800000) / 1000000 * 0.5;
-  else if (sc >= 9500000)  base = (sc - 9500000) / 3000000;
-  else if (sc >= 9200000)  base = -0.5 + (sc - 9200000) / 3000000 * 0.5;
-  else if (sc >= 8900000)  base = -1.0 + (sc - 8900000) / 3000000 * 0.5;
+  else if (sc >= 9900000)  base = 1.5 + (sc - 9900000) / 200000 * 1.0;
+  else if (sc >= 9800000)  base = 1.0 + (sc - 9800000) / 200000 * 1.0;
+  else if (sc >= 9500000)  base = (sc - 9500000) / 300000 * 1.0;
+  else if (sc >= 9200000)  base = -0.5 + (sc - 9200000) / 300000 * 0.5;
+  else if (sc >= 8900000)  base = -1.0 + (sc - 8900000) / 300000 * 0.5;
+  else if (sc >= 8600000)  base = -1.5 + (sc - 8600000) / 300000 * 0.5;
   else                     base = -2.0;
   return cc + base;
 }
@@ -977,7 +983,7 @@ function exportImage(){
     }
     c.textAlign = 'center'; c.textBaseline = 'middle';
     /* 定数：整数时不带小数位；字号按位数自适应 */
-    var dmVal = r.cc + CONST_FIX;
+    var dmVal = constCC(r.cc);
     var dmTxt = String(Math.floor(dmVal + 1e-6));
     var dmFz = (dmTxt.length >= 3) ? 24 : 28;
     c.fillStyle = '#ffffff'; c.font = '600 ' + dmFz + 'px Exo,"Segoe UI",sans-serif';
@@ -1305,7 +1311,7 @@ if (document.readyState === 'loading'){
   arcaeaWireTheme();
 }
 </script>
-<div class="pgfoot">v3.0.32<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<div class="pgfoot">v3.0.33<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
 <script>
 <button type="button" class="tgBtn" id="themeBtn" aria-label="切换明暗">☾</button>
 <div class="tgTip" id="themeTip">切到暗色</div>
