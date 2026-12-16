@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preload" as="image" href="off/tower.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ArcaeaCN查分站 · 谱面展示</title>
+<title>ArcaeaCN查分站 · 谱面排行</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="alternate icon" href="favicon.ico">
 <style>
@@ -84,18 +84,15 @@
         border:1px solid var(--line2);background:#fdfcff;cursor:pointer;transition:all .12s}
   .song:hover{border-color:rgba(139,92,246,.45);background:#faf7ff}
   .song.on{border-color:var(--purple);background:#f6efff;box-shadow:0 0 0 2px rgba(139,92,246,.16)}
-  .song.no{opacity:.42;cursor:not-allowed}
-  .song.no:hover{border-color:var(--line2);background:#fdfcff}
   .song .jk{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:#eee}
   .song .meta{min-width:0;flex:1}
   .song .tt{font-size:12.5px;font-weight:600;line-height:1.3;overflow:hidden;
             text-overflow:ellipsis;white-space:nowrap}
   .song .ar{font-size:10.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .song .dbs{display:flex;gap:3px;flex:none}
   .song .db{font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:4px;color:#fff}
   .db.pst{background:#8c6bb1}.db.prs{background:#4d9de0}.db.ftr{background:#d3459a}
   .db.byd{background:#d5284a}.db.etr{background:#0e90ad}
-  .db.off{background:#d9d4e4}
+  .song .db.off{background:#726b81}
 
   /* ---------- 谱面显示 ---------- */
   .viewer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -175,11 +172,30 @@
   .songs{grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));max-height:310px}
   .song{display:grid;grid-template-columns:44px minmax(0,1fr);gap:3px 10px}
   .song .jk{grid-row:span 2}
-  .song .dbs{flex-wrap:wrap;gap:5px}
-  .song button.db{min-height:30px;border:0;padding:4px 7px;font-size:11px;box-shadow:none}
-  .song button.db:hover:not(:disabled){filter:brightness(1.14)}
   #viewerCard{scroll-margin-top:12px}
   @media(max-width:640px){.filters #q{flex-basis:100%;font-size:16px}.filters select{flex:1;width:0}.wrap{margin-top:18px}.songs{max-height:275px}}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+  .filters #q{grid-column:span 3}
+  .filters #packSelect{grid-column:span 2}
+  .filters select{width:100%}
+  #songs{display:block;max-height:clamp(320px,54vh,700px)}
+  #songs .song{grid-template-columns:36px 44px minmax(0,1fr) auto;width:100%;text-align:left;color:var(--txt);font:inherit;margin-bottom:5px;content-visibility:auto;contain-intrinsic-size:auto 44px}
+  #songs .jk{grid-row:auto}
+  #songs .tt,#songs .ar{display:block}
+  #songs .song{white-space:normal;box-shadow:none}
+  .position{font:600 12px monospace;text-align:center;color:var(--purple)}
+  #songs .db{font-size:12px;padding:4px 8px;text-align:center;min-width:72px}
+  .packHead{position:sticky;top:0;background:var(--panel);color:var(--purple);padding:8px;z-index:1;font-weight:700}
+  html[data-theme=dark]{--panel:#1b1727;--txt:#ece8f6;--dim:#b9b3c8;--line:#403654;--line2:#302940;--purple:#c4afff}
+  html[data-theme=dark] :is(.card,.filters select,#q,.ghost,.diffbtn:not(.on),#songs .song){background:var(--panel);color:var(--txt)}
+  html[data-theme=dark] #songs .song:is(.on,:hover){background:var(--line2)}
+  @media(max-width:640px){
+    .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .filters #q,.filters #packSelect,.filters #resetFilters{grid-column:span 2}
+    #songs .song{grid-template-columns:26px 32px minmax(0,1fr) auto;gap:5px;padding:6px 3px}
+    #songs .jk{width:32px;height:32px}
+    #songs .db{font-size:10px;min-width:54px;padding:4px}
+  }
 </style>
 <link rel="stylesheet" href="off/arc-theme.css">
 </head>
@@ -189,23 +205,27 @@
   
   <div class="arc-bar">
     <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
-    <ul class="arc-tabs"><li><a href="about.html">成绩查询</a></li><li class="on" aria-current="page">曲目</li><li><a href="rank.html">排行</a></li><li><a href="recent.html">最近</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+    <ul class="arc-tabs"><li><a href="about.html">成绩查询</a></li><li class="on" aria-current="page">谱面排行</li><li><a href="recent.html">最近</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
   </div>
-  <div class="hex"><b>谱面展示</b><small>CHART VIEWER</small></div>
+  <div class="hex"><b>谱面排行</b><small>CHART RANKING</small></div>
 </div>
 
 <div class="wrap">
-  <h1><span class="en">Chart<span class="dot">◆</span></span><span class="cn">谱面展示</span></h1>
-  <div class="sub">点击难度直接查看谱面，或按回车打开首条结果。点击曲名默认查看 Future。</div>
+  <h1><span class="en">Chart<span class="dot">◆</span></span><span class="cn">谱面排行</span></h1>
+  <div class="sub">按显示等级排列，点击谱面预览，未缓存的谱面需联网。搜索后按回车打开首个可用结果。</div>
 
   <div class="card">
     <div class="filters">
-      <input id="q" type="search" aria-label="搜索曲目" placeholder="搜曲名、曲师、曲包或 ID" autocomplete="off">
+      <input id="q" type="search" aria-label="搜索曲目" placeholder="搜曲名、曲师、谱师、曲包或 ID" autocomplete="off">
       <select id="packSelect" aria-label="选择曲包"><option value="all">全部曲包</option></select>
+      <select id="order" aria-label="排列方式"><option value="all">全曲排行</option><option value="pack">按曲包分组</option></select>
+      <select id="tier" aria-label="难度类型"><option value="all">全部难度</option><option value="0">PST</option><option value="1">PRS</option><option value="2">FTR</option><option value="3">BYD</option><option value="4">ETR</option></select>
+      <select id="level" aria-label="谱面等级"><option value="all">全部等级</option></select>
+      <select id="direction" aria-label="难度排序"><option value="desc">从难到易</option><option value="asc">从易到难</option></select>
       <button class="ghost" id="resetFilters">重置</button>
     </div>
-    <div class="sec"><h2>曲目 <span class="cnt" id="songCnt"></span></h2>
-      <span class="note" style="margin:0">灰色 = 暂无谱面</span></div>
+    <div class="sec"><h2>排行 <span class="cnt" id="songCnt"></span></h2>
+      <span class="note" style="margin:0">灰色可尝试在线加载</span></div>
     <div class="songs" id="songs"><div class="note">正在加载曲库…</div></div>
   </div>
 
@@ -218,6 +238,7 @@
     <div class="cap">
       <div class="meta-row" id="metaRow"></div>
       <div class="acts">
+        <button class="ghost" id="backList">返回排行</button>
         <button id="dlBtn" disabled>导出图片</button>
         <button id="openBtn" class="ghost" disabled>新窗口打开</button>
         <button id="goBtn" class="go" disabled>重新加载</button>
@@ -258,7 +279,7 @@
 
   function buildPacks(){
     var dc = {};
-    ALL.forEach(function(s){ if (s.has) dc[s.set] = (dc[s.set] || 0) + 1; });
+    ALL.forEach(function(s){ dc[s.set] = (dc[s.set] || 0) + 1; });
     var ids = Object.keys(PACKS).sort(function(a, b){
       var sa = PACKS[a].section || '', sb = PACKS[b].section || '';
       if (sa !== sb) return sa < sb ? -1 : 1;
@@ -271,6 +292,7 @@
       var p=PACKS[id], parent=PACKS[id.split('_append_')[0]];
       var title=[p.zh,p.en].filter(Boolean).join(' ');
       if (parent && parent!==p) title=(parent.en||parent.zh)+' · '+title;
+      p.order=select.length; p.label=title||id;
       select.add(new Option(title+' ('+(dc[id]||0)+')',id));
     });
     select.value=PACK;
@@ -279,39 +301,44 @@
   function key(text){
     return String(text||'').normalize('NFKC').toLowerCase().replace(/[\s._'’!：:・-]+/g,'');
   }
+  function weight(level){
+    return parseInt(level,10)+(String(level).endsWith('+')?0.5:0);
+  }
   function renderSongs(){
-    var list=ALL.filter(function(s){
-      return (PACK==='all'||PACK===s.set) && (!Q||s.search.includes(Q));
-    });
-    if(Q){
-      function score(s){return s.titleKey===Q||key(s.id)===Q?0:s.titleKey.startsWith(Q)?1:s.titleKey.includes(Q)?2:3;}
-      list.sort(function(a,b){return score(a)-score(b);});
-    }
-    $('#songCnt').textContent=list.length+' 首';
-    $('#songs').scrollTop=0;
-    if (!list.length){
-      $('#songs').innerHTML = '<div class="note">没有符合条件的曲目，换个关键词试试喵。</div>';
-      return;
-    }
-    var html = '';
-    list.forEach(function(s){
-      var dbs = '';
-      ['0','1','2','3','4'].forEach(function(k){
-        var r = s.diffs[k];
-        if (r == null) return;
-        var ok=s.has && s.files[k];
-        dbs += '<button type="button" data-d="'+k+'" class="db '+(ok?DIFF_CLS[k]:'off')+'" '+
-          (ok?'':'disabled ')+'aria-label="'+esc(s.title+' '+DIFF_NAME[k]+' '+r)+'">'+
-          DIFF_CLS[k].toUpperCase()+' '+esc(r)+'</button>';
+    var grouped=$('#order').value==='pack', tier=$('#tier').value, level=$('#level').value;
+    var sign=$('#direction').value==='asc'?1:-1;
+    var rows=[], songs=0;
+    ALL.forEach(function(s){
+      if(PACK!=='all' && PACK!==s.set)return;
+      var before=rows.length;
+      Object.keys(s.diffs).forEach(function(k){
+        var r=s.diffs[k], designer=(s.designer||{})[k]||'';
+        if(r==null || (tier!=='all' && k!==tier) || (level!=='all' && String(r)!==level))return;
+        if(Q && !s.search.includes(Q) && !key(designer).includes(Q))return;
+        rows.push({s:s,k:k,r:r,designer:designer,value:weight(r)});
       });
-      html += '<div class="song' + (s.has ? '' : ' no') + (CUR && CUR.id === s.id ? ' on' : '') + '" data-id="' + esc(s.id) + '">'
-            + '<img class="jk" loading="lazy" src="jackets/' + esc(s.id) + '.webp" alt=""'
-            + ' onerror="this.style.visibility=\'hidden\'">'
-            + '<div class="meta"><div class="tt">' + esc(s.title) + '</div>'
-            + '<div class="ar">' + esc(s.artist) + '</div></div>'
-            + '<div class="dbs">' + dbs + '</div></div>';
+      if(rows.length>before)songs++;
     });
-    $('#songs').innerHTML = html;
+    rows.sort(function(a,b){
+      return (grouped && PACKS[a.s.set].order-PACKS[b.s.set].order) ||
+        Number(isNaN(a.value))-Number(isNaN(b.value)) || sign*(a.value-b.value) || a.s.title.localeCompare(b.s.title) || a.k-b.k;
+    });
+    $('#songCnt').textContent=songs+' 首 · '+rows.length+' 张谱面';
+    var last=null,num=0,html='';
+    rows.forEach(function(row){
+      var s=row.s,k=row.k,p=PACKS[s.set],ok=s.has && s.files[k];
+      if(grouped && last!==s.set){
+        html+='<div class="packHead">'+esc(p.label)+'</div>';
+        last=s.set;num=0;
+      }
+      var selected=CUR===s && DIFF===Number(k);
+      html+='<button type="button" class="song'+(selected?' on':'')+'" data-id="'+esc(s.id)+'" data-d="'+k+'">'+
+        '<span class="position">'+(++num)+'</span><img class="jk" loading="lazy" src="jackets/'+esc(s.id)+'.webp" alt="">'+
+        '<span class="meta"><span class="tt">'+esc(s.title)+'</span><span class="ar">'+esc([s.artist,p.label,row.designer].filter(Boolean).join(' · '))+'</span></span>'+
+        '<span class="db '+(ok?DIFF_CLS[k]:'off')+'">'+DIFF_CLS[k].toUpperCase()+' '+esc(row.r)+(ok?'':' · 尝试加载')+'</span></button>';
+    });
+    $('#songs').innerHTML=html||'<div class="note">没有匹配的谱面，请更换筛选条件。</div>';
+    $('#songs').scrollTop=0;
   }
 
   function renderDiffs(s){
@@ -323,8 +350,8 @@
       if (r == null) return;
       var ok = s.files[k];
       html += '<button class="diffbtn' + (Number(k) === DIFF ? ' on' : '') + '" data-d="' + k + '"'
-            + (ok ? '' : ' disabled title="暂无谱面"') + '>'
-            + DIFF_NAME[k] + ' ' + esc(r) + (ok ? '' : ' · 暂无谱面') + '</button>';
+            + '>'
+            + DIFF_NAME[k] + ' ' + esc(r) + (ok ? '' : ' · 尝试加载') + '</button>';
     });
     bar.innerHTML = html || '<span class="note">这首曲子没有可用谱面</span>';
   }
@@ -447,7 +474,7 @@
     img.onload = function(){
       if (stale()) return;
       setBusy(false);
-      setHead({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] || '') });
+      setHead({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] ?? '') });
       img.alt = s.title+' '+DIFF_NAME[d];
       ZOOM_INST = ChartZoom.mount($('#stage'), img, img.naturalWidth, img.naturalHeight, { dark: false });
       IMG_URL = url;
@@ -488,7 +515,7 @@
             return;
           }
           setBusy(false);
-          setHead({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] || '') });
+          setHead({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] ?? '') });
           var cv = $('#stage').querySelector('canvas.cvchart');
           IMG_URL = '';
           IMG_NAME = (s.title || s.id) + ' - ' + DIFF_NAME[d] + '.png';
@@ -535,9 +562,9 @@
   }
   function pick(id,difficulty){
     var song=ALL.find(function(s){return s.id===id;});
-    if(!song || !song.has) return;
-    var d=difficulty==null ? [2,4,3,1,0].find(function(k){return song.files[k];}) : Number(difficulty);
-    if(!song.files[d])return;
+    if(!song) return;
+    var d=Number(difficulty);
+    if(song.diffs[d]==null)return;
     if(CUR===song && DIFF===d && BUSY)return;
     ++REQ_SEQ;
     if(ZOOM_INST && ZOOM_INST.destroy) ZOOM_INST.destroy();
@@ -547,7 +574,7 @@
     old.replaceWith(old.cloneNode(false));
     CUR=song; DIFF=d; BUSY=false;
     $('#songs').querySelectorAll('.song.on').forEach(function(el){el.classList.remove('on');});
-    var row=$('#songs').querySelector('[data-id="'+CSS.escape(id)+'"]');
+    var row=$('#songs').querySelector('[data-id="'+CSS.escape(id)+'"][data-d="'+d+'"]');
     if(row)row.classList.add('on');
     renderDiffs(song);
     $('#metaRow').replaceChildren();
@@ -557,13 +584,18 @@
     $('#viewerCard').scrollIntoView({block:'start'});
   }
   $('#songs').addEventListener('click',function(e){
-    var row=e.target.closest('.song'), button=e.target.closest('[data-d]');
-    if(row && !(button && button.disabled))pick(row.dataset.id,button?button.dataset.d:null);
+    var row=e.target.closest('.song');
+    if(row)pick(row.dataset.id,row.dataset.d);
   });
   $('#diffBar').addEventListener('click',function(e){
     var btn=e.target.closest('.diffbtn');
     if(btn && !btn.disabled && CUR)pick(CUR.id,btn.dataset.d);
   });
+  $('#backList').onclick=function(){
+    var target=$('#songs .on')||$('#q');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  };
   $('#goBtn').onclick=function(){if(CUR)pick(CUR.id,DIFF);};
   var qt;
   function filter(){
@@ -571,16 +603,16 @@
     Q=key($('#q').value.trim()); PACK=$('#packSelect').value;
     renderSongs();
   }
-  $('#packSelect').onchange=filter;
+  document.querySelectorAll('.filters select').forEach(function(el){el.onchange=filter;});
   $('#resetFilters').onclick=function(){
-    $('#q').value='';$('#packSelect').value='all';filter();$('#q').focus();
+    $('#q').value='';document.querySelectorAll('.filters select').forEach(function(el){el.selectedIndex=0;});filter();$('#q').focus();
   };
   $('#q').oninput=function(){clearTimeout(qt);qt=setTimeout(filter,90);};
   $('#q').onkeydown=function(e){
     if(e.key!=='Enter'||e.isComposing)return;
     e.preventDefault();filter();
-    var first=$('#songs').querySelector('.song:not(.no)');
-    if(first){this.blur();pick(first.dataset.id);}
+    var first=$('#songs').querySelector('.song');
+    if(first){this.blur();pick(first.dataset.id,first.dataset.d);}
   };
 
   // 兼容两种数据格式：
@@ -599,12 +631,21 @@
   function build(songs){
     ALL = songs.map(normSong);
     ALL.forEach(function(s){
+      // 曲库仅记录文件时保留预览入口，未知等级排在最后。
+      Object.keys(s.files||{}).forEach(function(k){
+        if(s.files[k] && s.diffs[k]==null)s.diffs[k]='?';
+      });
       if(!PACKS[s.set]){
         PACKS[s.set]={zh:s.set==='single'?'单曲':s.set||'未分类',en:'',section:'other'};
       }
       var p=PACKS[s.set];
       s.titleKey=key(s.title);
       s.search=[s.title,s.artist,s.id,p.en,p.zh,PACKS[s.set.split('_append_')[0]]?.en].map(key).join('|');
+    });
+    var levels=new Set();
+    ALL.forEach(function(s){Object.values(s.diffs).forEach(function(r){if(r!=null)levels.add(String(r));});});
+    Array.from(levels).sort(function(a,b){return (weight(b)||0)-(weight(a)||0);}).forEach(function(r){
+      $('#level').add(new Option('Lv. '+r,r));
     });
     buildPacks();
     filter();

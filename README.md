@@ -1,5 +1,9 @@
 <p align="center"><img src="readme-header.webp" alt="Arcaea 国服查分工具" width="100%"></p>
 
+**v3.1.1 · [谱面排行](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/songs.html)**
+
+支持 PST、PRS、FTR、BYD、ETR 五种难度，可按全曲或曲包排序。点击谱面即可预览，未缓存的谱面需要联网。
+
 # Arcaea-CN-Scroll-Tool
 
 > 🎬 **视频教程**：[【韵律源点】Arcaea国服查分系统已发布！](https://www.bilibili.com/video/BV1vGykzgEL1/)

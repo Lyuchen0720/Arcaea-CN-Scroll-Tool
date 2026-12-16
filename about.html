@@ -19,6 +19,13 @@
   }
   html[data-theme=dark] body{background:var(--bg);color:var(--txt)}
   html[data-theme=dark] .card{background:var(--panel)}
+  html[data-theme=dark] .song:nth-child(odd),
+  html[data-theme=dark] .distbar .tr,
+  html[data-theme=dark] .jk,
+  html[data-theme=dark] input[type=text],
+  html[data-theme=dark] textarea{background:#000}
+  html[data-theme=dark] .song:hover{background:var(--line2)}
+  html[data-theme=dark] .song .cc{color:#b9b3c8}
   html[data-theme=dark] button.ghost{background:var(--line2);border-color:var(--line);color:var(--txt)}
   html[data-theme=dark] .tplcard{background:var(--panel);border-color:var(--line)}
   html[data-theme=dark] .tplcard b{color:var(--txt)}
@@ -276,7 +283,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   
   <div class="arc-bar">
     <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
-    <ul class="arc-tabs"><li class="on" aria-current="page">成绩查询</li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li><a href="recent.html">最近</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+    <ul class="arc-tabs"><li class="on" aria-current="page">成绩查询</li><li><a href="songs.html">谱面排行</a></li><li><a href="recent.html">最近</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
   </div>
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
@@ -514,7 +521,7 @@ function parseCSV(text){
       ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
       /* 潜力值必须在这里算出来：renderStats 里到处 avgOf(...).toFixed(3)，
          少了这个字段就是 undefined.toFixed → 整块渲染直接抛异常，
-         表现成「最近成绩」空白 / 停在旧数据（v3.1.0 修）。 */
+         表现成「最近成绩」空白 / 停在旧数据（v3.1.1 修）。 */
       pot: pot(parseFloat(c[ix.const]) || 0, parseInt(c[ix.score], 10) || 0),
       sig: (c[ix.sig] || '').trim()
     };
