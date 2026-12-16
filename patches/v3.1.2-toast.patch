@@ -1,0 +1,136 @@
+--- a/arcaea-tool/app.py
++++ b/arcaea-tool/app.py
+@@ -13,6 +13,7 @@
+ import base64
+ import urllib.parse
+ import threading
++from collections import deque
+ import traceback
+ import tempfile
+ import webbrowser
+@@ -1277,40 +1278,19 @@
+         return False
+ 
+ 
+-_TOAST_Q = []
+-_TOAST_WAKE = {"ev": None}
++# 建窗前就可以排队，避免首次启动时丢失下载提示。
++_TOAST_Q = deque()
+ 
+ 
+ def _toast_run(fn):
+-    """把一个 tk 操作丢给常驻的 toast 主线程跑。
+-
+-    tk 不是线程安全的：后台下载线程里直接调 win.update() 会让那个线程死锁，
+-    窗口被点一下就整程序无响应。所以窗口只在一个线程里创建和刷新。
+-    """
+-    try:
+-        ev = _TOAST_WAKE.get("ev")
+-        if ev is not None:
+-            _TOAST_Q.append(fn)
+-            ev.set()
+-            return True
+-    except Exception:  # noqa: BLE001
+-        pass
+-    return False
++    _TOAST_Q.append(fn)
++    return True
+ 
+ 
+ def _toast_main():
+-    """常驻主线程：建窗、刷字、收尾都在这里做"""
+     import tkinter as tk
+     root = tk.Tk()
+     root.withdraw()
+-    _TOAST_WAKE["ev"] = root.after and None
+-    try:
+-        import threading
+-        ev = threading.Event()
+-    except Exception:  # noqa: BLE001
+-        ev = None
+-    _TOAST_WAKE["ev"] = ev
+-
+     state = {"win": None, "label": None, "bar": None}
+ 
+     def build(text):
+@@ -1348,7 +1328,7 @@
+ 
+     def _close():
+         win = state["win"]
+-        state["win"] = None
++        state["win"] = state["label"] = state["bar"] = None
+         if win is not None:
+             try:
+                 win.destroy()
+@@ -1357,31 +1337,38 @@
+         _TOAST["win"] = None
+ 
+     def pump():
+-        if ev is not None:
+-            ev.wait(0.05)
+-            ev.clear()
+         while _TOAST_Q:
+-            fn = _TOAST_Q.pop(0)
++            fn = _TOAST_Q.popleft()
+             try:
+                 fn(root, state, build, _close)
+-            except Exception:  # noqa: BLE001
+-                pass
++            except Exception:
++                _log("[toast] " + traceback.format_exc(limit=2))
+         root.after(30, pump)
+ 
+     pump()
+     root.mainloop()
+ 
+ 
++def _toast_worker():
++    try:
++        _toast_main()
++    except Exception:
++        _log("[toast] " + traceback.format_exc(limit=2))
++    finally:
++        with _TOAST["lock"]:
++            _TOAST["booted"] = False
++            _TOAST_Q.clear()
++
++
+ def _toast_boot():
+-    if _TOAST.get("booted"):
+-        return
+-    _TOAST["booted"] = True
+-    try:
+-        import threading
+-        threading.stack_size(1024 * 1024)
+-        threading.Thread(target=_toast_main, daemon=True).start()
+-    except Exception:  # noqa: BLE001
+-        pass
++    with _TOAST["lock"]:
++        if _TOAST.get("booted"):
++            return
++        try:
++            threading.Thread(target=_toast_worker, daemon=True).start()
++            _TOAST["booted"] = True
++        except Exception:
++            _log("[toast] " + traceback.format_exc(limit=2))
+ 
+ 
+ def toast_start(text="正在下载更新…"):
+@@ -1423,7 +1410,8 @@
+             lab.config(text=text[:60])
+         except Exception:  # noqa: BLE001
+             pass
+-        close()
++        # 旧提示的计时器不能关闭后续更新窗口。
++        root.after(int(hold * 1000), lambda: close() if st.get("label") is lab else None)
+     _toast_run(go)
+ 
+ 
+@@ -1529,6 +1517,7 @@
+             toast_end("更新包内容异常，已忽略")
+         return dict(WEB_PRELOAD)
+     except Exception:  # noqa: BLE001
++        toast_end("更新失败，保持当前版本")
+         _log("[web] 检查异常：" + traceback.format_exc(limit=2))
+         WEB_PRELOAD.update({"checked": True, "message": "更新失败：" + traceback.format_exc(limit=1)})
+         return dict(WEB_PRELOAD)
