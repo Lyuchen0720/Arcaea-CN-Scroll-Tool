@@ -319,10 +319,10 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     </div>
     <div class="tplpick" id="tplBox">
       <button type="button" class="tplcard" data-tpl="portrait">
-        <b>竖版长图</b><small>BEST 50 五列十行，1400×2942，发群塞满屏</small>
+        <b>竖版长图</b><small>BEST 50 五列十行，1400×3947，发群塞满屏</small>
       </button>
       <button type="button" class="tplcard" data-tpl="wide">
-        <b>横版 16:9</b><small>BEST 50 十列五行，2200×1131，当壁纸</small>
+        <b>横版宽图</b><small>BEST 50 十列五行，2200×1631，当壁纸</small>
       </button>
     </div>
     <div class="sub" style="margin:14px 0 8px">导出色调 · 和右下角悬浮窗同一份设置</div>
@@ -830,7 +830,7 @@ function paintPartner(v){
   var stats = v.character_stats || [];
   var st = null;
   for (var i = 0; i < stats.length; i++){
-    if (stats[i] && stats[i].character_id === cid){ st = stats[i]; break; }
+    if (stats[i] && String(stats[i].character_id) === String(cid)){ st = stats[i]; break; }
   }
   if (!st){ paintAvatar(cid, numOr0(v && v.rating) / 1000); return; }
   var dn = st.display_name || {};
@@ -841,7 +841,10 @@ function paintPartner(v){
   $('#cover').textContent = (st.overdrive || 0).toFixed(1);
   var img = $('#cimg');
   img.onerror = function(){ this.removeAttribute('src'); };
-  img.src = 'off/chars/' + cid + '.webp';
+  img.removeAttribute('src');
+  ARC_TPL.partnerImage({me:v}).then(function(pic){
+    if(pic && LAST.me===v)img.src=pic.src;
+  });
   img.alt = dn.en || st.name || 'partner';
   $('#partner').classList.remove('hide');
   /* 同步个人信息卡的头像：跟着当前搭档，档位用账号 ptt */

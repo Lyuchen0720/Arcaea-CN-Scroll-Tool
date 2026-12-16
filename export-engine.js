@@ -1,6 +1,6 @@
 /* ===== export-engine.js · 导出模板引擎（查分页和预览页共用） =====
    纯 Canvas 绘制，不依赖任何第三方库。
-   三款模板：portrait 竖版长图 / wide 横版 16:9 / wall 曲绘墙
+   两款模板：portrait 竖版长图 / wide 横版宽图
    页面只需提供：$('#csv')、LAST、parseCSV、computeBest、computeRecent、
                  avgOf、jacketSrc、imgLoad；
    预览页用 ARC_TPL.build({rows, me, tpl}) 直接出图，不需要上面这些。 */
@@ -242,7 +242,7 @@ function f_drawBlock(G, x, y, w, list, cols, rowH, sm, imgs, opt){
 }
 
 /* ===== 导出模板引擎：纯 Canvas，三款模板共用一套绘制原语 ===== */
-/* 模板：portrait 竖版长图 · wide 横版 16:9 · wall 曲绘墙 */
+/* 模板：portrait 竖版长图 · wide 横版宽图 */
 /* 所有绘制函数都吃一个 ctx 对象 G：
      G.c 画布上下文  G.ox/G.oy 平移原点（缩放渲染时用）
      G.P 纸面系 → 设备系比例  G.s 视觉尺寸系数（≈1，让 1× 和 2× 视觉一致）
@@ -251,11 +251,11 @@ var TPL_VER = 2;
 var TPL_KEY = 'arcaea_tpl_ver' + TPL_VER;
 var TLIST = [
   { id: 'portrait', name: '竖版长图' },
-  { id: 'wide',     name: '横版 16:9' }
+  { id: 'wide',     name: '横版宽图' }
 ];
 var TDESC = {
-  portrait: 'BEST 50 五列十行，1400×2942',
-  wide:     'BEST 50 十列五行，2200×1131'
+  portrait: 'BEST 50 五列十行，1400×3947',
+  wide:     'BEST 50 十列五行，2200×1631'
 };
 
 /* ---------- 明暗主题：全局一份，导出图跟着走 ---------- */
@@ -272,7 +272,7 @@ function charInfo(me){
   if (cid == null) return null;
   var stats = me.character_stats || [];
   for (var i = 0; i < stats.length; i++){
-    if (stats[i] && stats[i].character_id === cid){
+    if (stats[i] && String(stats[i].character_id) === String(cid)){
       var st = stats[i], dn = st.display_name || {};
       return {
         id: cid,
@@ -282,11 +282,11 @@ function charInfo(me){
         prog: st.prog || 0,
         over: st.overdrive || 0,
         profile: st.profile_image || '',
-        capped: !!st.is_uncapped
+        capped: !!(st.is_uncapped ?? me.is_char_uncapped) && !(st.is_uncapped_override ?? me.is_char_uncapped_override)
       };
     }
   }
-  return { id: cid, name: '#' + cid, level: 0, frag: 0, prog: 0, over: 0, profile: '' };
+  return { id: cid, name: '#' + cid, level: 0, frag: 0, prog: 0, over: 0, profile: '', capped: !!me.is_char_uncapped && !me.is_char_uncapped_override };
 }
 
 function charNeeds(d){ var ci = charInfo(d && d.me); return ci && ci.id != null ? [ci] : []; }
@@ -313,16 +313,23 @@ var ARC_CHAR_DIR = 'off/chars/';
 var ARC_CHAR_EXT = '.webp';
 function charSrc(ci){
   if (!ci || ci.id == null) return '';
-  return ARC_CHAR_DIR + ci.id + ARC_CHAR_EXT;
+  return ARC_CHAR_DIR + ci.id + (ci.capped ? 'u' : '') + ARC_CHAR_EXT;
 }
 function setCharDir(dir, ext){
   if (dir != null) ARC_CHAR_DIR = dir;
   if (ext != null) ARC_CHAR_EXT = ext;
 }
-function loadCharImage(d){
-  var ci = charInfo(d && d.me);
-  if (!ci || ci.id == null) return Promise.resolve(null);
-  return charLoad(charSrc(ci));
+async function loadCharImage(d){
+  const ci=charInfo(d && d.me);
+  if(ci && /^\d+$/.test(String(ci.id))){
+    const current=await charLoad(charSrc(ci));
+    if(current)return current;
+    if(ci.capped){
+      const normal=await charLoad(charSrc({id:ci.id}));
+      if(normal)return normal;
+    }
+  }
+  return charLoad(charSrc({id:0,capped:true}));
 }
 
 /* 画「当前搭档」卡片：立绘贴右上角，卡片落在成绩模块下方。 */
@@ -1106,284 +1113,161 @@ function loadJacketImages(need){
 }
 
 
-/* ---------- 模板一：竖版长图（沿用第一版查分页的原版布局） ---------- */
-function portraitSize(d){
-  var HEAD = 54, GAP = 14, COLS = 5, W = 1400;
-  var tile = Math.floor((W - 80 - 14 * (COLS - 1)) / COLS);
-  var hRec = d.recent.length ? HEAD + Math.ceil(d.recent.length / 2) * 74 + 12 : 0;
-  var n50 = (d.b50 || d.b30).length;
-  var hB50 = n50 ? HEAD + Math.ceil(n50 / COLS) * (tile + 14) + 12 : 0;
-  return {
-    W: W,
-    H: 30 + 96 + GAP + (d.me ? 132 + GAP : 0) + (charInfo(d.me) ? CHAR_H + GAP : 0)
-       + (hRec ? hRec + GAP : 0) + (hB50 ? hB50 + GAP : 0) + 62
-  };
+// BEST 50 两种画幅共享绘制逻辑。坐标为导出 PNG 的实际像素。
+function tplSize(tpl){
+  return tpl==='wide' ? {W:2200,H:1631} : {W:1400,H:3947};
+}
+var scoreFonts;
+function loadScoreFonts(){
+  if(!scoreFonts) scoreFonts=Promise.all([
+    ['ArcExo','Exo-SemiBold.ttf'],['ArcNum','TitilliumWeb-SemiBold.ttf']
+  ].map(async function(pair){
+    try{
+      const face=new FontFace(pair[0],'url("off/fonts/'+pair[1]+'")');
+      document.fonts.add(await face.load());
+    }catch(e){ /* 系统字体兜底 */ }
+  }));
+  return scoreFonts;
 }
 
-function renderPortrait(G, W, H, d, imgs, opts){
-  var PAD = 40, CW = W - PAD * 2, ROW = 74, HEAD = 54, GAP = 14;
-  var me = d.me, b50 = d.b50 || d.b30, recent = d.recent, sm = d.sm;
-  var COLS = 5, tile = Math.floor((W - PAD * 2 - GAP * (COLS - 1)) / COLS);
-  var COLS2 = 2;
-  var _dark = (opts && opts.theme) ? (opts.theme === 'dark') : (ThGet() === 'dark');
-  G.TH = _dark ? THEME_DARK : THEME_LIGHT;
-  paintBg(G, W, H, { light: !_dark });
-  G.c.textBaseline = 'top';
-  G.c.textAlign = 'left';
-  var y = 30;
-  f_drawHead(G, W, PAD, { sub: 'BEST 50' });
-  f_drawStamp(G, W, PAD, 30 + 74, opts);     /* 右上角：生成时间 */
-  y += 96;
-
-  if (me){
-    f_drawProfile(G, PAD, y, CW, 132, me);
-    y += 132 + GAP;
-  }
-  var ci = charInfo(me);
-  if (ci){
-    f_drawCharacter(G, PAD, y, CW, CHAR_H, ci, imgs && imgs.charImg);
-    y += CHAR_H + GAP;
-  }
-  if (recent.length){
-    var hRec = HEAD + Math.ceil(recent.length / COLS2) * ROW + 12;
-    f_drawCard(G, PAD, y, CW, hRec);
-    f_drawBlockHead(G, PAD, y, CW, '最近成绩', '', '');
-    f_drawBlock(G, PAD + 14, y + HEAD, CW - 28, recent, COLS2, ROW, sm, imgs);
-    y += hRec + GAP;
-  }
-  if (b50.length){
-    var hB50 = HEAD + Math.ceil(b50.length / COLS) * (tile + GAP) + 12;
-    f_drawCard(G, PAD, y, CW, hB50);
-    var ptt = d.ptt || { est: 0 };
-    f_drawBlockHead(G, PAD, y, CW, 'BEST 50',
-                    ptt.est ? ('PTT ' + ptt.est.toFixed(3)) : ('AVG ' + avgOf(b50).toFixed(3)),
-                    '#c4b5fd');
-    var gw = tile * COLS + GAP * (COLS - 1);
-    var gx = PAD + Math.round((CW - gw) / 2);
-    for (var i = 0; i < b50.length; i++){
-      var col = i % COLS, row = Math.floor(i / COLS);
-      drawWallTile(G, gx + col * (tile + GAP), y + HEAD + row * (tile + GAP),
-                   tile, tile, b50[i], i + 1, imgs[b50[i].id]);
+// 根据不透明像素确定立绘上缘与头部中心，避开透明留白。
+function drawPartner(c,img,W,h,wide){
+  if(!img)return;
+  const probe=document.createElement('canvas');
+  probe.width=probe.height=128;
+  const ctx=probe.getContext('2d');
+  ctx.drawImage(img,0,0,128,128);
+  const pixels=ctx.getImageData(0,0,128,128).data;
+  let top=128,sum=0,count=0;
+  for(let y=0;y<128 && y<top+25;y++){
+    for(let x=0;x<128;x++){
+      if(pixels[(128*y+x)*4+3]<100)continue;
+      top=Math.min(top,y);sum+=x;count++;
     }
-    y += hB50 + GAP;
   }
-  drawFoot(G, W, H, PAD, true);
+  if(!count)return;
+  const w=Math.min(wide?680:830,img.width/img.height*(wide?850:1080));
+  const height=w*img.height/img.width;
+  const left=Math.max(W-(wide?745:865),Math.min(W-w+75,W-(wide?280:335)-w*sum/count/128));
+  c.save();
+  c.beginPath();c.rect(0,0,W,h);c.clip();
+  c.drawImage(img,left,6-height*top/128,w,height);
+  c.restore();
 }
 
-
-/* ---------- 模板二：横版（2200 宽，BEST 50 十列五行） ---------- */
-var WIDE_W = 2200;   /* 10 列 × 5 行，格子约 159px */
-
-function wideSize(d){
-  var W = WIDE_W, PAD = 60, GAP = 18, LW = 340;
-  var RX = PAD + LW + GAP;
-  var RW = W - RX - PAD;
-  var cols = 10, rowsN = 5, cgap = 10;
-  var cellW = Math.floor((RW - 40 - cgap * (cols - 1)) / cols);
-  /* 曲绘一律正方形：格高 = 格宽。高度由内容撑开 */
-  var H = 140 + 56 + rowsN * (cellW + 8) - 8 + 24 + 84;
-  return { W: W, H: H };
-}
-
-function renderWide(G, W, H, d, imgs, opts){
-  var c = G.c, s = G.s;
-  var _dark = (opts && opts.theme) ? (opts.theme === 'dark') : (ThGet() === 'dark');
-  G.TH = _dark ? THEME_DARK : THEME_LIGHT;
-  var T = G.TH;
-  var PAD = 60, GAP = 18;
-  var me = d.me, b30 = d.b30, b50 = d.b50 || d.b30, r10 = d.r10, recent = d.recent;
-  paintBg(G, W, H, { light: !_dark, glow2: _dark });
-  c.textBaseline = 'top';
-  c.textAlign = 'left';
-  f_drawHead(G, W, PAD, { big: 46, sub: 'BEST 50', badge: '国服 · 本地成绩提取' });
-  f_drawStamp(G, W, PAD, 30 + 106, opts);    /* 右上角：生成时间（在 sub/badge 下方） */
-
-  var LW = 340, LX = PAD, LY = 140, LH = H - LY - 84;
-  f_drawCard(G, LX, LY, LW, LH);
-  if (me){
-    var av = 104, ax = LX + (LW - av) / 2, ay = LY + 40;
-    f_drawAvatar(G, ax, ay, av, me.character, ((me.rating || 0) / 1000),
-                 me.character != null ? AV_ICON_CACHE['__char_' + me.character + '__'] : null);
-    /* 名字与 USER CODE 都以卡片中线为基准居中：先量宽再算起点，
-       避免 textAlign 被上一段代码改过、以及 f_clipText 截断后仍按旧宽度排 */
-    c.textAlign = 'center';
-    c.fillStyle = T.text;
-    c.font = 'bold ' + (30 * s).toFixed(1) + 'px "Microsoft YaHei","Segoe UI",sans-serif';
-    c.fillText(f_clipText(G, String(me.display_name || me.name || '—'), LW - 40), LX + LW / 2, ay + av + 22 * s);
-    c.font = (14 * s).toFixed(1) + 'px "Consolas",monospace';
-    c.fillStyle = T.dim;
-    c.fillText('USER CODE ' + (me.user_code || ''), LX + LW / 2, ay + av + 66 * s);
-
-    var pb = c.createLinearGradient(LX + 40, 0, LX + LW - 40, 0);
-    pb.addColorStop(0, '#a78bfa');
-    pb.addColorStop(1, '#f472b6');
-    c.font = 'bold ' + (60 * s) + 'px "PingFangSC","Segoe UI",monospace';
-    var pText = ((me.rating || 0) / 1000).toFixed(3);
-    var pW = c.measureText(pText).width;
-    c.textAlign = 'left';
-    c.fillStyle = pb;
-    c.fillText(pText, LX + (LW - pW) / 2, LY + 268);
-    c.textAlign = 'center';
-    c.font = (12 * s).toFixed(1) + 'px "PingFangSC",monospace';
-    c.fillStyle = T.dim2;
-    c.fillText('OFFICIAL RATING', LX + LW / 2, LY + 344);
-
-    var stats = [
-      ['B10 均值', avgOf(b50.slice(0, 10)).toFixed(3), T.purple],
-      ['B50 均值', avgOf(b50).toFixed(3), T.pink],
-      ['最近成绩', String(recent.length) + ' 条', T.text]
-    ];
-    var sy = LY + 386;
-    for (var i = 0; i < stats.length; i++){
-      f_rrPath(G, LX + 24, sy, LW - 48, 66, 12);
-      c.fillStyle = T.barBg;
-      c.fill();
-      c.textAlign = 'left';
-      c.textBaseline = 'top';
-      c.font = (15 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
-      c.fillStyle = T.dim;
-      c.fillText(stats[i][0], LX + 40, sy + 23);
-      c.textAlign = 'right';
-      c.font = 'bold ' + (23 * s).toFixed(1) + 'px "PingFangSC",monospace';
-      c.fillStyle = stats[i][2];
-      c.fillText(stats[i][1], LX + LW - 40, sy + 18);
-      sy += 66 + 13;
+let scoreLevels;
+function loadLevels(){
+  if(!scoreLevels)scoreLevels=fetch('songs.json').then(r=>r.json()).then(data=>{
+    const levels=Object.create(null);
+    for(const song of data.songs){
+      const entry=levels[song.id]={};
+      ['PST','PRS','FTR','BYD','ETR'].forEach((key,i)=>entry[key]=song.diffs[i]);
     }
-    c.textAlign = 'left';
-  } else {
-    c.font = (16 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
-    c.fillStyle = T.dim;
-    c.textAlign = 'center';
-    c.fillText('未查询账号', LX + LW / 2, LY + LH / 2 - 20);
-    c.textAlign = 'left';
-  }
-
-  /* 右侧：BEST 50 网格 10×5 */
-  var RX = LX + LW + GAP, RW = W - RX - PAD;
-  var BY = LY, BH = H - BY - 84;
-  f_drawCard(G, RX, BY, RW, BH);
-  c.font = '600 ' + (18 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
-  c.fillStyle = T.mark;
-  c.fillText('BEST 50', RX + 20, BY + 14);
-  var _ptt = d.ptt || { est: 0 };
-  c.textAlign = 'right';
-  c.font = 'bold ' + (22 * s).toFixed(1) + 'px "PingFangSC",monospace';
-  c.fillStyle = T.purple;
-  c.fillText(_ptt.est ? ('PTT ' + _ptt.est.toFixed(3)) : ('AVG ' + avgOf(b50).toFixed(3)),
-             RX + RW - 20, BY + 11);
-  c.textAlign = 'left';
-
-  var list50 = b50 || b30;
-  var cols = 10, rowsN = 5, cgap = 10;
-  var cellW = (RW - 40 - cgap * (cols - 1)) / cols;
-  var cellH = cellW;                       /* 曲绘正方形 */
-  for (var k = 0; k < Math.min(50, list50.length); k++){
-    var col = k % cols, row = Math.floor(k / cols);
-    drawWallTile(G, RX + 20 + col * (cellW + cgap), BY + 56 + row * (cellH + 8),
-                 cellW, cellH, list50[k], k + 1, imgs[list50[k].id], { a: 0.9 });
-  }
-  drawFoot(G, W, H, PAD);
+    return levels;
+  }).catch(()=>({}));
+  return scoreLevels;
 }
-
-/* ---------- 模板三：曲绘墙（宽 1080，5 列成品字排） ---------- */
-function wallSize(d){
-  var W = 1400, PAD = 40, COLS = 5, GAP = 14;
-  /* 取整：1400-80-56 = 1264，除以 5 得 252.8 除不尽。
-     除不尽时 x/宽都带小数，clip() 和 drawImage 的采样点在像素格上错开，
-     抗锯齿会把曲绘"漏"出格子 1px。floor 成 252 后整块对齐到像素格。 */
-  var tile = Math.floor((W - PAD * 2 - GAP * (COLS - 1)) / COLS);
-  var rows = 10;                                  /* BEST 50 固定 5 列 x 10 行 */
-  var n = (d.b50 || d.b30 || []).length;
-  var H = 30 + 96 + (d.me ? 132 + 14 : 0) + (charInfo(d.me) ? CHAR_H + 14 : 0)
-        + (n ? (54 + rows * (tile + GAP) + 14) : 0) + 96;
-  return { W: W, H: H, PAD: PAD, COLS: COLS, GAP: GAP, tile: tile, rows: rows };
-}
-
-function renderWall(G, W, H, d, imgs, opts){
-  var c = G.c, s = G.s;
-  var _dark = (opts && opts.theme) ? (opts.theme === 'dark') : (ThGet() === 'dark');
-  G.TH = _dark ? THEME_DARK : THEME_LIGHT;
-  var T = G.TH;
-  var L = wallSize(d), PAD = L.PAD, COLS = L.COLS, GAP = L.GAP, tile = L.tile;
-  paintBg(G, W, H, { light: !_dark });
-  c.textBaseline = 'top';
-  c.textAlign = 'left';
-  var y = 30;
-  f_drawHead(G, W, PAD, { sub: 'BEST 50 · CURTAIN WALL' });
-  f_drawStamp(G, W, PAD, 30 + 74, opts);     /* 右上角：生成时间 */
-  y += 96;
-  if (d.me){
-    f_drawProfile(G, PAD, y, W - PAD * 2, 132, d.me);
-    y += 132 + 14;
+async function buildScoreImage(opt={}){
+  const d=opt.data||collectExportData(opt);
+  if(!d)return null;
+  const tpl=opt.tpl||TtGet(),wide=tpl==='wide',dark=(opt.theme||ThGet())==='dark';
+  const {W,H}=tplSize(tpl), me=d.me||{},list=d.b50.slice(0,50);
+  const [covers,tower,logo,partner,levels]=await Promise.all([
+    loadJacketImages(jacketNeeds({b50:list})),charLoad('off/tower.webp'),
+    charLoad('off/arc-cn.png'),loadCharImage(d),loadLevels(),loadScoreFonts()
+  ]);
+  const cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');
+  c.imageSmoothingQuality='high';
+  const ink=dark?'#f6f2ff':'#29263f',muted=dark?'#d3c9e4':'#766b8a';
+  const accent=dark?'#d3adff':'#8053a1',paper=dark?'#242034':'#fff';
+  const band=wide?218:480, pad=wide?40:52,cols=wide?10:5,gap=wide?12:16;
+  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
+  function shape(points,color){
+    c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+    c.closePath();c.fillStyle=color;c.fill();
   }
-  var ci = charInfo(d.me);
-  if (ci){
-    f_drawCharacter(G, PAD, y, W - PAD * 2, CHAR_H, ci, imgs && imgs.charImg);
-    y += CHAR_H + 14;
+  function text(value,x,y,size,color=ink,align='left',width=W,font='ArcExo',spacing=0){
+    c.font=size+'px '+font+', "Microsoft YaHei", sans-serif';
+    c.textBaseline='middle';c.textAlign=align;c.fillStyle=color;
+    c.letterSpacing=spacing+'px';
+    c.fillText(String(value),x,y,width);
   }
-  var drawSec = function(title, list, color, sub){
-    if (!list || !list.length) return;
-    var h = 54 + Math.ceil(list.length / COLS) * (tile + GAP) + 14;
-    f_drawCard(G, PAD, y, W - PAD * 2, h);
-    c.textAlign = 'left';
-    c.font = '600 ' + (26 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
-    c.fillStyle = T.mark;
-    c.fillText(title, PAD + 28, y + 16);
-    c.textAlign = 'right';
-    c.font = 'bold ' + (24 * s).toFixed(1) + 'px "PingFangSC",monospace';
-    c.fillStyle = color;
-    c.fillText(sub || ('AVG ' + avgOf(list).toFixed(3)), W - PAD - 28, y + 17);
-    c.textAlign = 'left';
-    /* 网格整体居中 */
-    var gw = tile * COLS + GAP * (COLS - 1);
-    var gx = PAD + Math.round((W - PAD * 2 - gw) / 2);
-    for (var i = 0; i < list.length; i++){
-      var col = i % COLS, row = Math.floor(i / COLS);
-      drawWallTile(G, gx + col * (tile + GAP), y + 52 + row * (tile + GAP),
-                   tile, tile, list[i], i + 1, imgs[list[i].id]);
+  function cover(img,x,y,w,h,focus){
+    if(!img){rect(x,y,w,h,dark?'#433957':'#e8e2f1');return;}
+    const scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale;
+    c.drawImage(img,(img.width-sw)/2,(img.height-sh)*focus,sw,sh,x,y,w,h);
+  }
+  const bg=c.createLinearGradient(0,0,W*.6,H);
+  bg.addColorStop(0,dark?'#181526':'#fafafa');
+  bg.addColorStop(.5,dark?'#30283e':'#e9e8f3');
+  bg.addColorStop(1,dark?'#14111e':'#faf7f6');
+  rect(0,0,W,H,bg);
+  cover(tower,0,0,W,band,.45);
+  rect(0,0,W,band,dark?'#181127dd':'#ffffff4d');
+  drawPartner(c,partner,W,band,wide);
+  const ly=wide?42:0;
+  shape([[0,ly],[370,ly],[422,ly+54],[370,ly+108],[0,ly+108]],'#fff');
+  if(logo)c.drawImage(logo,48,ly+13,306,82);
+  else text('Arcaea CN',42,ly+54,40,'#29263f');
+  const x=wide?494:72;
+  const code=String(me.user_code||'').replace(/^(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3');
+  text(code?'PLAYER   /   '+code:'PLAYER',x,wide?62:185,19,muted,'left',365,'ArcNum',4);
+  text(me.display_name||me.name||'Arcaea Player',x,wide?115:252,wide?62:76,ink,'left',wide?355:530);
+  const stats=[['POTENTIAL',(d.ptt||computePtt(list)).est.toFixed(2)],
+    ['BEST 10',avgOf(list.slice(0,10)).toFixed(3)],['BEST 50',avgOf(list).toFixed(3)]];
+  stats.forEach(([label,value],i)=>{
+    const sx=(wide?890:72)+i*(wide?200:166),sy=wide?62:333;
+    if(i)rect(sx-28,sy-7,1,70,'#aa9fbd88');
+    text(label,sx,sy,17,muted,'left',140,'ArcNum',2);
+    text(value,sx,sy+42,wide?46:40,i?ink:accent,'left',145,'ArcNum');
+  });
+  const mid=W/2,cy=band-(wide?16:6),half=wide?185:210,r=wide?38:48;
+  shape([[mid-half,cy],[mid-half+40,cy-r],[mid+half-40,cy-r],[mid+half,cy],[mid+half-40,cy+r],[mid-half+40,cy+r]],paper);
+  text('BEST 50',mid,cy-10,wide?36:42,ink,'center',310,'ArcNum',7);
+  text('最佳成绩',mid,cy+21,14,muted,'center',180,'ArcExo',7);
+  const tw=(W-2*pad-gap*(cols-1))/cols,th=wide?254:319,ph=Math.round(tw)-8;
+  const diffColors={PST:'#347ba6',PRS:'#428357',FTR:'#794994',BYD:'#a63155',ETR:'#237d91'};
+  list.forEach((row,i)=>{
+    const left=Math.round(pad+(i%cols)*(tw+gap)),y=(wide?250:534)+Math.floor(i/cols)*(wide?266:337);
+    const w=Math.round(tw),ix=left+4,iy=y+4,right=left+w-4;
+    c.save();c.shadowColor='#37235422';c.shadowBlur=10;c.shadowOffsetY=4;
+    rect(left,y,w,th,paper);c.restore();
+    const art=covers[row.id];
+    if(art){
+      const scale=Math.min(ph/art.width,ph/art.height);
+      const aw=art.width*scale,ah=art.height*scale;
+      c.drawImage(art,ix+(ph-aw)/2,iy+(ph-ah)/2,aw,ah);
+    }else cover(null,ix,iy,ph,ph,.5);
+    const bh=wide?23:27;
+    shape([[ix,iy],[ix+61,iy],[ix+49,iy+bh],[ix,iy+bh]],i<3?'#946e3d':'#282139eb');
+    text('#'+String(i+1).padStart(2,'0'),ix+25,iy+bh/2,wide?16:19,'white','center',43,'ArcNum');
+    const diff=['PST','PRS','FTR','BYD','ETR'][row.diff]||diffShort(row.diff)||String(row.diff||'').toUpperCase();
+    const level=levels[row.id]?.[diff]??row.cc??'';
+    const bottom=iy+ph;
+    shape([[right-87,bottom],[right-75,bottom-bh],[right,bottom-bh],[right,bottom]],diffColors[diff]||'#735a91');
+    text(diff+' '+level,right-37,bottom-bh/2,wide?16:18,'white','center',68,'ArcNum');
+    let title=String(row.song||row.id||'—');
+    const size=wide?16:18;
+    c.font=size+'px ArcExo,"Microsoft YaHei",sans-serif';
+    if(c.measureText(title).width>w-20){
+      const chars=Array.from(title);
+      while(chars.length && c.measureText(chars.join('')+'…').width>w-20)chars.pop();
+      title=chars.join('')+'…';
     }
-    y += h + 16;
-  };
-  var ptt = d.ptt || { est: 0, s10: 0, s50: 0 };
-  var pttTxt = ptt.est ? ('PTT ' + ptt.est.toFixed(3)) : 'PTT —';
-  drawSec('BEST 50', d.b50 || d.b30, T.purple, pttTxt);
-  drawFoot(G, W, H, PAD);
-}
-
-
-/* ---------- 统一出口 ---------- */
-function tplSize(tpl, d){
-  if (tpl === 'wide') return wideSize(d);
-  return portraitSize(d);
-}
-
-function drawTemplate(G, tpl, W, H, d, imgs, opts){
-  if (tpl === 'wide') renderWide(G, W, H, d, imgs, opts);
-  else renderPortrait(G, W, H, d, imgs, opts);
-  G.TH = null;          /* 还原默认深色，后续模板不受影响 */
-}
-
-/* 先出一张 1×，确认尺寸后再查分页上做导出（预览页直接 1× 显示） */
-async function buildScoreImage(opt){
-  opt = opt || {};
-  var d = opt.data || collectExportData(opt);
-  if (!d) return null;
-  var tpl = opt.tpl || TtGet();
-  var got = await Promise.all([loadJacketImages(jacketNeeds(d)), loadLogo(), loadCharImage(d), loadGradeImages(), preloadAvatars(d)]);
-  var imgs = got[0];
-  imgs.charImg = got[2];
-  var S = tplSize(tpl, d);
-  var cv = document.createElement('canvas');
-  cv.width = Math.max(1, Math.round(S.W));
-  cv.height = Math.max(1, Math.round(S.H));
-  var G = G_make(cv, 1, 1);
-  G.logo = got[1];
-  drawTemplate(G, tpl, S.W, S.H, d, imgs,
-    { theme: opt.theme || ThGet(), at: opt.at || new Date() });
+    text(title,left+10,bottom+(wide?15:20),size,ink,'left',w-20);
+    const sy=y+th-(wide?18:24);
+    text(Number(row.score).toLocaleString('en-US'),left+10,sy,wide?24:28,ink,'left',w-(wide?80:90),'ArcNum');
+    text(row.pot.toFixed(3),right-6,sy,wide?16:18,accent,'right',wide?54:66,'ArcNum');
+  });
+  const fy=H-(wide?32:41),date=opt.at||new Date();
+  const stamp=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('.');
+  text('ARCAEA CN   /   SCORE VIEWER',pad,fy,17,muted,'left',365,'ArcNum',3);
+  text('GitHub　/　Arcaea-CN-Scroll-Tool',mid,fy,20,ink,'center',460,'ArcNum',1);
+  text(stamp,W-pad,fy,17,muted,'right',230,'ArcNum',3);
   return cv;
 }
-
-/* 倍率版：纸面坐标不变，整体放大到 round(scale) 倍，字体/线宽跟着放大，糊不了 */
 function tplNote(){
   var el = document.getElementById('tplState');
   if (el) el.textContent = TDESC[TtGet()] || '';
@@ -1461,6 +1345,7 @@ return {
   _collect: collectExportData,
   _size: tplSize,
   charInfo: charInfo,
+  partnerImage: loadCharImage,
   charSrc: charSrc,
   setCharDir: setCharDir,
   charNeeds: charNeeds
