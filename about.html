@@ -106,24 +106,27 @@
   button.ghost{background:#fff;border:1px solid var(--line);color:#6b637d;font-weight:600}
   button.ghost:hover{border-color:#d9d2ea;background:#fbfaff}
   .hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-  /* 段位横幅背景：只挂在 #profile 这张卡片上，其它 .card 不受影响。
-     图案直接画在卡片自身的 background 层，文字浮在上面；
-     用浅色衬底 + 极淡蒙层保证 POTENTIAL/名字可读，但不再把花纹糊掉。 */
+  /* 玩家档案与搭档共用一个切角面板，尺寸随卡片宽度变化。 */
   #profile{
-    background-image:url("off/dan_light.webp");
-    background-size:100% 100%;background-repeat:no-repeat;background-position:center;
-    background-color:#fbFAFD;
-    position:relative;overflow:hidden;isolation:isolate}
-  #profile::before{
-    content:"";position:absolute;inset:0;z-index:-1;
-    background:linear-gradient(90deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.52) 42%,rgba(255,255,255,.30) 100%);
-    pointer-events:none}
-  html[data-theme=dark] #profile{
-    background-image:url("off/dan_dark.webp");
-    background-color:#1b1727}
-  html[data-theme=dark] #profile::before{
-    background:linear-gradient(90deg,rgba(20,16,30,.25) 0%,rgba(20,16,30,.52) 45%,rgba(20,16,30,.30) 100%)}
-  html[data-theme=dark] #profile .pempty{color:#cdbcf5}
+    --paper:#fffdff;--edge:#cdbbe4;--soft:#786690;--glow:#d6bbfc;
+    --cut:polygon(0 22px,22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px));
+    container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;
+    padding:0;border:0;border-radius:0;clip-path:var(--cut);background:var(--edge)}
+  #profile:before,#profile:after{content:"";position:absolute;inset:1px;clip-path:var(--cut);z-index:-3;background:var(--paper)}
+  #profile:after{background:url(off/tower.webp) center 38%/cover;opacity:.24;z-index:-2}
+  html[data-theme=dark] #profile{--paper:#201b30;--edge:#71608e;--soft:#c8b6e3;--glow:#7757b1}
+  html[data-theme=dark] #profile:after{opacity:.09}
+  #profile .hero{z-index:1;position:relative;display:flex;flex-wrap:nowrap;gap:2cqw;align-items:center;padding:3cqw 4cqw}
+  #profile .who{min-width:0;flex:1;border-left:1px solid var(--edge);padding-left:2cqw}
+  #profile.has-partner .who{max-width:30cqw}
+  #profile .name,#cname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #profile .name{font-size:clamp(16px,3.45cqw,30px)}
+  #profile .code{font-size:clamp(10px,1.36cqw,13px);letter-spacing:.1em;color:var(--soft)}
+  #profile .rating{margin-left:auto;text-align:center;color:var(--soft)}
+  #profile .num{font-size:clamp(23px,5.6cqw,50px);font-variant-numeric:tabular-nums}
+  #profile .lbl{color:inherit;font-size:clamp(8px,1.23cqw,12px)}
+  #profile .rating:after{content:"──── ◇ ────";display:block;color:var(--soft);font-size:10px;opacity:.6;margin-top:4px}
+  #pempty:not(:empty){padding:0 5cqw 18px;color:var(--soft);font-weight:600}
   /* 角色头像：菱形裁切 + 官方描边 + 右下角档位菱形（和成绩图口径一致） */
   .avatar{position:relative;width:84px;height:84px;flex:none;overflow:visible}
   .avatar .dwrap{display:contents}
@@ -155,26 +158,52 @@
       background:linear-gradient(100deg,#8b5cf6,#d3459a);
       -webkit-background-clip:text;background-clip:text;color:transparent}
   .rating .lbl{font-size:10px;color:var(--dim);letter-spacing:.24em;margin-top:4px;font-weight:700}
-  #partner{position:relative;overflow:hidden}
-  #partner .plbl{font-size:11px;color:var(--dim);letter-spacing:.2em;font-weight:700;
-    font-family:"PingFangSC",monospace}
-  #partner .pbody{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:8px;overflow:hidden}
-  #partner .pinfo{flex:1;min-width:0}
-  #partner .pname{font-size:30px;font-weight:700;letter-spacing:.01em;line-height:1.15}
-  #partner .plv{font-size:14px;font-weight:700;color:var(--purple);font-family:"PingFangSC",monospace;margin-top:4px}
-  #partner .pstats{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px}
-  #partner .pstats span{font-size:10px;color:var(--dim2);letter-spacing:.12em;font-weight:700;
-    font-family:"PingFangSC",monospace}
-  #partner .pstats b{display:block;font-size:22px;color:var(--txt);font-family:"PingFangSC",monospace;
-    margin-top:2px}
-  #partner .partimg{width:118px;height:118px;max-width:118px;max-height:118px;
-    object-fit:contain;object-position:center bottom;flex:none;align-self:center;display:block}
-  #partner .partimg:not([src]),#partner .partimg[src=""]{display:none}
-  @media(max-width:640px){
-    #partner .pname{font-size:22px}
-    #partner .pstats{gap:14px}
-    #partner .pstats b{font-size:17px}
-    #partner .partimg{width:104px}
+  #profile .avatar{width:12cqw;height:12cqw;max-width:108px;max-height:108px}
+  #profile .avatar img{width:100%;height:100%;max-width:none;max-height:none}
+  #profile .avatar .dchar{width:82%;height:82%}
+  #profile .avatar.empty{display:grid;place-items:center;color:white;font-size:24px}
+  #profile .avatar.empty:after{content:"✧"}
+  #profile .avatar.empty img{display:none}
+  #partner{padding:0 0 3.2cqw 5cqw}
+  #partner .plbl{font-size:clamp(10px,1.4cqw,13px);letter-spacing:.19em;color:var(--soft);font-weight:700}
+  #partner .plbl:before{content:"◇　"}
+  #partner .plbl:after{content:"";display:inline-block;background:var(--edge);width:6cqw;height:1px;vertical-align:middle;margin-left:1em}
+  #partner .pinfo{position:relative;max-width:36cqw}
+  #partner .plbl{position:relative}
+  #profile.has-partner #partner:after{mask-image:linear-gradient(90deg,transparent,#000 17%,#000 62%,transparent 94%)}
+  html[data-theme=dark] #prating{background-image:linear-gradient(110deg,#c299ff,#f58ccd)}
+  #partner .identity{display:flex;align-items:center;gap:1.6cqw;margin:1cqw 0 2.6cqw}
+  #cname{font-size:clamp(21px,4cqw,36px);line-height:1.3;font-weight:700}
+  #clv{flex:none;padding:.15em 1.1em;font-size:clamp(12px,1.8cqw,17px);font-weight:700;color:white;
+    background:linear-gradient(110deg,#8050cc,#ad74d8);clip-path:polygon(14% 0,100% 0,86% 100%,0 100%)}
+  #partner .pstats:not([hidden]){display:flex}
+  #partner .pstats div{padding:0 1.6cqw;border-left:1px solid var(--edge)}
+  #partner .pstats div:first-child{padding-left:0;border:0}
+  #partner .pstats span{display:block;font-size:clamp(9px,1.2cqw,12px);letter-spacing:.06em;font-weight:700;color:var(--soft)}
+  #partner .pstats b{display:block;font-size:clamp(17px,2.8cqw,26px);line-height:1.35}
+  #partner:before,#partner:after{content:"";z-index:-2;position:absolute;border-radius:50%;pointer-events:none}
+  #partner:before{width:42cqw;height:42cqw;left:41%;top:3%;border:1px solid var(--edge);box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--edge),0 0 32px var(--glow)}
+  #partner:after{width:76%;height:38%;left:30%;top:31%;transform:rotate(-17deg);border:2px solid var(--paper);box-shadow:0 0 7px var(--glow),inset 0 0 6px var(--glow)}
+  #cimg{position:absolute;z-index:-1;top:1%;left:var(--cx,63%);transform:translateX(-50%);
+    width:var(--cw,60cqw);height:var(--ch,76cqw);object-fit:contain;object-position:center top;pointer-events:none;
+    mask-image:linear-gradient(90deg,transparent 13%,#000 38%,#000 76%,transparent),radial-gradient(ellipse 25% 23% at 99% 4%,transparent 52%,black),radial-gradient(ellipse 30% 25% at 8% 8%,transparent 60%,black);
+    mask-composite:intersect,intersect}
+  #cimg:not([src]){display:none}
+  @container (max-width:620px){
+    #profile .hero{padding:16px 4cqw}
+    #profile .code{overflow-wrap:anywhere}
+    #profile.has-partner .who{max-width:51cqw}
+    #profile .code{letter-spacing:0;font-size:9px}
+    #profile .rating:after,#partner .plbl:after{display:none}
+    #partner{padding:14px 0 18px 5cqw}
+    #partner .pinfo{max-width:44cqw}
+    #partner .plbl{font-size:9px;letter-spacing:.08em}
+    #partner .identity{flex-wrap:wrap;gap:5px;margin:7px 0 16px}
+    #partner .pstats{width:max-content;background:color-mix(in srgb,var(--paper) 86%,transparent);padding:5px 7px;border-radius:6px}
+    #partner .pstats span{font-size:8px;letter-spacing:0}
+    #cimg{top:70px;mask-composite:add;left:75%;width:70cqw;height:94cqw;mask-image:linear-gradient(90deg,transparent,black 27%)}
+    #partner:before{top:32%;left:49%;width:54cqw;height:54cqw}
+    #partner:after{top:50%}
   }
   h2{font-size:12px;letter-spacing:.16em;color:var(--dim);margin:0 0 10px;font-weight:700;
      display:flex;justify-content:space-between;align-items:baseline}
@@ -343,7 +372,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   <div id="profile" class="card hide">
     <div class="hero">
       <div class="avatar empty" id="pavatar">
-        <img class="dborder" src="<img class="dborder" src="off/char_icon_border.png" alt="" onerror="this.style.visibility='hidden'">
+        <img class="dborder" src="off/char_icon_border.png" alt="" onerror="this.style.visibility='hidden'">
         <img class="dchar" id="pavatarimg" alt="">
         <span id="pavatarrk" style="display:none">
           <img class="drankimg" src="" alt="" id="pavatarrkimg">
@@ -360,14 +389,11 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       </div>
     </div>
     <div class="pempty" id="pempty"></div>
-  </div>
-
-  <div id="partner" class="card hide">
-    <div class="plbl">CURRENT PARTNER</div>
-    <div class="pbody">
+    <div id="partner" class="hide">
+      <div class="plbl">CURRENT PARTNER</div>
       <div class="pinfo">
-        <div class="pname" id="cname">—</div>
-        <div class="plv" id="clv"></div>
+        <div class="identity"><div class="pname" id="cname">—</div>
+        <div class="plv" id="clv"></div></div>
         <div class="pstats">
           <div><span>FRAGMENT</span><b id="cfrag">—</b></div>
           <div><span>PROGRESS</span><b id="cprog">—</b></div>
@@ -821,34 +847,43 @@ function load(){
   });
 }
 
-/* 「当前搭档」：/user/me 里 value.character 是当前搭档 id，
-   在 character_stats[] 里找它，拿显示名 / 等级 / 三项数值 / 立绘哈希。
-   立绘是 https://arcaea.xd.cn/webassets/profile/<profile_image>.png */
+// 只使用本地原版立绘，切换账号时先清空旧搭档。
 function paintPartner(v){
-  var cid = v && v.character;
-  if (cid == null){ paintAvatar(null, numOr0(v && v.rating) / 1000); return; }
-  var stats = v.character_stats || [];
-  var st = null;
-  for (var i = 0; i < stats.length; i++){
-    if (stats[i] && String(stats[i].character_id) === String(cid)){ st = stats[i]; break; }
-  }
-  if (!st){ paintAvatar(cid, numOr0(v && v.rating) / 1000); return; }
-  var dn = st.display_name || {};
-  $('#cname').textContent = dn['zh-Hans'] || dn.en || st.name || ('#' + cid);
-  $('#clv').textContent = 'Lv.' + (st.level || 0);
-  $('#cfrag').textContent = (st.frag || 0).toFixed(1);
-  $('#cprog').textContent = (st.prog || 0).toFixed(1);
-  $('#cover').textContent = (st.overdrive || 0).toFixed(1);
-  var img = $('#cimg');
-  img.onerror = function(){ this.removeAttribute('src'); };
+  var profile=$('#profile'), img=$('#cimg'), ci=ARC_TPL.charInfo(v);
+  $('#pempty').textContent='';
+  $('#pname').title=$('#pname').textContent;
+  profile.classList.remove('has-partner');
+  $('#partner').classList.add('hide');
   img.removeAttribute('src');
-  ARC_TPL.partnerImage({me:v}).then(function(pic){
-    if(pic && LAST.me===v)img.src=pic.src;
-  });
-  img.alt = dn.en || st.name || 'partner';
+  paintAvatar(ci ? String(ci.id)+(ci.capped?'u':'') : null,numOr0(v && v.rating)/1000);
+  if(!ci)return;
+  var st=(v.character_stats||[]).find(function(s){return s && String(s.character_id)===String(ci.id);});
+  $('#cname').title=$('#cname').textContent=ci.name;
+  $('#clv').textContent=st?'Lv.'+ci.level:'';
+  $('#clv').hidden=!st;
+  $('#partner .pstats').hidden=!st;
+  $('#cfrag').textContent=numOr0(ci.frag).toFixed(1);
+  $('#cprog').textContent=numOr0(ci.prog).toFixed(1);
+  $('#cover').textContent=numOr0(ci.over).toFixed(1);
   $('#partner').classList.remove('hide');
-  /* 同步个人信息卡的头像：跟着当前搭档，档位用账号 ptt */
-  paintAvatar(cid, numOr0(v.rating) / 1000);   /* rating 是千分制（12145 → 12.145） */
+  profile.classList.add('has-partner');
+  img.alt=ci.name;
+  var key=String(ci.id)+(ci.capped?'u':'');
+  var layout=({'0u':[58,60,64],'1u':[66,62,75],'6':[64,62,73]})[key]||[63,60,76];
+  img.style.setProperty('--cx',layout[0]+'%');
+  img.style.setProperty('--cw',layout[1]+'cqw');
+  img.style.setProperty('--ch',layout[2]+'cqw');
+  img.onerror=function(){
+    if(this.dataset.fallback){
+      this.removeAttribute('src');
+      this.onerror=null;
+    }else{
+      this.dataset.fallback='1';
+      this.src='off/chars/'+ci.id+'.webp';
+    }
+  };
+  img.dataset.fallback=ci.capped?'':'1';
+  img.src=ARC_TPL.charSrc(ci);
 }
 function numOr0(x){ var n = parseFloat(x); return isFinite(n) ? n : 0; }
 
@@ -869,7 +904,9 @@ function paintAvatar(cid, ptt){
     /* 个人信息卡：按当前搭档 id 取 APK 解出的官方头像 off/char_<id>_mini.webp，
        没有的（新角色/未知 id）退回站点剪影 off/user_avatar.webp */
     img.onerror = function(){
-      if (this.getAttribute('src') !== 'off/user_avatar.webp'){
+      if (/u$/.test(cid) && this.getAttribute('src') === 'off/char_'+cid+'_mini.webp'){
+        this.src='off/char_'+cid.slice(0,-1)+'_mini.webp';
+      } else if (this.getAttribute('src') !== 'off/user_avatar.webp'){
         this.src = 'off/user_avatar.webp';
       } else {
         this.style.visibility = 'hidden';
@@ -1162,7 +1199,6 @@ $('#calc').onclick = calcOnly;
       var pe = $('#pempty');
       if (pe && !pe.innerHTML.trim()){
         pe.className = 'pempty';
-        pe.style.cssText = 'padding:8px 2px;color:#5b3d94;font-size:14px;line-height:1.7;font-weight:600';
         pe.innerHTML = '还没有提取到数据喵。<br>回到工具页点「开始提取」，提取完这里会自动带上成绩和曲绘';
       }
       paintAvatar(null, 0);      // 没数据时头像回到占位态
