@@ -112,7 +112,7 @@
   .cap{display:flex;align-items:center;justify-content:space-between;gap:14px;
     flex-wrap:wrap;margin-top:12px}
   .cap .meta-row{margin:0;flex:1;min-width:0}
-  .cap .acts{display:flex;gap:8px;flex-shrink:0}
+  .cap .acts{display:flex;gap:8px;flex-wrap:wrap;max-width:100%}
   .cap .acts button{padding:8px 16px;font-size:13px}
   .cap .acts button[disabled]{opacity:.4}
   .thumb{display:block;width:100%;height:auto}
@@ -164,6 +164,22 @@
   @media (max-width:640px){
     .songs{grid-template-columns:1fr;max-height:360px}
   }
+
+  .pagehead{height:clamp(155px,16vw,220px)}
+  .hex{height:116px;bottom:-24px}
+  .hex b{font-size:26px}
+  .wrap{margin-top:28px}
+  .wrap h1{display:none}
+  .filters select{min-width:0;max-width:100%;width:230px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);color:var(--txt)}
+  .filters #q{min-width:0;font-size:15px}
+  .songs{grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));max-height:310px}
+  .song{display:grid;grid-template-columns:44px minmax(0,1fr);gap:3px 10px}
+  .song .jk{grid-row:span 2}
+  .song .dbs{flex-wrap:wrap;gap:5px}
+  .song button.db{min-height:30px;border:0;padding:4px 7px;font-size:11px;box-shadow:none}
+  .song button.db:hover:not(:disabled){filter:brightness(1.14)}
+  #viewerCard{scroll-margin-top:12px}
+  @media(max-width:640px){.filters #q{flex-basis:100%;font-size:16px}.filters select{flex:1;width:0}.wrap{margin-top:18px}.songs{max-height:275px}}
 </style>
 </head>
 
@@ -179,38 +195,38 @@
 
 <div class="wrap">
   <h1><span class="en">Chart<span class="dot">◆</span></span><span class="cn">谱面展示</span></h1>
-  <div class="sub">选曲目 → 选难度 → 生成谱面大图 · 数据来自本地缓存/在线谱面库</div>
+  <div class="sub">点击难度直接查看谱面，或按回车打开首条结果。点击曲名默认查看 Future。</div>
 
   <div class="card">
-    <div class="sec"><h2>曲包 <span class="cnt" id="packCnt"></span></h2></div>
-    <div class="chips" id="packChips"></div>
     <div class="filters">
-      <input id="q" type="search" placeholder="搜索曲名 / 曲师…" autocomplete="off">
+      <input id="q" type="search" aria-label="搜索曲目" placeholder="搜曲名、曲师、曲包或 ID" autocomplete="off">
+      <select id="packSelect" aria-label="选择曲包"><option value="all">全部曲包</option></select>
+      <button class="ghost" id="resetFilters">重置</button>
     </div>
     <div class="sec"><h2>曲目 <span class="cnt" id="songCnt"></span></h2>
       <span class="note" style="margin:0">灰色 = 暂无谱面</span></div>
     <div class="songs" id="songs"><div class="note">正在加载曲库…</div></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="viewerCard">
     <div class="sec"><h2 id="curTitle">谱面</h2><span class="cnt" id="curSub"></span></div>
     <div class="viewer" id="diffBar"></div>
     <div class="stage" id="stage">
-      <div class="ph"><b>还没有选择谱面</b>在上方挑一首曲子，再选难度，就会在这里出图</div>
+      <div class="ph"><b>还没有选择谱面</b>点击曲名或难度即可查看</div>
     </div>
     <div class="cap">
       <div class="meta-row" id="metaRow"></div>
       <div class="acts">
         <button id="dlBtn" disabled>导出图片</button>
         <button id="openBtn" class="ghost" disabled>新窗口打开</button>
-        <button id="goBtn" class="go">确定</button>
+        <button id="goBtn" class="go" disabled>重新加载</button>
         <button id="affSrcBtn" class="ghost" title="配置在线谱面的拉取地址">谱面源设置</button>
       </div>
     </div>
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.1.0</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.1.1</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -247,30 +263,31 @@
       if (sa !== sb) return sa < sb ? -1 : 1;
       return (PACKS[a].en || '') < (PACKS[b].en || '') ? -1 : 1;
     });
-    var html = '<span class="chip on" data-p="all">全部<span class="n" id="nAll">' + ALL.filter(function(s){ return s.has; }).length + '</span></span>';
-    ids.forEach(function(pid){
-      var n = dc[pid] || 0;
-      var p = PACKS[pid];
-      var nm = (p.zh && p.zh !== p.en) ? (p.zh + ' ' + p.en) : (p.en || p.zh || pid);
-      html += '<span class="chip' + (n ? '' : ' dim') + '" data-p="' + esc(pid) + '" title="' + esc(p.en || '') + '">'
-            + esc(nm) + (n ? '<span class="n">' + n + '</span>' : '') + '</span>';
+    var select = $('#packSelect');
+    select.replaceChildren(new Option('全部曲包（' + ids.length + '）','all'));
+    ids.forEach(function(id){
+      
+      var p=PACKS[id], parent=PACKS[id.split('_append_')[0]];
+      var title=[p.zh,p.en].filter(Boolean).join(' ');
+      if (parent && parent!==p) title=(parent.en||parent.zh)+' · '+title;
+      select.add(new Option(title+' ('+(dc[id]||0)+')',id));
     });
-    $('#packChips').innerHTML = html;
-    $('#packCnt').textContent = Object.keys(dc).length + ' 个曲包有谱面';
+    select.value=PACK;
   }
 
-  function match(s){
-    if (PACK !== 'all' && s.set !== PACK) return false;
-    if (Q){
-      var hay = (s.title + ' ' + s.artist + ' ' + (PACKS[s.set] ? (PACKS[s.set].en + ' ' + PACKS[s.set].zh) : '')).toLowerCase();
-      if (hay.indexOf(Q) < 0) return false;
-    }
-    return true;
+  function key(text){
+    return String(text||'').normalize('NFKC').toLowerCase().replace(/[\s._'’!：:・-]+/g,'');
   }
-
   function renderSongs(){
-    var list = ALL.filter(match);
-    $('#songCnt').textContent = list.length + ' 首';
+    var list=ALL.filter(function(s){
+      return (PACK==='all'||PACK===s.set) && (!Q||s.search.includes(Q));
+    });
+    if(Q){
+      function score(s){return s.titleKey===Q||key(s.id)===Q?0:s.titleKey.startsWith(Q)?1:s.titleKey.includes(Q)?2:3;}
+      list.sort(function(a,b){return score(a)-score(b);});
+    }
+    $('#songCnt').textContent=list.length+' 首';
+    $('#songs').scrollTop=0;
     if (!list.length){
       $('#songs').innerHTML = '<div class="note">没有符合条件的曲目，换个关键词试试喵。</div>';
       return;
@@ -281,7 +298,10 @@
       ['0','1','2','3','4'].forEach(function(k){
         var r = s.diffs[k];
         if (r == null) return;
-        dbs += '<span class="db ' + (s.has && s.files[k] ? DIFF_CLS[k] : 'off') + '">' + esc(r) + '</span>';
+        var ok=s.has && s.files[k];
+        dbs += '<button type="button" data-d="'+k+'" class="db '+(ok?DIFF_CLS[k]:'off')+'" '+
+          (ok?'':'disabled ')+'aria-label="'+esc(s.title+' '+DIFF_NAME[k]+' '+r)+'">'+
+          DIFF_CLS[k].toUpperCase()+' '+esc(r)+'</button>';
       });
       html += '<div class="song' + (s.has ? '' : ' no') + (CUR && CUR.id === s.id ? ' on' : '') + '" data-id="' + esc(s.id) + '">'
             + '<img class="jk" loading="lazy" src="jackets/' + esc(s.id) + '.webp" alt=""'
@@ -427,17 +447,8 @@
       if (stale()) return;
       setBusy(false);
       setHead({ title: s.title, sub: DIFF_NAME[d] + ' ' + (s.diffs[d] || '') });
-      var im = new Image();
-      im.alt = '';
-      im.decoding = 'async';
-      im.onload = function(){
-        if (stale()) return;
-        if (ZOOM_INST && typeof ZOOM_INST.destroy === 'function'){
-          try { ZOOM_INST.destroy(); } catch (e) {}
-        }
-        ZOOM_INST = ChartZoom.mount($('#stage'), im, im.naturalWidth, im.naturalHeight, { dark: false });
-      };
-      im.src = url;
+      img.alt = s.title+' '+DIFF_NAME[d];
+      ZOOM_INST = ChartZoom.mount($('#stage'), img, img.naturalWidth, img.naturalHeight, { dark: false });
       IMG_URL = url;
       IMG_NAME = (s.title || s.id) + ' - ' + DIFF_NAME[d] + '.png';
       $('#dlBtn').disabled = false;
@@ -502,7 +513,7 @@
             + '<span style="font-size:11.5px;opacity:.7">曲目 ' + esc(s.id) + ' · 难度 ' + d + '</span>';
       } else if (RENDER_ERR.indexOf('连不上') >= 0 || RENDER_ERR.indexOf('网络') >= 0){
         msg = '<b>谱面源连不上</b>按源顺序试过 GitHub 直连、jsDelivr、ghproxy、statically，全都没回。<br>'
-            + '检查一下网络 / 代理，稍后再点「确定」。<br>'
+            + '检查一下网络 / 代理，稍后再点「重新加载」。<br>'
             + '<span style="font-size:11.5px;opacity:.7">' + esc(RENDER_ERR) + '</span>';
       } else {
         msg = '<b>渲染失败了喵</b>' + esc(RENDER_ERR || '渲染器报错') + '<br>'
@@ -514,89 +525,62 @@
       $('#dlBtn').disabled = true;
       $('#openBtn').disabled = true;
     }
-    img.src = url;
+    if (!isLocal() && window.ChartOnline) finishFail();
+    else img.src = url;
   }
 
-  // 选中曲目：只记录 + 刷新按钮状态，不渲染。渲染要用户点「确定」
-  function pick(id){
-    var s = null;
-    for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { s = ALL[i]; break; }
-    if (!s) return;
-    CUR = s;
-    DIFF = -1;
-    var ks = Object.keys(s.files).filter(function(k){ return s.files[k]; });
-    if (ks.length) DIFF = Number(ks[ks.length - 1]);
-    renderSongs();
-    renderDiffs(s);
-    setHead({ title: s.title, sub: '' });
-    $('#metaRow').innerHTML = '';
-    IMG_URL = ''; IMG_NAME = '';
-    $('#dlBtn').disabled = true;
-    $('#openBtn').disabled = true;
-    refreshGo();
-    if (DIFF < 0){
-      stage({ title: s.title, sub: '' },
-        '<div class="ph"><b>暂无谱面</b>这首歌还没下载到谱面文件，<br>先在游戏里玩一次再来试试喵</div>');
-    } else {
-      stage({ title: s.title, sub: '' },
-        '<div class="ph"><b>已选好《' + esc(s.title) + '》</b>难度选 ' + DIFF_NAME[DIFF]
-        + '，点右下角「确定」开始渲染</div>');
-    }
-  }
-
-  // 「确定」按钮的可用状态：没选曲或没难度就置灰
   function refreshGo(){
-    var btn = $('#goBtn');
-    if (!btn) return;
-    btn.disabled = !CUR || DIFF < 0 || BUSY;
+    $('#goBtn').disabled=!CUR || DIFF<0 || BUSY;
   }
-
-  document.getElementById('packChips').addEventListener('click', function(e){
-    var t = e.target.closest('.chip');
-    if (!t || t.classList.contains('dim')) return;
-    [].forEach.call(this.querySelectorAll('.chip'), function(c){ c.classList.remove('on'); });
-    t.classList.add('on');
-    PACK = t.getAttribute('data-p');
-    renderSongs();
-  });
-
-  document.getElementById('songs').addEventListener('click', function(e){
-    var t = e.target.closest('.song');
-    if (!t) return;
-    pick(t.getAttribute('data-id'));
-  });
-
-  document.getElementById('diffBar').addEventListener('click', function(e){
-    var t = e.target.closest('.diffbtn');
-    if (!t || t.disabled) return;
-    DIFF = Number(t.getAttribute('data-d'));
-    renderDiffs(CUR);
-    setHead({ title: CUR ? CUR.title : '谱面', sub: '' });
-    IMG_URL = ''; IMG_NAME = '';
-    $('#dlBtn').disabled = true;
-    $('#openBtn').disabled = true;
-    refreshGo();
-    if (CUR){
-      stage({ title: CUR.title, sub: '' },
-        '<div class="ph"><b>' + esc(CUR.title) + '</b>难度选 ' + DIFF_NAME[DIFF]
-        + '，点右下角「确定」开始渲染</div>');
-    }
-  });
-
-  // 「确定」：用户确认后才真正请求渲染
-  var GO_BTN = document.getElementById('goBtn');
-  if (GO_BTN) GO_BTN.addEventListener('click', function(){
-    if (!CUR || DIFF < 0) return;
+  function pick(id,difficulty){
+    var song=ALL.find(function(s){return s.id===id;});
+    if(!song || !song.has) return;
+    var d=difficulty==null ? [2,4,3,1,0].find(function(k){return song.files[k];}) : Number(difficulty);
+    if(!song.files[d])return;
+    if(CUR===song && DIFF===d && BUSY)return;
+    ++REQ_SEQ;
+    if(ZOOM_INST && ZOOM_INST.destroy) ZOOM_INST.destroy();
+    ZOOM_INST=null;
+    // Isolate any pending online renderer from the next result.
+    var old=$('#stage');
+    old.replaceWith(old.cloneNode(false));
+    CUR=song; DIFF=d; BUSY=false;
+    $('#songs').querySelectorAll('.song.on').forEach(function(el){el.classList.remove('on');});
+    var row=$('#songs').querySelector('[data-id="'+CSS.escape(id)+'"]');
+    if(row)row.classList.add('on');
+    renderDiffs(song);
+    $('#metaRow').replaceChildren();
+    IMG_URL='';IMG_NAME='';
+    $('#dlBtn').disabled=$('#openBtn').disabled=true;
     doRender();
-    refreshGo();
+    $('#viewerCard').scrollIntoView({block:'start'});
+  }
+  $('#songs').addEventListener('click',function(e){
+    var row=e.target.closest('.song'), button=e.target.closest('[data-d]');
+    if(row && !(button && button.disabled))pick(row.dataset.id,button?button.dataset.d:null);
   });
-
-  var qt = null;
-  document.getElementById('q').addEventListener('input', function(){
-    var v = this.value.trim().toLowerCase();
+  $('#diffBar').addEventListener('click',function(e){
+    var btn=e.target.closest('.diffbtn');
+    if(btn && !btn.disabled && CUR)pick(CUR.id,btn.dataset.d);
+  });
+  $('#goBtn').onclick=function(){if(CUR)pick(CUR.id,DIFF);};
+  var qt;
+  function filter(){
     clearTimeout(qt);
-    qt = setTimeout(function(){ Q = v; renderSongs(); }, 120);
-  });
+    Q=key($('#q').value.trim()); PACK=$('#packSelect').value;
+    renderSongs();
+  }
+  $('#packSelect').onchange=filter;
+  $('#resetFilters').onclick=function(){
+    $('#q').value='';$('#packSelect').value='all';filter();$('#q').focus();
+  };
+  $('#q').oninput=function(){clearTimeout(qt);qt=setTimeout(filter,90);};
+  $('#q').onkeydown=function(e){
+    if(e.key!=='Enter'||e.isComposing)return;
+    e.preventDefault();filter();
+    var first=$('#songs').querySelector('.song:not(.no)');
+    if(first){this.blur();pick(first.dataset.id);}
+  };
 
   // 兼容两种数据格式：
   //   ① songs-index.json（首屏用，字段短：i/n/a/p/d）
@@ -613,12 +597,19 @@
 
   function build(songs){
     ALL = songs.map(normSong);
+    ALL.forEach(function(s){
+      if(!PACKS[s.set]){
+        PACKS[s.set]={zh:s.set==='single'?'单曲':s.set||'未分类',en:'',section:'other'};
+      }
+      var p=PACKS[s.set];
+      s.titleKey=key(s.title);
+      s.search=[s.title,s.artist,s.id,p.en,p.zh,PACKS[s.set.split('_append_')[0]]?.en].map(key).join('|');
+    });
     buildPacks();
-    renderSongs();
-    $('#songCnt').textContent = ALL.length + ' 首';
+    filter();
   }
 
-  // 首屏先拉精简索引（约 66KB），立刻能点；完整数据按需再补
+  // 完整曲库不可用时再读取精简索引
   // 把紧凑数组 [id,title,artist,set,[d0..d4]] 转成完整对象
   function fromCompact(a){
     var out = [];
@@ -644,28 +635,24 @@
           for (var kk in d.p){ pk[kk] = { en: d.p[kk][0], zh: d.p[kk][1], section: d.p[kk][2] }; }
           PACKS = pk;
           build(fromCompact(d.s));
-          if (d.v){ var v = document.getElementById('verTag'); if (v) v.textContent = 'v' + d.v; }
         } else {
           PACKS = d.packs || PACKS;
           build(d.songs || []);
-          if (d.ver){ var v2 = document.getElementById('verTag'); if (v2) v2.textContent = 'v' + d.ver; }
         }
-        // 不自动选曲、不自动渲染：等用户挑好曲目和难度再点「确定」
         refreshGo();
       });
   }
 
-  // ① 先拉精简索引；② 失败再退回完整 songs.json
-  loadIndex().catch(function(){
-    return fetch('songs.json?x=' + Date.now())
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        PACKS = d.packs || PACKS;
-        build(d.songs || []);
-        if (d.ver){ var v = document.getElementById('verTag'); if (v) v.textContent = 'v' + d.ver; }
-        refreshGo();
-      });
-  })
+  // 完整曲库保留加号难度、谱师和实际可用谱面。
+  fetch('songs.json',{cache:'no-cache'})
+    .then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
+    .then(function(data){
+      if(!data.songs || !data.songs.length)throw Error('曲库为空');
+      PACKS=data.packs||PACKS;
+      build(data.songs);
+      refreshGo();
+    })
+    .catch(loadIndex)
     .catch(function(e){
       document.getElementById('songs').innerHTML =
         '<div class="note">曲库加载失败了喵：' + esc(String(e && e.message || e)) + '</div>';
