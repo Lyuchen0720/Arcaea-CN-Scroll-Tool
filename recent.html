@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="image" href="off/hero_s.webp" fetchpriority="high">
+<link rel="preload" as="image" href="off/tower.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ArcaeaCN查分站 · 最近成绩</title>
   <link rel="icon" type="image/png" href="favicon.png">
@@ -160,13 +160,14 @@ function paintTheme(){
 }
 try { document.documentElement.setAttribute('data-theme', localStorage.getItem('arcaea_theme') === 'dark' ? 'dark' : 'light'); } catch(e){}
 </script>
+<link rel="stylesheet" href="off/arc-theme.css">
 </head>
 <body>
 <div class="pagehead">
-  <img class="pageheadbg" src="off/hero_s.webp" alt="" fetchpriority="high" decoding="async">
-  <div class="pageheadnav">
-    <img class="pageheadlogo" src="off/logo.png" alt="ARCAEA">
-    <ul><li><a href="about.html">成绩查询</a></li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li class="on">最近</li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+  
+  <div class="arc-bar">
+    <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
+    <ul class="arc-tabs"><li><a href="about.html">成绩查询</a></li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li class="on" aria-current="page">最近</li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
   </div>
   <div class="hex"><b>最近成绩</b><small>RECENT SCORES</small></div>
 </div>
@@ -799,7 +800,7 @@ async function exportImage(){
   const ink='#332841',white='#fff';
   function label(value,x,y,size,color=ink,align='center',weight=600,width=1100){
     c.fillStyle=color; c.textAlign=align; c.textBaseline='middle';
-    c.font=weight+' '+size+'px Exo,"Segoe UI",sans-serif';
+    c.font=weight+' '+size+'px "Open Sans","Noto Sans SC",sans-serif';
     c.fillText(String(value),x,y,width);
   }
   function fit(img,x,y,w,h){
@@ -816,7 +817,7 @@ async function exportImage(){
   }
   function number(value,x,y,size,color=white){
     c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
-    c.font=size+'px GeosansLight,Exo,sans-serif';c.fillText(value,x,y);
+    c.font=size+'px "Open Sans","Noto Sans SC",sans-serif';c.fillText(value,x,y);
   }
   try {
     const online=location.hostname.endsWith('github.io');
@@ -827,7 +828,7 @@ async function exportImage(){
       asset('off/chars/24.webp'),asset('off/char_24_mini.webp'),
       !online && r.id==='arcahv' ? asset('off/recent/arcahv.jpg').then(img=>img||loadImg(recentJacketSrc(r.id))) : loadImg(recentJacketSrc(r.id)),
       asset(DIF_SRC[diff]),asset(GRADE_SRC[grade]),metadata,clearReady[cm.k],
-      ...['400 32px Exo','600 32px Exo','400 96px GeosansLight'].map(font=>document.fonts.load(font).catch(()=>null))
+      ...['400 32px "Open Sans"','600 32px "Open Sans"','400 96px "Open Sans"'].map(font=>document.fonts.load(font).catch(()=>null))
     ]);
     if(![bg,banner,pure,far,lost,back,mid,partner].every(Boolean))throw Error('Missing result artwork');
     const rank=info?.diffs?.[diff]??(Math.floor(constCC(r.cc))||'—');

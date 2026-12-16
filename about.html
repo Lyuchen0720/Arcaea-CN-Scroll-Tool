@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="image" href="off/hero_s.webp" fetchpriority="high">
+<link rel="preload" as="image" href="off/tower.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ArcaeaCN查分站 · 成绩查询</title>
   <link rel="icon" type="image/png" href="favicon.png">
@@ -252,6 +252,7 @@ a.lnk:hover{background:var(--purple);color:#fff;border-color:var(--purple);trans
 html[data-theme=dark] a.lnk{background:#241d36;border-color:#332a4a}
 html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 </style>
+<link rel="stylesheet" href="off/arc-theme.css">
 </head>
 <body>
 <div class="bgphoto"></div>
@@ -272,10 +273,10 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 </svg></div>
 
 <div class="pagehead">
-  <img class="pageheadbg" src="off/hero_s.webp" alt="" fetchpriority="high" decoding="async">
-  <div class="pageheadnav">
-    <img class="pageheadlogo" src="off/logo.png" alt="ARCAEA">
-    <ul><li class="on">成绩查询</li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li><a href="recent.html">最近</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+  
+  <div class="arc-bar">
+    <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
+    <ul class="arc-tabs"><li class="on" aria-current="page">成绩查询</li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li><a href="recent.html">最近</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
   </div>
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
@@ -951,7 +952,7 @@ function drawJacket(c, im, x, y, s){
     c.fillStyle = 'rgba(255,255,255,.07)';
     c.fillRect(x, y, s, s);
     c.fillStyle = 'rgba(255,255,255,.28)';
-    c.font = '22px sans-serif';
+    c.font = '22px "Open Sans","Noto Sans SC",sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText('♫', x + s / 2, y + s / 2 + 1);
@@ -966,7 +967,7 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
   var H = (mid._h || 66);
 
   // 名次
-  c.font = '700 14px "PingFangSC",monospace';
+  c.font = '700 14px "Open Sans","Noto Sans SC",sans-serif';
   c.textAlign = 'right';
   c.textBaseline = 'middle';
   c.fillStyle = rank <= 3 ? '#f472b6' : 'rgba(255,255,255,.30)';
@@ -986,7 +987,7 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
   var tw = w - (tx - x) - scW - 22;
 
   // 定数 [10.7]
-  c.font = '700 13px "PingFangSC","Microsoft YaHei",monospace';
+  c.font = '700 13px "Open Sans","Noto Sans SC",sans-serif';
   var ccTxt = '[' + (r.cc == null || r.cc === '' ? '-' : String(r.cc)) + ']';
   c.textBaseline = 'top'; c.textAlign = 'left';
   c.fillStyle = 'rgba(196,181,253,.85)';
@@ -994,13 +995,13 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
   var cw2 = c.measureText(ccTxt).width;
 
   // 歌名
-  c.font = '600 17px "Microsoft YaHei","Segoe UI",sans-serif';
+  c.font = '600 17px "Open Sans","Noto Sans SC",sans-serif';
   c.fillStyle = '#ece7ff';
   var mx = tx + cw2 + 7;
   c.fillText(clipText(c, title, tx + tw - mx), mx, y + 8);
 
   // 第二行：难度 + 判定
-  c.font = '12px "Microsoft YaHei",sans-serif';
+  c.font = '12px "Open Sans","Noto Sans SC",sans-serif';
   c.fillStyle = 'rgba(255,255,255,.40)';
   c.fillText(diff, tx, y + 32);
   var dx = tx + c.measureText(diff).width + 10;
@@ -1036,12 +1037,12 @@ function drawSongRow(c, x, y, w, r, rank, im, sm, opt){
   // 分数
   c.textAlign = 'right';
   c.textBaseline = 'top';
-  c.font = '600 18px "PingFangSC","Segoe UI",monospace';
+  c.font = '600 18px "Open Sans","Noto Sans SC",sans-serif';
   c.fillStyle = '#ffffff';
   c.fillText(fmt(r.score), x + w - 10, y + 8);
 
   // 潜力
-  c.font = '600 14px "PingFangSC",monospace';
+  c.font = '600 14px "Open Sans","Noto Sans SC",sans-serif';
   c.fillStyle = '#c4b5fd';
   c.fillText(r.pot.toFixed(3), x + w - 10, y + 31);
 
