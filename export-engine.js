@@ -1,3 +1,627 @@
+// 共用计算放在现有热更新脚本中，离线使用无需额外请求。
+var ArcPTT = (function(){
+  // ArcHelper 7.3.1, Aziteee/ArcHelper app/src/main/assets/arc_charts.json
+  // blob 17b4dfdaa25f3f9341fe5f20b6be8c8f063380e6。国际服参考值，非国服实测。
+  const reference = {
+    "sayonarahatsukoi": {"PST":1.5,"PRS":4.5,"FTR":7,"ETR":8.5},
+    "lostcivilization": {"PST":4,"PRS":7,"FTR":9.2,"BYD":9.8},
+    "goodtek": {"PST":4,"PRS":6.5,"FTR":9.3,"BYD":9.8},
+    "viyella": {"PST":3.5,"PRS":6,"FTR":8.7},
+    "rise": {"PST":2.5,"PRS":4,"FTR":7.8},
+    "lucifer": {"PST":3.5,"PRS":5.5,"FTR":8.2},
+    "fairytale": {"PST":1,"PRS":3.5,"FTR":7,"BYD":9.5},
+    "hearditsaid": {"PST":3.5,"PRS":6,"FTR":8.1},
+    "babaroque": {"PST":3,"PRS":6.5,"FTR":8.5},
+    "memoryfactory": {"PST":2.5,"PRS":5.5,"FTR":8.9},
+    "snowwhite": {"PST":2.5,"PRS":5,"FTR":8.4,"BYD":9.7},
+    "relentless": {"PST":4.5,"PRS":6.5,"FTR":8},
+    "shadesoflight": {"PST":3,"PRS":6,"FTR":8.3,"BYD":9.1},
+    "vexaria": {"PST":2.5,"PRS":5,"FTR":7,"BYD":9},
+    "essenceoftwilight": {"PST":4.5,"PRS":7,"FTR":9.1},
+    "qualia": {"PST":4.5,"PRS":7,"FTR":9.1,"BYD":9.8},
+    "pragmatism": {"PST":4.5,"PRS":8.6,"FTR":10.1,"BYD":11.2},
+    "sheriruth": {"PST":5.5,"PRS":7.5,"FTR":10},
+    "lumia": {"PST":2.5,"PRS":5.5,"FTR":8.4,"BYD":9.5},
+    "dement": {"PST":3.5,"PRS":6,"FTR":7.8,"BYD":9.9},
+    "dandelion": {"PST":2.5,"PRS":6,"FTR":8.5},
+    "anokumene": {"PST":2.5,"PRS":6.5,"FTR":9.2,"BYD":9.9},
+    "infinityheaven": {"PST":1.5,"PRS":5.5,"FTR":7.8,"BYD":9.6},
+    "partyvinyl": {"PST":4,"PRS":7.8,"FTR":9.4,"BYD":10.3},
+    "flashback": {"PST":2,"PRS":5,"FTR":8.9},
+    "flyburg": {"PST":3,"PRS":6,"FTR":9},
+    "nirvluce": {"PST":2.5,"PRS":7,"FTR":10.2},
+    "paradise": {"PST":1,"PRS":4,"FTR":7.8},
+    "brandnewworld": {"PST":2,"PRS":4,"FTR":7.8},
+    "dataerror": {"PST":3,"PRS":7,"FTR":9.5},
+    "crosssoul": {"PST":4,"PRS":7,"FTR":9.4},
+    "yourvoiceso": {"PST":3.5,"PRS":6.5,"FTR":9.4},
+    "chronostasis": {"PST":3.5,"PRS":7.5,"FTR":8.9},
+    "kanagawa": {"PST":1,"PRS":5.5,"FTR":9,"BYD":9.8},
+    "moonlightofsandcastle": {"PST":1.5,"PRS":5,"FTR":7.8},
+    "reconstruction": {"PST":2.5,"PRS":6,"FTR":8.4},
+    "evoltex": {"PST":2,"PRS":7,"FTR":8.9},
+    "oracle": {"PST":3,"PRS":5.5,"FTR":9.3},
+    "aterlbus": {"PST":4,"PRS":7.5,"FTR":10.2},
+    "clotho": {"PST":2,"PRS":5,"FTR":7.8,"ETR":8.8},
+    "impurebird": {"PST":2,"PRS":5.5,"FTR":9.4},
+    "ignotus": {"PST":3.5,"PRS":6.5,"FTR":9.3,"BYD":9.9},
+    "lethaeus": {"PST":3.5,"PRS":6.5,"FTR":9.7},
+    "romancewars": {"PST":1,"PRS":4,"FTR":7.8},
+    "blossoms": {"PST":1,"PRS":4,"FTR":7},
+    "moonheart": {"PST":2.5,"PRS":5.5,"FTR":8.4,"BYD":9.7},
+    "genesis": {"PST":2,"PRS":5.5,"FTR":8.2},
+    "harutopia": {"PST":1,"PRS":4.5,"FTR":8.5},
+    "auxesia": {"PST":3.5,"PRS":6.5,"FTR":9.3},
+    "rabbitintheblackroom": {"PST":2.5,"PRS":5.5,"FTR":8.4},
+    "modelista": {"PST":3.5,"PRS":7.5,"FTR":9.9},
+    "soundwitch": {"PST":3.5,"PRS":6.5,"FTR":9.8},
+    "trappola": {"PST":3,"PRS":6,"FTR":9.9,"BYD":10.6},
+    "iconoclast": {"PST":4,"PRS":7,"FTR":9.1},
+    "conflict": {"PST":4.5,"PRS":7.5,"FTR":10.2},
+    "axiumcrisis": {"PST":5.5,"PRS":8.5,"FTR":10.6,"BYD":11.3},
+    "grievouslady": {"PST":6.5,"PRS":9.3,"FTR":11.1},
+    "dreaminattraction": {"PST":4.5,"PRS":7,"FTR":9.4},
+    "redandblue": {"PST":4,"PRS":7.8,"FTR":9.4,"BYD":10.2},
+    "onelastdrive": {"PST":2.5,"PRS":5.5,"FTR":8.2},
+    "surrender": {"PST":3,"PRS":6.5,"FTR":8.8},
+    "yozakurafubuki": {"PST":4.5,"PRS":7,"FTR":9.4},
+    "cyanine": {"PST":4,"PRS":7.8,"FTR":10.6},
+    "dreamgoeson": {"PST":1.5,"PRS":5,"FTR":7.8},
+    "journey": {"PST":3,"PRS":6,"FTR":9.1},
+    "specta": {"PST":3.5,"PRS":6.5,"FTR":9.4},
+    "quon": {"PST":4,"PRS":6.5,"FTR":9.6},
+    "syro": {"PST":3.5,"PRS":6.5,"FTR":9.3},
+    "reinvent": {"PST":2.5,"PRS":6.5,"FTR":8.5},
+    "silentrush": {"PST":2.5,"PRS":5,"FTR":8.6},
+    "singularity": {"PST":4.5,"PRS":7.8,"FTR":10.5,"BYD":10.4},
+    "memoryforest": {"PST":3.5,"PRS":6,"FTR":9.8},
+    "strongholds": {"PST":2.5,"PRS":5,"FTR":9.2},
+    "nexttoyou": {"PST":4.5,"PRS":7,"FTR":8.8,"BYD":9.6},
+    "metallicpunisher": {"PST":3,"PRS":7,"FTR":10.3},
+    "blaster": {"PST":4,"PRS":7,"FTR":9.3},
+    "guardina": {"PST":4,"PRS":8,"FTR":10.4},
+    "carminescythe": {"PST":4,"PRS":7.8,"FTR":9.6},
+    "bethere": {"PST":4,"PRS":7.5,"FTR":9.4,"BYD":10.5},
+    "cyberneciacatharsis": {"PST":4,"PRS":7,"FTR":9.5,"BYD":9.8},
+    "callmyname": {"PST":3.5,"PRS":6,"FTR":8.7},
+    "inkarusi": {"PST":2,"PRS":4,"FTR":7.8,"BYD":9.4},
+    "mazenine": {"PST":3,"PRS":3.5,"FTR":8.9},
+    "themessage": {"PST":3,"PRS":6.5,"FTR":9.7},
+    "sulfur": {"PST":4,"PRS":6,"FTR":9.7},
+    "halcyon": {"PST":5.5,"PRS":8.2,"FTR":10.5},
+    "etherstrike": {"PST":5.5,"PRS":8.3,"FTR":10.3},
+    "fractureray": {"PST":6,"PRS":9.5,"FTR":11.1},
+    "suomi": {"PST":2,"PRS":5,"FTR":7.8,"ETR":8.9},
+    "bookmaker": {"PST":4.5,"PRS":6.5,"FTR":8.3,"BYD":10},
+    "darakunosono": {"PST":2,"PRS":7,"FTR":9.5},
+    "dropdead": {"PST":1.5,"PRS":9.5,"FTR":9.1,"BYD":10.5},
+    "fallensquare": {"PST":3,"PRS":7.5,"FTR":9.7},
+    "nhelv": {"PST":3,"PRS":6.5,"FTR":9.9,"BYD":10.9},
+    "espebranch": {"PST":3.5,"PRS":6,"FTR":9.6},
+    "purgatorium": {"PST":2.5,"PRS":6,"FTR":8.4,"BYD":9.6},
+    "hikari": {"PST":2.5,"PRS":6,"FTR":8.1},
+    "stager": {"PST":3,"PRS":6.5,"FTR":9.5},
+    "hallofmirrors": {"PST":3,"PRS":5.5,"FTR":8.2},
+    "linearaccelerator": {"PST":2.5,"PRS":6.5,"FTR":9.8},
+    "tiferet": {"PST":4.5,"PRS":7.8,"FTR":10.3},
+    "alexandrite": {"PST":4.5,"PRS":7.5,"FTR":10},
+    "rugie": {"PST":3,"PRS":6,"FTR":9.2},
+    "astraltale": {"PST":4.5,"PRS":7,"FTR":9.6},
+    "phantasia": {"PST":4,"PRS":5.5,"FTR":9.2},
+    "empireofwinter": {"PST":3.5,"PRS":6.5,"FTR":9.1},
+    "merlin": {"PST":3,"PRS":5.5,"FTR":8.9,"BYD":9.4},
+    "dxfullmetal": {"PST":3,"PRS":6,"FTR":9.7},
+    "omakeno": {"PST":3,"PRS":6.5,"FTR":9.5,"BYD":10.3},
+    "scarletlance": {"PST":4,"PRS":7,"FTR":10},
+    "ouroboros": {"PST":4.5,"PRS":7.5,"FTR":10.7},
+    "libertas": {"PST":3.5,"PRS":5.5,"FTR":9.2,"BYD":10.5},
+    "solitarydream": {"PST":4,"PRS":7,"FTR":8.8},
+    "antithese": {"PST":2,"PRS":5,"FTR":8.8,"BYD":9.6},
+    "corruption": {"PST":3,"PRS":6.5,"FTR":9.8},
+    "blackterritory": {"PST":3,"PRS":7.5,"FTR":9.8},
+    "viciousheroism": {"PST":4,"PRS":7.5,"FTR":10,"BYD":11.2},
+    "cyaegha": {"PST":5.5,"PRS":8.4,"FTR":10.7},
+    "revixy": {"PST":3,"PRS":7,"FTR":9.1},
+    "grimheart": {"PST":2.5,"PRS":5,"FTR":8.7},
+    "vector": {"PST":3,"PRS":7,"FTR":9.4},
+    "supernova": {"PST":3,"PRS":6,"FTR":9.7},
+    "dottodot": {"PST":3,"PRS":6,"FTR":8.3},
+    "garakuta": {"PST":4.5,"PRS":6.5,"FTR":10.4},
+    "ikazuchi": {"PST":3.5,"PRS":7.5,"FTR":10.3},
+    "worldvanquisher": {"PST":2.5,"PRS":5.5,"FTR":10.7},
+    "dreadnought": {"PST":4,"PRS":7,"FTR":9.7},
+    "particlearts": {},
+    "vindication": {"PST":4,"PRS":6.5,"FTR":9.6},
+    "heavensdoor": {"PST":4.5,"PRS":7.5,"FTR":9.9,"BYD":10.8},
+    "ringedgenesis": {"PST":5.5,"PRS":8.4,"FTR":10.8},
+    "chelsea": {"PST":3,"PRS":6,"FTR":8.9},
+    "aiueoon": {"PST":3.5,"PRS":6.5,"FTR":9.4},
+    "melodyoflove": {"PST":3.5,"PRS":7.5,"FTR":9.6},
+    "tiemedowngently": {"PST":3,"PRS":5.5,"FTR":8.3},
+    "valhallazero": {"PST":4.5,"PRS":7.5,"FTR":10.2},
+    "mirzam": {"PST":4,"PRS":7.5,"FTR":9.9},
+    "diode": {"PST":2.5,"PRS":5.5,"FTR":8.1},
+    "freefall": {"PST":4,"PRS":7,"FTR":8.6,"BYD":9.8},
+    "gloryroad": {"PST":4.5,"PRS":7,"FTR":10.5},
+    "monochromeprincess": {"PST":4.5,"PRS":7.8,"FTR":9.7},
+    "heavenlycaress": {"PST":3.5,"PRS":7.5,"FTR":9.8,"BYD":10.9},
+    "senkyou": {"PST":3,"PRS":5.5,"FTR":8.7},
+    "filament": {"PST":4.5,"PRS":7.8,"FTR":9.7},
+    "avantraze": {"PST":3.5,"PRS":6.5,"FTR":9.6},
+    "battlenoone": {"PST":3.5,"PRS":6.5,"FTR":9.7},
+    "laqryma": {"PST":3.5,"PRS":6.5,"FTR":9.1,"BYD":10},
+    "einherjar": {"PST":4,"PRS":7,"FTR":9.8,"BYD":10.9},
+    "izana": {"PST":5,"PRS":8.3,"FTR":10.3},
+    "saikyostronger": {"PST":5.5,"PRS":9.4,"FTR":11},
+    "worldexecuteme": {"PST":3.5,"PRS":5,"FTR":8},
+    "blrink": {"PST":3.5,"PRS":7.8,"FTR":9.7},
+    "oblivia": {"PST":3.5,"PRS":5,"FTR":8.3,"BYD":9.7},
+    "amygdata": {"PST":4,"PRS":7.5,"FTR":9.7},
+    "corpssansorganes": {"PST":4.5,"PRS":7.8,"FTR":10.6},
+    "equilibrium": {"PST":3.5,"PRS":6.5,"FTR":9.4},
+    "antagonism": {"PST":4.5,"PRS":7.8,"FTR":9.9},
+    "lostdesire": {"PST":4,"PRS":7.8,"FTR":9.8},
+    "dantalion": {"PST":5,"PRS":8.2,"FTR":10.8},
+    "ifi": {"PST":5.5,"PRS":9.2,"FTR":11.1},
+    "tempestissimo": {"PST":7,"PRS":9.5,"FTR":10.7,"BYD":11.7},
+    "arcahv": {"PST":4.5,"PRS":7.8,"FTR":9.9},
+    "altale": {"PST":2.5,"PRS":5.5,"FTR":9.8,"BYD":10},
+    "givemeanightmare": {"PST":3.5,"PRS":5.5,"FTR":8.9},
+    "blacklotus": {"PST":3,"PRS":6.5,"FTR":9.7},
+    "gekka": {"PST":4,"PRS":6.5,"FTR":8.6},
+    "vividtheory": {"PST":2,"PRS":5,"FTR":8.8},
+    "onefr": {"PST":2.5,"PRS":6.5,"FTR":8.2},
+    "scarletcage": {"PST":4,"PRS":7.5,"FTR":9.8},
+    "faintlight": {"PST":3,"PRS":6,"FTR":9.1},
+    "feelssoright": {"PST":3.5,"PRS":6.5,"FTR":9.3},
+    "teriqma": {"PST":3,"PRS":6.5,"FTR":9.4,"BYD":9.7},
+    "mahoroba": {"PST":3,"PRS":6.5,"FTR":9.5},
+    "badtek": {"PST":4,"PRS":7,"FTR":9.7},
+    "maliciousmischance": {"PST":4,"PRS":7.8,"FTR":10.2},
+    "gothiveofra": {"PST":3,"PRS":6.5,"FTR":9.8},
+    "buchigireberserker": {"PST":5,"PRS":8.6,"FTR":10.8},
+    "galaxyfriends": {"PST":3.5,"PRS":6,"FTR":9.9},
+    "crossover": {"PST":4,"PRS":6.5,"FTR":9.4},
+    "xeraphinite": {"PST":3,"PRS":7.5,"FTR":9.8},
+    "lapis": {"PST":2,"PRS":6,"FTR":9.4},
+    "xanatos": {"PST":4,"PRS":7.5,"FTR":10},
+    "purpleverse": {"PST":4,"PRS":7.5,"FTR":9.6,"BYD":10.6},
+    "alicealamode": {"PST":2.5,"PRS":6.5,"FTR":9.2},
+    "eccentrictale": {"PST":2,"PRS":5.5,"FTR":8.4,"BYD":9.9},
+    "alicessuitcase": {"PST":3.5,"PRS":6,"FTR":9.1},
+    "jump": {"PST":4,"PRS":6,"FTR":9},
+    "felis": {"PST":4,"PRS":7.5,"FTR":10.4},
+    "besideyou": {"PST":2.5,"PRS":6,"FTR":8.7},
+    "heartjackin": {"PST":3,"PRS":5.5,"FTR":9.7},
+    "toaliceliddell": {"PST":4,"PRS":7.5,"FTR":10.3},
+    "lazyaddiction": {"PST":2.5,"PRS":6,"FTR":9.6},
+    "dazzlehop": {"PST":3.5,"PRS":6.5,"FTR":9.7},
+    "viyellastears": {"PST":4,"PRS":7.8,"FTR":10.3},
+    "omegafour": {"PST":3.5,"PRS":7.8,"FTR":10.8},
+    "aprilshowers": {"PST":2,"PRS":5.5,"FTR":8.6},
+    "seventhsense": {"PST":3,"PRS":7.8,"FTR":9.9},
+    "oshamascramble": {"PST":3.5,"PRS":6.5,"FTR":10},
+    "amazingmightyyyy": {"PST":4.5,"PRS":7.8,"FTR":10.7},
+    "climax": {"PST":4.5,"PRS":7.8,"FTR":10.4},
+    "lastcelebration": {"PST":3.5,"PRS":6.5,"FTR":10.4},
+    "gou": {"PST":5.5,"PRS":8.5,"FTR":10.9},
+    "glow": {"PST":4,"PRS":7.5,"FTR":9.3},
+    "attraqtia": {"PST":4,"PRS":8.3,"FTR":10.6},
+    "enchantedlove": {"PST":2,"PRS":4.5,"FTR":8.6},
+    "take": {"PST":3,"PRS":6.5,"FTR":10},
+    "gimmedablood": {"PST":3.5,"PRS":7.5,"FTR":10.5},
+    "bassline": {"PST":3,"PRS":6.5,"FTR":9.3},
+    "lifeispiano": {"PST":3.5,"PRS":6,"FTR":9.1},
+    "paperwitch": {"PST":2,"PRS":5,"FTR":8.7},
+    "crystalgravity": {"PST":3.5,"PRS":6.5,"FTR":9.4},
+    "farawaylight": {"PST":4.5,"PRS":7.8,"FTR":9.8},
+    "loschen": {"PST":3.5,"PRS":7,"FTR":10.2},
+    "aegleseeker": {"PST":5.5,"PRS":9.1,"FTR":11.2},
+    "coastalhighway": {"PST":3,"PRS":6,"FTR":9.1},
+    "odysseia": {"PST":4,"PRS":7.8,"FTR":9.5},
+    "overwhelm": {"PST":5,"PRS":8.5,"FTR":10.6},
+    "vandalism": {"PST":3.5,"PRS":7,"FTR":9.7},
+    "turbocharger": {"PST":2.5,"PRS":6,"FTR":9},
+    "theultimacy": {"PST":3,"PRS":7,"FTR":9.8},
+    "rekkaresonance": {"PST":5,"PRS":8.9,"FTR":10.7},
+    "kyogenkigo": {"PST":3.5,"PRS":6.5,"FTR":9.3,"BYD":9.9},
+    "hivemind": {"PST":4,"PRS":8.6,"FTR":10},
+    "seclusion": {"PST":4,"PRS":7.5,"FTR":10.6},
+    "smallcloud": {"PST":3,"PRS":6.5,"FTR":9.3,"BYD":10.3},
+    "alterale": {"PST":3,"PRS":6,"FTR":9.7},
+    "divinelight": {"PST":4.5,"PRS":7.8,"FTR":10.8},
+    "mazymetroplex": {"PST":3,"PRS":7.8,"FTR":9.8},
+    "quonwacca": {"PST":2.5,"PRS":6,"FTR":8.7,"BYD":10.2},
+    "withu": {"PST":2.5,"PRS":6.5,"FTR":9.4},
+    "genocider": {"PST":4.5,"PRS":8.9,"FTR":10.8},
+    "letyoudivermx": {"PST":3,"PRS":6.5,"FTR":9.4},
+    "sheriruthrmx": {"PST":4,"PRS":7.8,"FTR":10.5},
+    "eveninginscarlet": {"PST":4,"PRS":7,"FTR":9.5},
+    "bluecomet": {"PST":3.5,"PRS":5,"FTR":8.2},
+    "energysynergymatrix": {"PST":3.5,"PRS":7,"FTR":9.6,"BYD":10.3},
+    "gengaozo": {"PST":4,"PRS":8.1,"FTR":10.1},
+    "goldenslaughterer": {"PST":4,"PRS":6.5,"FTR":9.7},
+    "lastendconductor": {"PST":3.5,"PRS":7.5,"FTR":9.4,"BYD":10.2},
+    "redolentshape": {"PST":4.5,"PRS":7.5,"FTR":10.2},
+    "cosmica": {"PST":2.5,"PRS":5,"FTR":8.8},
+    "ascent": {"PST":3,"PRS":6,"FTR":9.8},
+    "livefastdieyoung": {"PST":4.5,"PRS":8.5,"FTR":10.6},
+    "summerfireworks": {"PST":3,"PRS":6.5,"FTR":9.9},
+    "firstsnow": {"PST":2.5,"PRS":4.5,"FTR":7.8},
+    "bluerose": {"PST":2,"PRS":6,"FTR":9.1},
+    "blockedlibrary": {"PST":3.5,"PRS":6.5,"FTR":9.3},
+    "neokosmo": {"PST":4,"PRS":7.8,"FTR":9.7},
+    "lightningscrew": {"PST":4.5,"PRS":7.8,"FTR":10.5},
+    "lightsofmuse": {"PST":2.5,"PRS":6,"FTR":8.9},
+    "finalstep": {"PST":3.5,"PRS":6.5,"FTR":9.4},
+    "akinokagerou": {"PST":3.5,"PRS":7,"FTR":9.8},
+    "medusa": {"PST":4.5,"PRS":7,"FTR":10.1},
+    "init": {"PST":4,"PRS":7.5,"FTR":9.8},
+    "internetoverdose": {"PST":3,"PRS":6.5,"FTR":8.4},
+    "sakurafubuki": {"PST":3.5,"PRS":6.5,"FTR":9.4},
+    "nulctrl": {"PST":3,"PRS":7.5,"FTR":9.5},
+    "macromod": {"PST":4,"PRS":7.8,"FTR":9.8},
+    "neowings": {"PST":4,"PRS":7.5,"FTR":10.2},
+    "kissinglucifer": {"PST":4.5,"PRS":7.8,"FTR":10.4},
+    "avril": {"PST":3,"PRS":6,"FTR":8.3},
+    "aurgelmir": {"PST":4.5,"PRS":8.5,"FTR":10.5},
+    "headbonkache": {"PST":4,"PRS":7,"FTR":9.4},
+    "ddd": {"PST":2.5,"PRS":6.5,"FTR":8.5},
+    "prism": {"PST":2,"PRS":5,"FTR":8},
+    "protoflicker": {"PST":3,"PRS":7,"FTR":9.8},
+    "stasis": {"PST":4.5,"PRS":7,"FTR":10.8},
+    "picopicotranslation": {"PST":2,"PRS":6,"FTR":9.4},
+    "nekonote": {"PST":3,"PRS":6,"FTR":9.2},
+    "mu": {"PST":3.5,"PRS":7.5,"FTR":9.7},
+    "sanskia": {"PST":3.5,"PRS":6,"FTR":8.3},
+    "altair": {"PST":2.5,"PRS":6,"FTR":8.5},
+    "mukishitsu": {"PST":4,"PRS":6.5,"FTR":9.4},
+    "trapcrow": {"PST":4.5,"PRS":7.8,"FTR":9.9},
+    "pupa": {"PST":4,"PRS":7.8,"FTR":10.4},
+    "defection": {"PST":3.5,"PRS":6.5,"FTR":9.8},
+    "infinitestrife": {"PST":4,"PRS":7.5,"FTR":9.9,"BYD":10.9},
+    "worldender": {"PST":4,"PRS":7.8,"FTR":10,"BYD":11.1},
+    "pentiment": {"PST":7,"PRS":8.7,"FTR":10.4,"BYD":11.5},
+    "arcanaeden": {"PST":5.5,"PRS":8.7,"FTR":10.5,"BYD":11.6},
+    "testify": {"PST":7.8,"PRS":9.4,"FTR":10.9,"BYD":12},
+    "lovelessdress": {"PST":3.5,"PRS":6.5,"FTR":9.7},
+    "last": {"PST":4,"PRS":7,"FTR":9,"BYD":9.6},
+    "lasteternity": {"BYD":9.7},
+    "callimakarma": {"PST":3.5,"PRS":7.5,"FTR":9.8},
+    "kokoro": {"PST":1,"PRS":5,"FTR":9.6},
+    "aidrew": {"PST":3.5,"PRS":6.5,"FTR":9.8},
+    "fluffyflash": {"PST":3.5,"PRS":6.5,"FTR":9.8},
+    "goodbyemerry": {"PST":4.5,"PRS":7.5,"FTR":10.6},
+    "lamia": {"PST":5,"PRS":8.5,"FTR":11},
+    "freemyself": {"PST":4.5,"PRS":7.5,"FTR":10},
+    "cocorocosmetic": {"PST":3,"PRS":7,"FTR":9.2},
+    "capella": {"PST":4.5,"PRS":7.8,"FTR":10.2},
+    "dialnote": {"PST":3,"PRS":6,"FTR":8.8},
+    "tsukinimurakumo": {"PST":3,"PRS":6,"FTR":8.7},
+    "mantis": {"PST":3,"PRS":7,"FTR":9.4},
+    "worldfragments": {"PST":3.5,"PRS":7,"FTR":9.8},
+    "astrawalkthrough": {"PST":4.5,"PRS":7.8,"FTR":9.9},
+    "chronicle": {"PST":5,"PRS":8.9,"FTR":10.5},
+    "nullapophenia": {"PST":4.5,"PRS":8.8,"FTR":10.7},
+    "crimsonthrone": {"PST":4,"PRS":8,"FTR":10.6},
+    "manicjeer": {"PST":4,"PRS":7.8,"FTR":10.6},
+    "hiirogekka": {"PST":3.5,"PRS":6.5,"FTR":10.3},
+    "letsrock": {"PST":3,"PRS":7,"FTR":9.7},
+    "cycles": {"PST":2,"PRS":5,"FTR":8.8},
+    "maxrage": {"PST":3.5,"PRS":6.5,"FTR":9.9},
+    "infinity": {"PST":4.5,"PRS":7.8,"FTR":10.6},
+    "temptation": {"PST":5,"PRS":8.2,"FTR":10.9},
+    "primitivelights": {"PST":5.5,"PRS":8.8,"FTR":10.8},
+    "cosmopop": {"PST":2.5,"PRS":6,"FTR":8.8},
+    "impact": {"PST":3.5,"PRS":7.8,"FTR":9.6,"BYD":10.4},
+    "genesischunithm": {"PST":4,"PRS":7,"FTR":9.8},
+    "trrricksters": {"PST":4.5,"PRS":7.5,"FTR":10.1},
+    "spidersthread": {"PST":4.5,"PRS":7.8,"FTR":10.8},
+    "lostemotion": {"PST":3.5,"PRS":7,"FTR":9.3},
+    "gimmick": {"PST":2.5,"PRS":6.5,"FTR":9.5},
+    "thesurvivor": {"PST":3.5,"PRS":6.5,"FTR":9.9},
+    "newyorkbackraise": {"PST":4.5,"PRS":7,"FTR":9.9},
+    "galacticlove": {"PST":3,"PRS":6.5,"FTR":9},
+    "lawlesspoint": {"PST":3,"PRS":6,"FTR":9},
+    "lostintheabyss": {"PST":3.5,"PRS":6.5,"FTR":9.7},
+    "hybris": {"PST":4.5,"PRS":7.8,"FTR":9.8},
+    "tothemilkyway": {"PST":5,"PRS":8.9,"FTR":10.4},
+    "internetyamero": {"PST":4.5,"PRS":7.8,"FTR":10},
+    "bulletwaiting": {"PST":2.5,"PRS":4.5,"FTR":8.1},
+    "devillicsphere": {"PST":4,"PRS":7.8,"FTR":9.9},
+    "lucidtraveler": {"PST":4.5,"PRS":8.9,"FTR":10.5},
+    "chaos": {"PST":5.5,"PRS":7.5,"FTR":10.9},
+    "usedtobe": {"PST":4,"PRS":6.5,"FTR":9.2},
+    "ultimatetaste": {"PST":3.5,"PRS":6.5,"FTR":9.9},
+    "syuten": {"PST":2,"PRS":5,"FTR":8.5},
+    "drg": {"PST":3.5,"PRS":7,"FTR":9.4},
+    "nnglooms": {"PST":4,"PRS":7.8,"FTR":10.3},
+    "ii": {"PST":5,"PRS":8.9,"FTR":10.8},
+    "magnolia": {"PST":4.5,"PRS":7.8,"FTR":10.2},
+    "sacrifice": {"PST":3.5,"PRS":7.5,"FTR":9.7},
+    "rgb": {"PST":4,"PRS":7.8,"FTR":9.8},
+    "waitfordawn": {"PST":2.5,"PRS":7.8,"FTR":8.7},
+    "ravenspride": {"PST":3,"PRS":7,"FTR":9.4},
+    "riseoftheworld": {"PST":4.5,"PRS":8.1,"FTR":10.5},
+    "unknownlevels": {"PST":4,"PRS":8.1,"FTR":10.6},
+    "abstrusedilemma": {"PST":5.5,"PRS":8.9,"FTR":11.3},
+    "matenrou": {"PST":3.5,"PRS":6.5,"FTR":9.8},
+    "tothefurthestdream": {"PST":4.5,"PRS":8.5,"FTR":9.8},
+    "remindthesouls": {"PST":3.5,"PRS":7,"FTR":9.6},
+    "dynitikos": {"PST":4,"PRS":7.5,"FTR":9.5},
+    "amekagura": {"PST":4,"PRS":7.5,"FTR":9.9},
+    "bbkkbkk": {"PST":4.5,"PRS":7,"FTR":9.7},
+    "primevaltexture": {"PST":3,"PRS":7.5,"FTR":9},
+    "technicolour": {"PST":3.5,"PRS":7,"FTR":9.8},
+    "logos": {"PST":4,"PRS":7.8,"FTR":10.2},
+    "egoeimi": {"PST":5.5,"PRS":8.6,"FTR":10.5},
+    "arghena": {"PST":7.5,"PRS":9.6,"FTR":11.3},
+    "fantasy": {"PST":3,"PRS":7,"FTR":9.4},
+    "transientspace": {"PST":2.5,"PRS":7,"FTR":9.5},
+    "namelesspassion": {"PST":3,"PRS":7,"FTR":9.8},
+    "teravolt": {"PST":5,"PRS":8.9,"FTR":10.8},
+    "stratoliner": {"PST":3.5,"PRS":6.5,"FTR":9.6},
+    "ouverture": {"PST":2.5,"PRS":7.5,"FTR":9.8},
+    "xtreme": {"PST":4.5,"PRS":7.8,"FTR":10.5},
+    "edenwacca": {"PST":4.5,"PRS":8.2,"FTR":10.5},
+    "metamysteria": {"PST":5,"PRS":7.8,"FTR":10.8},
+    "aloneandlorn": {"PST":3,"PRS":6.5,"FTR":9.6},
+    "wishuponasnow": {"PST":4.5,"PRS":7.5,"FTR":10.5},
+    "overdrive": {"PST":4,"PRS":7.5,"FTR":10.1},
+    "felys": {"PST":3,"PRS":6.5,"FTR":9.5},
+    "onandon": {"PST":3,"PRS":7,"FTR":9.5},
+    "lightmyway": {"PST":4.5,"PRS":7.5,"FTR":9.8},
+    "hotarubinoyuki": {"PST":3.5,"PRS":7,"FTR":9.7},
+    "theformula": {"PST":3,"PRS":6,"FTR":9.3},
+    "lunarossa": {"PST":3,"PRS":6,"FTR":9.7},
+    "jingle": {"PST":2.5,"PRS":5.5,"FTR":7.8,"ETR":9.5},
+    "innocence": {"PST":3,"PRS":6.5,"FTR":8.5,"ETR":9.7},
+    "ionostream": {"PST":3.5,"PRS":6,"FTR":8.7,"ETR":9.7},
+    "alephzero": {"PST":5.5,"PRS":8.8,"FTR":10.5},
+    "masqueradelegion": {"PST":3.5,"PRS":6.5,"FTR":10},
+    "kyorenromance": {"PST":4,"PRS":7.8,"FTR":10.7},
+    "qovat": {"PST":4.5,"PRS":8.2,"FTR":10.4},
+    "hellohell": {"PST":2.5,"PRS":5,"FTR":7.5,"ETR":9.3},
+    "ichirin": {"PST":2.5,"PRS":6.5,"FTR":9.5},
+    "awakeninruins": {"PST":3.5,"PRS":7.5,"FTR":9.7},
+    "morningloom": {"PST":3,"PRS":6.5,"FTR":8.8,"ETR":9.8},
+    "lethalvoltage": {"PST":4.5,"PRS":7.8,"FTR":10.4},
+    "mirinae": {"PST":4.5,"PRS":8.3,"FTR":10.4},
+    "ultradiaxon": {"PST":4.5,"PRS":8.5,"FTR":10.3},
+    "leaveallbehind": {"PST":2,"PRS":5.5,"FTR":9.2},
+    "distortedfate": {"PST":4.5,"PRS":7.8,"FTR":9.6,"ETR":10.8},
+    "floatingworld": {"PST":3,"PRS":7,"FTR":9.3},
+    "chromafill": {"PST":4,"PRS":7,"FTR":10},
+    "desive": {"PST":5,"PRS":8,"FTR":9.9,"ETR":10.8},
+    "epicurus": {"PST":2.5,"PRS":5.5,"FTR":7.5,"ETR":8.8},
+    "tasogare": {"PST":4.5,"PRS":7.8,"FTR":9.5,"ETR":10.5},
+    "oldschoolsalvage": {"PST":4,"PRS":7.8,"FTR":9.8},
+    "beautifuldreamer": {"PST":4,"PRS":7.8,"FTR":9.9},
+    "backtobasics": {"PST":5,"PRS":8.7,"FTR":10.6},
+    "stargateextreme": {"PST":4,"PRS":6,"FTR":9.3,"ETR":9.9},
+    "signof": {"PST":3,"PRS":6.5,"FTR":9.2},
+    "temptationgc": {"PST":4,"PRS":7.8,"FTR":9.8,"ETR":10.5},
+    "blackmind": {"PST":5,"PRS":8,"FTR":10.8},
+    "hypervision": {"PST":4.5,"PRS":7.5,"FTR":9.8},
+    "distortionhuman": {"PST":3,"PRS":6.5,"FTR":9.9},
+    "shrink": {"PST":3.5,"PRS":7,"FTR":9.8},
+    "invain": {"PST":3.5,"PRS":6.5,"FTR":9.5},
+    "hypnotize": {"PST":3.5,"PRS":7,"FTR":8.9,"ETR":9.9},
+    "ashenboundary": {"PST":4.5,"PRS":7.8,"FTR":9.9},
+    "judgement": {"PST":5.5,"PRS":8.6,"FTR":10.5},
+    "alterego": {"PST":6.5,"PRS":9.2,"FTR":10.5,"ETR":11.3},
+    "epitaxy": {"PST":3,"PRS":6,"FTR":8.6,"ETR":9.6},
+    "waltzforlorelei": {"PST":2.5,"PRS":5.5,"FTR":8.8,"ETR":9.8},
+    "dualdoom": {"PST":3.5,"PRS":6.5,"FTR":8.9,"ETR":10.3},
+    "invertedworld": {"PST":3,"PRS":7,"FTR":9.5,"ETR":10.7},
+    "mvurbd": {"PST":4.5,"PRS":7.8,"FTR":10.6},
+    "vulcanus": {"PST":5.5,"PRS":8.5,"FTR":10.9},
+    "rainofconflict": {"PST":5,"PRS":7.8,"FTR":9.5,"ETR":10.5},
+    "saintorsinner": {"PST":3,"PRS":6,"FTR":8.8,"BYD":10.4},
+    "hailstone": {"PST":3.5,"PRS":7,"FTR":9.7},
+    "furetemitai": {"PST":2.5,"PRS":6,"FTR":8.4,"ETR":9.4},
+    "gensounosatellite": {"PST":2.5,"PRS":6.5,"FTR":8.7,"ETR":10.1},
+    "prayer": {"PST":2.5,"PRS":5.5,"FTR":8.2,"ETR":9.1},
+    "crimsonquartz": {"PST":3,"PRS":6,"FTR":8.8,"ETR":9.8},
+    "thirdsun": {"PST":3.5,"PRS":7,"FTR":9.4,"ETR":10},
+    "spiritdauntless": {"PST":4.5,"PRS":7.8,"FTR":10.5},
+    "diesirae": {"PST":4.5,"PRS":7.5,"FTR":9.5,"ETR":10.6},
+    "astralexe": {"PST":3,"PRS":6,"FTR":9.5},
+    "liftoff": {"PST":3,"PRS":6.5,"FTR":8.2,"ETR":9.8},
+    "superambulance": {"PST":4.5,"PRS":7.5,"FTR":10.3},
+    "dontfightmusic": {"PST":4.5,"PRS":7.8,"FTR":9.3,"ETR":10.7},
+    "andrevivemelody": {"PST":5.5,"PRS":8.5,"FTR":10.9},
+    "swansong": {"PST":3,"PRS":7.5,"FTR":9.9},
+    "renegade": {"PST":4.5,"PRS":7.8,"FTR":9.6,"BYD":10.2},
+    "raysofremnant": {"PST":4.5,"PRS":7.5,"FTR":9.7,"BYD":10.4},
+    "breachoffaith": {"PST":5.5,"PRS":8.4,"FTR":10.3,"BYD":10.9},
+    "lamentrain": {"PST":6.5,"PRS":8.8,"FTR":10.6,"BYD":11.4},
+    "designant": {"PST":7.5,"PRS":9.6,"FTR":10.9,"BYD":11.9},
+    "astralquant": {"PST":5,"PRS":8.1,"FTR":10.6},
+    "ignition": {"PST":3.5,"PRS":6,"FTR":9.8},
+    "blazingair": {"PST":3.5,"PRS":6.5,"FTR":8.9,"ETR":10.1},
+    "eightem": {"PST":4.5,"PRS":7.8,"FTR":9.5,"ETR":10.3},
+    "daat": {"PST":5.5,"PRS":8.4,"FTR":10.9},
+    "breakbreak": {"PST":3.5,"PRS":6.5,"FTR":8.8,"ETR":10.3},
+    "straightintolights": {"PST":4,"PRS":7.5,"FTR":9.5,"ETR":10.5},
+    "virtus": {"PST":5.5,"PRS":8.6,"FTR":9.9,"ETR":10.9},
+    "yomibitoshirazu": {"PST":4.5,"PRS":8,"FTR":9.8},
+    "aethercrest": {"PST":6,"PRS":8.9,"FTR":10.6,"ETR":11.5},
+    "heartache": {"PST":1.5,"PRS":4.5,"FTR":7.5,"ETR":8.7},
+    "deathbyglamour": {"PST":2.5,"PRS":5,"FTR":7.8,"ETR":9.4},
+    "yourbestnightmare": {"PST":3.5,"PRS":6.5,"FTR":8.9,"BYD":10.2},
+    "lastgoodbye": {"PST":2.5,"PRS":6.5,"FTR":8.2,"ETR":9.7},
+    "megalovania": {"PST":4.5,"PRS":7.5,"FTR":9.5,"ETR":10.5},
+    "megalovaniarmx": {"PST":5.5,"PRS":8.4,"FTR":9.8,"ETR":10.9},
+    "placebobattler": {"PST":5.5,"PRS":8.3,"FTR":10.4},
+    "blackmirror": {"PST":3.5,"PRS":6.5,"FTR":8.6,"ETR":9.7},
+    "shinchoku": {"PST":3.5,"PRS":7.5,"FTR":8.8,"ETR":9.9},
+    "trpno": {"PST":4.5,"PRS":7.8,"FTR":10},
+    "tau": {"PST":4.5,"PRS":7.8,"FTR":9.7},
+    "dullblade": {"PST":4.5,"PRS":8,"FTR":10.5},
+    "wontbackdown": {"PST":3.5,"PRS":6.5,"FTR":9.8},
+    "dontdie": {"PST":3.5,"PRS":7,"FTR":9.4,"ETR":10.1},
+    "ladymadestar": {"PST":2.5,"PRS":6.5,"FTR":8.4,"ETR":9.2},
+    "endmoonlight": {"PST":3,"PRS":5.5,"FTR":9.5},
+    "uad": {"PST":3.5,"PRS":6.5,"FTR":8.7,"ETR":9.8},
+    "oblivion": {"PST":4,"PRS":7,"FTR":9.5,"ETR":10.1},
+    "nightmare": {"PST":4.5,"PRS":7.8,"FTR":9.8,"ETR":10.8},
+    "tictactoe": {"PST":3.5,"PRS":7.5,"FTR":8.8,"ETR":9.9},
+    "satisfaction": {"PST":3.5,"PRS":6.5,"FTR":8.5,"ETR":9.5},
+    "someday": {"PST":3,"PRS":6,"FTR":9.5},
+    "miles": {"PST":3.5,"PRS":6.5,"FTR":8.2,"ETR":9.8},
+    "iwantyou": {"PST":3,"PRS":5.5,"FTR":8.3,"ETR":9.4},
+    "syriana": {"PST":4.5,"PRS":7.5,"FTR":9.9},
+    "liar": {"PST":4.5,"PRS":7.8,"FTR":10},
+    "blythe": {"PST":3,"PRS":7.5,"FTR":9.4,"ETR":10.5},
+    "wereallgonnadie": {"PST":5.5,"PRS":8,"FTR":10.1,"ETR":10.9},
+    "dematerialized": {"PST":1.5,"PRS":4.5,"FTR":7.5,"ETR":8.3},
+    "seethelights": {"PST":3.5,"PRS":6.5,"FTR":8.6,"ETR":9.6},
+    "scarletlunar": {"PST":3.5,"PRS":7,"FTR":9.8},
+    "dualdependency": {"PST":4.5,"PRS":7.8,"FTR":9.5,"ETR":10.4},
+    "lilly": {"PST":5,"PRS":8.4,"FTR":9.9,"ETR":10.8},
+    "extradimensional": {"PST":6.5,"PRS":8.8,"FTR":10.6,"ETR":11.3},
+    "disintegration": {"PST":4,"PRS":6.5,"FTR":8.3,"ETR":9.8},
+    "factorder": {"PST":2.5,"PRS":6.5,"FTR":8.6,"ETR":9.6},
+    "incompleteone": {"PST":3.5,"PRS":7.5,"FTR":8.8,"ETR":9.9},
+    "chaosblast": {"PST":4.5,"PRS":7.8,"FTR":9.6,"ETR":10.5},
+    "welcomequeen": {"PST":5,"PRS":8.5,"FTR":10.1,"ETR":10.9},
+    "altergate": {"PST":5.5,"PRS":8.7,"FTR":10.7},
+    "acheron": {"PST":3.5,"PRS":7.5,"FTR":9.7},
+    "eternitybreak": {"PST":3.5,"PRS":7.5,"FTR":9.6,"ETR":10.4},
+    "rostpagegene": {"PST":5,"PRS":8.2,"FTR":10.3},
+    "violaillyria": {"PST":2.5,"PRS":6.5,"FTR":9.5},
+    "vainspire": {"PST":3.5,"PRS":7,"FTR":8.4,"ETR":9.9},
+    "nowayback": {"PST":4.5,"PRS":7.5,"FTR":8.9,"ETR":10.4},
+    "andorxor": {"PST":4.5,"PRS":7.8,"FTR":9.9,"ETR":10.8},
+    "undyingmacula": {"PST":5.5,"PRS":8.7,"FTR":10.1,"ETR":11},
+    "awakening": {"PST":2.5,"PRS":5.5,"FTR":7.5,"ETR":8.7},
+    "mod": {"PST":3.5,"PRS":6.5,"FTR":9.4},
+    "particle": {"PST":3.5,"PRS":6,"FTR":9.5,"ETR":9.7},
+    "paradoxpalette": {"PST":4,"PRS":7.5,"FTR":8.8,"ETR":9.9},
+    "xxium": {"PST":2.5,"PRS":7.8,"FTR":9.9,"ETR":10.5},
+    "angelsboundary": {"PST":5,"PRS":8.5,"FTR":10.2},
+    "xterfusion": {"PST":4.5,"PRS":8.3,"FTR":9.8,"ETR":10.7},
+    "infinitedim": {"PST":2.5,"PRS":6,"FTR":8.6,"ETR":10.1},
+    "incarnator": {"PST":3.5,"PRS":6.5,"FTR":8.9,"ETR":10.4},
+    "zephyrlast": {"PST":3.5,"PRS":7.5,"FTR":9.5,"ETR":10.3},
+    "marenyx": {"PST":4.5,"PRS":7.8,"FTR":9.5,"ETR":10.8},
+    "codeoblivion": {"PST":5.5,"PRS":8.3,"FTR":9.9,"ETR":10.9},
+    "azalea": {"PST":4,"PRS":7,"FTR":9.4,"ETR":10},
+    "tabootears": {"PST":3,"PRS":6.5,"FTR":8.4,"ETR":9.8},
+    "grandspell": {"PST":4.5,"PRS":8.4,"FTR":10.2},
+    "undefined": {"PST":3.5,"PRS":6,"FTR":9.4},
+    "mask": {"PST":4.5,"PRS":8,"FTR":9.9},
+    "paranoidarc": {"PST":4.5,"PRS":7.8,"FTR":9.6,"ETR":10.5},
+    "subsphere": {"PST":5,"PRS":8.1,"FTR":9.6,"ETR":10.6},
+    "theraft": {"PST":4.5,"PRS":7.5,"FTR":9.5,"ETR":10.4},
+    "omajinai": {"PST":2.5,"PRS":7,"FTR":9.4},
+    "chaintonite": {"PST":4,"PRS":6.5,"FTR":8.6,"ETR":9.9},
+    "onestepcloser": {"PST":3.5,"PRS":7,"FTR":9.5},
+    "mylifeismine": {"PST":2.5,"PRS":5.5,"FTR":8.8,"ETR":10.1},
+    "meltyrhapsody": {"PST":3.5,"PRS":7.5,"FTR":9.6,"ETR":10.4},
+    "signal": {"PST":4,"PRS":7.8,"FTR":9.8,"ETR":10.7},
+    "caramelpop": {"PST":2.5,"PRS":5.5,"FTR":8.1,"ETR":9.1},
+    "shinoukyoseki": {"PST":3.5,"PRS":6.5,"FTR":9.7},
+    "unknownnum": {"PST":4,"PRS":7,"FTR":9.7},
+    "thirdavenue": {"PST":3,"PRS":8.1,"FTR":9.2},
+    "vallista": {"PST":4.5,"PRS":7.8,"FTR":9.7},
+    "goodrage": {"PST":4.5,"PRS":7.8,"FTR":9.3,"ETR":10.2},
+    "cryogenic": {"PST":5,"PRS":7.5,"FTR":9.2,"ETR":10.1},
+    "desertrealm": {"PST":4.5,"PRS":8.5,"FTR":10.6},
+    "spiderdance": {"PST":2.5,"PRS":5.5,"FTR":7.8,"ETR":9.5},
+    "spearofjustice": {"PST":3.5,"PRS":6.5,"FTR":8.6,"ETR":9.9},
+    "asgore": {"PST":4.5,"PRS":7.5,"FTR":8.8,"ETR":10.2},
+    "mirrorrmx": {"PST":4,"PRS":7,"FTR":9.9},
+    "riotsystem": {"PST":4.5,"PRS":7.5,"FTR":9.5,"ETR":10.1},
+    "cosmogyral": {"PST":2.5,"PRS":5.5,"FTR":8.6,"ETR":9.8},
+    "flexidefine": {"PST":2,"PRS":6,"FTR":9.9},
+    "altersist": {"PST":2.5,"PRS":6,"FTR":8.4,"ETR":9.8},
+    "csqn": {"PST":4,"PRS":7.5,"FTR":9.6,"ETR":10.3},
+    "sucromania": {"PST":3,"PRS":6.5,"FTR":9.1,"ETR":10.1},
+    "lavie": {"PST":3.5,"PRS":6,"FTR":8.8,"ETR":9.9},
+    "kamippoi": {"PST":3.5,"PRS":7,"FTR":9.3,"ETR":10},
+    "override": {"PST":4,"PRS":7.5,"FTR":9.5,"ETR":10.2},
+    "telepathy": {"PST":4.5,"PRS":7.8,"FTR":9.6,"ETR":10.4},
+    "aishite": {"PST":3.5,"PRS":6.5,"FTR":8.7,"ETR":10.5},
+    "synthesis": {"PST":4,"PRS":8.2,"FTR":9.7,"ETR":10.5},
+    "acidgod": {"PST":4.5,"PRS":7.8,"FTR":9.9,"ETR":10.9},
+    "diein": {"PST":5,"PRS":8.3,"FTR":10.3,"ETR":11.1},
+    "chronologia": {"PST":4.5,"PRS":7.8,"FTR":9.8,"ETR":10.8},
+    "balor": {"PST":3.5,"PRS":7.5,"FTR":9.5,"ETR":10.1},
+    "dreadarea": {"PST":5.5,"PRS":8.3,"FTR":10.3,"INS":11.4},
+    "un": {"PST":4.5,"PRS":7.8,"FTR":9.9,"ETR":10.9},
+    "rivenpilgrim": {"PST":5.5,"PRS":8.5,"FTR":10.4,"INS":11.5},
+    "cataclysmcry": {"PST":6.5,"PRS":8.8,"FTR":10.6,"INS":11.8},
+    "deinosphainein": {"PST":7.5,"PRS":9.6,"FTR":10.9,"INS":12},
+    "ember": {"PST":5,"PRS":8.1,"FTR":9.9},
+    "sacrosanct": {"PST":6.5,"PRS":9.6,"FTR":10.7},
+    "chateaudecartes": {"PST":4.5,"PRS":7.8,"FTR":9.4,"ETR":10.3},
+    "voyagetofuture": {"PST":2.5,"PRS":5.5,"FTR":7.8,"ETR":9.4},
+    "ran": {"PST":3.5,"PRS":6.5,"FTR":8.9,"ETR":9.8},
+    "etherdrive": {"PST":3.5,"PRS":6.5,"FTR":8.8,"ETR":10.3},
+    "schrago": {"PST":4.5,"PRS":7.5,"FTR":9.4,"ETR":10.2},
+    "fatality": {"PST":4.5,"PRS":7.8,"FTR":9.5,"ETR":10.4},
+    "parallax": {"PST":5.5,"PRS":8.4,"FTR":9.9,"ETR":11.3},
+    "trickmaster": {"PST":4.5,"PRS":7.8,"FTR":9.6,"ETR":10.5},
+    "renegadeark": {"PST":2.5,"PRS":5,"FTR":7.8,"ETR":9},
+    "missyou": {"PST":2,"PRS":5.5,"FTR":8.4},
+    "speedoflight": {"PST":2.5,"PRS":5,"FTR":7.8,"ETR":9.3},
+    "fadingsky": {"PST":3.5,"PRS":6.5,"FTR":8.5,"ETR":9.8},
+    "radiant": {"PST":3.5,"PRS":6.5,"FTR":8.8,"ETR":10},
+    "alive": {"PST":4.5,"PRS":7.8,"FTR":10.2},
+    "hascome": {"PST":4,"PRS":7.5,"FTR":9.2,"ETR":10.1},
+    "opspectheme": {"PST":4,"PRS":7,"FTR":9.6,"ETR":10.8},
+    "somniomancer": {"PST":5,"PRS":8.2,"FTR":9.9,"ETR":10.9}
+  };
+  // 仅填入已独立核实的国服定数，按歌曲 ID 和难度缩写索引。
+  const verified = {};
+  const names = ['Past','Present','Future','Beyond','Eternal'];
+  const tags = ['PST','PRS','FTR','BYD','ETR'];
+  function chart(id, diff, fallback){
+    const key = String(diff).trim().toUpperCase();
+    let i = tags.findIndex((t,j)=>key===t || key===String(j) || key===names[j].toUpperCase());
+    const local = verified[id] || {}, ref = reference[id] || {};
+    // 旧 CSV 把难度 4 也写成 Beyond。只有唯一对应时才纠正。
+    if(i===3 && !(local.BYD || ref.BYD) && (local.ETR || ref.ETR)) i=4;
+    const tag=tags[i], label=names[i] || diff;
+    if(local[tag]) return {diff:label, cc:local[tag], source:'cn'};
+    if(ref[tag]) return {diff:label, cc:ref[tag], source:'reference'};
+    const n=parseFloat(fallback);
+    if(!Number.isFinite(n) || n<=0) return {diff:label, cc:0, source:'missing'};
+    return {diff:label, cc:Number.isInteger(n)?n+0.4:n, source:'fallback'};
+  }
+  function row(r){
+    const info=chart(r.id,r.diff,r.cc), s=Number(r.score)||0;
+    const bonus=s>=10000000?2:s>=9800000?1+(s-9800000)/200000:(s-9500000)/300000;
+    const passed=/^(?:[1-5]|TC|FR|PM|EC|HC|Track Complete|Full Recall|Pure Memory|Easy Clear|Hard Clear)$/i.test(String(r.clear).trim());
+    const pot=info.cc && s>0 ? Math.max(0,info.cc+bonus)+(passed?0.2:0) : 0;
+    return {...r,...info,rawDiff:r.rawDiff??r.diff,pot};
+  }
+  function best(rows,n=50){
+    const byChart=new Map();
+    for(const raw of rows){
+      const r=row(raw), key=(r.id||r.song)+'|'+r.diff, old=byChart.get(key);
+      if(!r.cc || !(r.score>0)) continue;
+      if(!old || r.pot>old.pot || (r.pot===old.pot && r.score>old.score)) byChart.set(key,r);
+    }
+    return Array.from(byChart.values()).sort((a,b)=>b.pot-a.pot || b.score-a.score).slice(0,n);
+  }
+  // 本地模型。通关加成已计入每张谱面，不能再叠加到账号估值。
+  function summary(list){
+    const b50=list.slice(0,50), b10=b50.slice(0,10);
+    const sum=a=>a.reduce((v,r)=>v+r.pot,0), s10=sum(b10), s50=sum(b50);
+    return {b10,b50,s10,s50,est:(s10+s50)/60};
+  }
+  function account(me){
+    const v=me?.rating;
+    return /^(0|[1-9][0-9]*)$/.test(String(v)) && Number.isSafeInteger(+v) ? (+v/1000).toFixed(3) : null;
+  }
+  function estimate(p){
+    return p.b50.length ? (Math.floor(p.est*1000+1e-8)/1000).toFixed(3) : '—';
+  }
+  return {chart,row,best,summary,account,estimate};
+})();
 /* ===== export-engine.js · 导出模板引擎（查分页和预览页共用） =====
    纯 Canvas 绘制，不依赖任何第三方库。
    两款模板：portrait 竖版长图 / wide 横版宽图
@@ -6,44 +630,10 @@
    预览页用 ARC_TPL.build({rows, me, tpl}) 直接出图，不需要上面这些。 */
 var ARC_TPL = (function(){
 
-var CONST_FIX = 0.4;
 function f_fmt(n){ return String(Math.max(0, Math.round(Number(n) || 0))).padStart(8, '0'); }
-function f_pot(cc, sc){
-  /* 与各页面 songPtt 完全一致：官方分段线性，区间内连续。
-     cc 传「定数」（已补偿），不再在这里加 CONST_FIX。 */
-  var c = parseFloat(cc) || 0, s = parseFloat(sc) || 0;
-  if (s >= 10000000) return c + 2.0;
-  if (s >= 9900000)  return c + 1.5 + (s - 9900000) / 200000 * 1.0;
-  if (s >= 9800000)  return c + 1.0 + (s - 9800000) / 200000 * 1.0;
-  if (s >= 9500000)  return c + (s - 9500000) / 300000 * 1.0;
-  if (s >= 9200000)  return c - 0.5 + (s - 9200000) / 300000 * 0.5;
-  if (s >= 8900000)  return c - 1.0 + (s - 8900000) / 300000 * 0.5;
-  if (s >= 8600000)  return c - 1.5 + (s - 8600000) / 300000 * 0.5;
-  return c - 2.0;
-}
-/* 定数归一：整数定数 +0.4 补偿，小数定数原样用 */
-function f_constCC(v){
-  var n = parseFloat(v);
-  if (!isFinite(n)) return 0;
-  return (Math.abs(n - Math.round(n)) < 1e-9) ? n + CONST_FIX : n;
-}
-
-/* 行的 pot 可能来自不同数据源（CSV 原始行没有 pot），统一在这里兜底 */
-function potOf(r, a){
-  if (!r) return 0;
-  var v = r.pot;
-  if (typeof v === 'number' && isFinite(v)) return v;
-  if (v != null){
-    var n = parseFloat(v);
-    if (isFinite(n)) return n;
-  }
-  var cc = r.cc;
-  var ccn = (cc == null || cc === '-') ? 0 : parseFloat(cc);
-  if (!isFinite(ccn)) ccn = 0;
-  return f_pot(f_constCC(ccn), r.score || 0);
-}
+function potOf(r){ return r ? ArcPTT.row(r).pot : 0; }
 function f_diffLabel(d){
-  var m = { 0: 'PAST', 1: 'PRESENT', 2: 'FUTURE', 3: 'BEYOND', 4: 'BEYOND' };
+  var m = { 0: 'PAST', 1: 'PRESENT', 2: 'FUTURE', 3: 'BEYOND', 4: 'ETERNAL' };
   if (typeof d === 'string') return d.toUpperCase();
   return m[d] || d;
 }
@@ -751,7 +1341,7 @@ function f_drawProfile(G, x, y, w, h, me){
   c.fillText('USER CODE ' + (me.user_code || ''), tx, codeY);
 
   c.textAlign = 'right';
-  var rnum = ((me.rating || 0) / 1000).toFixed(3);
+  var rnum = ArcPTT.account(me) || '—';
   c.font = 'bold ' + (46 * s).toFixed(1) + 'px "PingFangSC","Segoe UI",monospace';
   var pg = c.createLinearGradient(x + w - 320, y, x + w - 40, y + h);
   pg.addColorStop(0, '#a78bfa');
@@ -788,7 +1378,7 @@ function drawFoot(G, W, H, PAD, alphabetic){
   c.textBaseline = alphabetic ? 'alphabetic' : 'top';
   c.font = (13 * s).toFixed(1) + 'px "Microsoft YaHei",sans-serif';
   c.fillStyle = G_isLight(G) ? '#a9a3b6' : 'rgba(255,255,255,.26)';
-  c.fillText('定数已按 +0.4 修正 · 总 ptt = (B10 + B50) / 60 + 0.2，本地估算仅供参考，以游戏内为准', PAD, H - 60.5);
+  c.fillText('单曲潜力使用参考定数，本地估算仅供参考，以游戏内为准', PAD, H - 60.5);
   c.textAlign = 'right';
   c.fillText('曲绘版权归 lowiro 所有 · 仅用于曲目识别', W - PAD, H - 60.5);
   c.textAlign = 'left';
@@ -924,41 +1514,17 @@ function buildRecentList(me, sm){
     var info = sm[s.song_id] || {};
     var d = info.difficulties || {};
     var cc = d[String(s.difficulty)];
-    var ccv = (cc == null) ? 0 : cc;
-    return { id: s.song_id, song: info.title || s.song_id, diff: s.difficulty,
+    return ArcPTT.row({ id: s.song_id, song: info.title || s.song_id, diff: s.difficulty,
              cc: (cc == null ? '-' : cc), score: s.score,
-             pot: f_pot(f_constCC(ccv), s.score),
+             clear: s.clear_type,
              shiny: s.shiny_perfect_count || 0,
              pure: (s.perfect_count != null ? s.perfect_count : (s.shiny_perfect_count || 0)),
-             far: s.near_count || 0, lost: s.miss_count || 0 };
+             far: s.near_count || 0, lost: s.miss_count || 0 });
   });
 }
 
-function computeBest(rows, n){
-  var best = {};
-  rows.forEach(function(r){
-    var k = r.id + '|' + r.diff;
-    if (!best[k] || r.score > best[k].score) best[k] = r;
-  });
-  return Object.keys(best).map(function(k){
-    var r = best[k];
-    return { song: r.song, diff: r.diff, cc: r.cc, score: r.score,
-             pot: f_pot(f_constCC(r.cc), r.score), date: r.date, id: r.id };
-  }).sort(function(a, b){ return b.pot - a.pot; }).slice(0, n || 30);
-}
-
-/* 本地估算。前 10 张谱面重复计入，不能据此断定国服服务端公式。 */
-function computePtt(all50){
-  var list = all50 || [];
-  var b10 = list.slice(0, 10), b50 = list.slice(0, 50);
-  var s10 = 0, s50 = 0;
-  b10.forEach(function(r){ s10 += r.pot; });
-  b50.forEach(function(r){ s50 += r.pot; });
-  return {
-    b10: b10, b50: b50, s10: s10, s50: s50,
-    est: b50.length ? (s10 + s50) / 60 + 0.2 : 0
-  };
-}
+function computeBest(rows,n){ return ArcPTT.best(rows,n||30); }
+function computePtt(list){ return ArcPTT.summary(list||[]); }
 
 function computeRecent(rows){
   var cut = Date.now() - 30 * 864e5;
@@ -966,8 +1532,7 @@ function computeRecent(rows){
   rows.forEach(function(r){
     var t = Date.parse(r.date);
     if (!t || t < cut) return;
-    rec.push({ song: r.song, diff: r.diff, cc: r.cc, score: r.score,
-               pot: f_pot(f_constCC(r.cc), r.score), date: r.date, id: r.id });
+    rec.push(ArcPTT.row(r));
   });
   rec.sort(function(a, b){ return b.pot - a.pot; });
   return rec.slice(0, 10);
@@ -1214,7 +1779,8 @@ async function buildScoreImage(opt={}){
   const code=String(me.user_code||'').replace(/^(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3');
   text(code?'PLAYER   /   '+code:'PLAYER',x,wide?62:185,19,muted,'left',365,'ArcNum',4);
   text(me.display_name||me.name||'Arcaea Player',x,wide?115:252,wide?62:76,ink,'left',wide?355:530);
-  const stats=[['EST. PTT',(d.ptt||computePtt(list)).est.toFixed(2)],
+  const actual=ArcPTT.account(me);
+  const stats=[[actual?'PTT':'EST. PTT',actual || ArcPTT.estimate(d.ptt||computePtt(list))],
     ['BEST 10',avgOf(list.slice(0,10)).toFixed(3)],['BEST 50',avgOf(list).toFixed(3)]];
   stats.forEach(([label,value],i)=>{
     const sx=(wide?890:72)+i*(wide?200:166),sy=wide?62:333;

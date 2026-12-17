@@ -248,10 +248,11 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.1.7</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.2.0-dev</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
+<script src="export-engine.js"></script>
 <script>
 (function(){
   var $ = function(f, n){ return (n || document).querySelector(f); };
@@ -483,7 +484,7 @@
       $('#openBtn').disabled = false;
       var m = $('#metaRow');
       m.innerHTML = '<span>难度 <b>' + DIFF_NAME[d] + '</b></span>'
-        + '<span>定数 <b>' + esc(s.cc[d] || '-') + '</b></span>'
+        + '<span>参考定数 <b>' + esc(ArcPTT.chart(s.id,d,s.cc[d]).cc || '-') + '</b></span>'
         + '<span>谱师 <b>' + esc((s.designer && s.designer[d]) || '-') + '</b></span>'
         + '<span>BPM <b>' + esc(s.bpm || '-') + '</b></span>'
         + '<span>' + img.naturalWidth + ' × ' + img.naturalHeight + '</span>';
@@ -523,7 +524,7 @@
           $('#openBtn').disabled = !cv;
           var m = $('#metaRow');
           m.innerHTML = '<span>难度 <b>' + DIFF_NAME[d] + '</b></span>'
-            + '<span>定数 <b>' + esc(s.cc[d] || '-') + '</b></span>'
+            + '<span>参考定数 <b>' + esc(ArcPTT.chart(s.id,d,s.cc[d]).cc || '-') + '</b></span>'
             + '<span>谱师 <b>' + esc((s.designer && s.designer[d]) || '-') + '</b></span>'
             + '<span>BPM <b>' + esc(s.bpm || '-') + '</b></span>'
             + (cv ? '<span>' + cv.width + ' × ' + cv.height + '</span>' : '');

@@ -524,7 +524,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <button id="expImg">预览并导出</button>
       <span id="tplState" hidden></span>
     </div>
-    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.1.7</small>
+    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.2.0-dev</small>
   </div>
   <div id="profile" class="card hide">
     <div class="hero">
@@ -582,15 +582,14 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       </select></h2>
     <div id="b30Body"></div>
     <div class="note">
-      定数取自 songlist（整数），已按 <code>+0.4</code> 修正平均偏差；单曲潜力误差约 ±0.01。
-      BEST 50 为本地估算（工具估算 PTT = (前 10 首潜力值之和 + 前 50 首潜力值之和) / 60 + 0.2），官方 rating 以服务器为准。
+      <strong id="localPtt"></strong> 单曲优先使用已核实的国服定数，其次参考 ArcHelper 7.3.1，未收录的整数等级按 +0.4 估算。<br>
+      本地估算为（前 10 张与前 50 张谱面潜力值之和）÷ 60，通关加成计入单曲。账号 PTT 以服务器为准。
     </div>
   </div>
 
 </div>
 <script>
 var $ = function(s){ return document.querySelector(s); };
-var CONST_FIX = 0.4;
 
 function showErr(m){ expandForm(true); var e=$('#err'); e.textContent=m; e.classList.remove('hide'); }
 function hideErr(){ $('#err').classList.add('hide'); }
@@ -605,31 +604,8 @@ function cleanToken(v){
   return v;
 }
 
-/* 单曲潜力：跟「最近成绩」页同一套口径（recent.html 的 songPtt）。
-   cc 传「定数」，不再传「定数 + 2」。 */
-function songBase(sc){
-  if (sc >= 10000000) return 2.0;
-  if (sc >= 9900000)  return 1.5 + (sc - 9900000) / 200000 * 1.0;
-  if (sc >= 9800000)  return 1.0 + (sc - 9800000) / 200000 * 1.0;
-  if (sc >= 9500000)  return (sc - 9500000) / 300000 * 1.0;
-  if (sc >= 9200000)  return -0.5 + (sc - 9200000) / 300000 * 0.5;
-  if (sc >= 8900000)  return -1.0 + (sc - 8900000) / 300000 * 0.5;
-  if (sc >= 8600000)  return -1.5 + (sc - 8600000) / 300000 * 0.5;
-  return -2.0;
-}
-/* 定数归一：songlist 的定数是整数（10/11/12），官方真实定数是小数，整数时 +0.4 补偿；
-   已经是小数（CSV 里改过的正确定数）就原样用，不再重复 +0.4。 */
-function constCC(v){
-  var n = parseFloat(v);
-  if (!isFinite(n)) return 0;
-  return (Math.abs(n - Math.round(n)) < 1e-9) ? n + CONST_FIX : n;
-}
-function pot(cc, sc){
-  return constCC(cc) + songBase(parseFloat(sc) || 0);
-}
-
 function diffLabel(d){
-  var m = {0:'PAST',1:'PRESENT',2:'FUTURE',3:'BEYOND',4:'BEYOND'};
+  var m = {0:'PAST',1:'PRESENT',2:'FUTURE',3:'BEYOND',4:'ETERNAL'};
   if (typeof d === 'string') return d.toUpperCase();
   return m[d] || d;
 }
@@ -709,13 +685,9 @@ function parseCSV(text){
       date: (c[ix.date] || '').trim(),
       clear: (c[ix.clear] || '').trim(),
       ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
-      /* 潜力值必须在这里算出来：renderStats 里到处 avgOf(...).toFixed(3)，
-         少了这个字段就是 undefined.toFixed → 整块渲染直接抛异常，
-         表现成「最近成绩」空白 / 停在旧数据（v3.1.7 修）。 */
-      pot: pot(parseFloat(c[ix.const]) || 0, parseInt(c[ix.score], 10) || 0),
       sig: (c[ix.sig] || '').trim()
     };
-  }).filter(function(r){ return r.score > 0; });
+  }).filter(function(r){ return r.score > 0; }).map(ArcPTT.row);
 }
 
 /* ---------- CSV 完整性校验（和 core.py 的 row_sig 同一算法）----------
@@ -766,7 +738,7 @@ function rowSigJS(r){
   /* 不能用 `r.lost || ''`：lost=0 会被吞成空串，跟 Python 的 str(0)="0" 对不上。
      FC 满接、F4 之类都可能出现 0，所以统一显式转字符串。 */
   function n(v){ return (v === 0 || v) ? String(v) : ''; }
-  return fnv1aText([n(r.id), n(r.diff), n(r.score), n(r.pure),
+  return fnv1aText([n(r.id), n(r.rawDiff ?? r.diff), n(r.score), n(r.pure),
                     n(r.far), n(r.lost), n(r.date), SIG_SALT].join('|'));
 }
 
@@ -902,19 +874,7 @@ function distribution(rows,best){
   $('#mean10').textContent=avgOf(best.slice(0,10)).toFixed(3);
   $('#mean50').textContent=avgOf(best).toFixed(3);
 }
-function computeBest(rows){
-  var best = {};
-  rows.forEach(function(r){
-    var k = r.id + '|' + r.diff;
-    if (!best[k] || r.score > best[k].score) best[k] = r;
-  });
-  return Object.keys(best).map(function(k){
-    var r = best[k];
-    return { song: r.song, diff: r.diff, cc: r.cc, score: r.score,
-             pot: pot(r.cc, r.score),
-             date: r.date, id: r.id };
-  }).sort(function(a, b){ return b.pot - a.pot; }).slice(0, 50);
-}
+function computeBest(rows){ return ArcPTT.best(rows); }
 
 function avgOf(list){
   if (!list.length) return 0;
@@ -969,6 +929,7 @@ function renderStats(rows, sm){
   LAST.rows = rows; LAST.sm = sm || {};
   renderDist(rows);
   var b30 = computeBest(rows);
+  $('#localPtt').textContent='本地估算 PTT '+ArcPTT.estimate(ArcPTT.summary(b30))+' · ';
   $('#b30avg').textContent = 'AVG ' + avgOf(b30).toFixed(3);
   distribution(rows,b30);
   paintBest();
@@ -1027,7 +988,7 @@ function load(){
     LAST.me = v;
     $('#pname').textContent = v.display_name || v.name || '—';
     $('#pcode').textContent = 'USER CODE ' + (v.user_code || '');
-    $('#prating').textContent = (v.rating / 1000).toFixed(3);
+    $('#prating').textContent = ArcPTT.account(v) || '—';
     $('#profile').classList.remove('hide');
     paintPartner(v);
 
@@ -1051,9 +1012,8 @@ function load(){
               var info = sm[s.song_id] || {};
               var d = info.difficulties || {};
               var cc = d[String(s.difficulty)];
-              var ccv = (cc == null) ? 0 : cc;
-              return scoreRow(i + 1, info.title || s.song_id, s.difficulty,
-                              cc == null ? '-' : cc, s.score, pot(ccv, s.score), s.song_id);
+              var r=ArcPTT.row({id:s.song_id,diff:s.difficulty,cc,score:s.score,clear:s.clear_type});
+              return scoreRow(i+1,info.title||r.id,r.diff,r.cc||'-',r.score,r.pot,r.id);
             }).join('')
           : '<div style="color:var(--dim)">暂无最近成绩</div>';
         $('#recentBody').innerHTML = rsHtml;

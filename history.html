@@ -232,42 +232,22 @@ html[data-theme=dark] .tbl .hd{background:#221d31}
 
   <div class="pgfoot">
     <span>成绩轨迹 · 数据来自本地快照存档</span>
-    <div class="fa" style="margin-top:6px">v3.1.7 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+    <div class="fa" style="margin-top:6px">v3.2.0-dev · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
   </div>
 </div>
 
 <button class="tgBtn" id="themeBtn" title="切换明暗">☾</button>
 <span class="tgTip" id="themeTip">切换明暗</span>
 
+<script src="export-engine.js"></script>
 <script>
 /* ================= 成绩轨迹 ================= */
-var CONST_FIX = 0.4;
 var SNAPS = [];      /* [{file, at, rows:[{id,diff,song,score,pot}]}] */
 var SERIES = [];     /* 当前曲目的点 [{at, score, pot}] */
 var SONG = {};       /* id -> {name, difficulties:{}} */
 
 function $(s){ return document.querySelector(s); }
 
-/* 定数归一：songlist 的定数是整数（10/11/12），官方真实定数是小数，整数时 +0.4 补偿；
-   已经是小数（CSV 里改过的正确定数）就原样用，不再重复 +0.4。 */
-function constCC(v){
-  var n = parseFloat(v);
-  if (!isFinite(n)) return 0;
-  return (Math.abs(n - Math.round(n)) < 1e-9) ? n + CONST_FIX : n;
-}
-function pot(cc, sc){
-  /* 跟「最近成绩」页同一套官方分段（recent.html 的 songPtt），cc 传「定数」 */
-  var c = constCC(cc), s = parseFloat(sc) || 0, base;
-  if (s >= 10000000)      base = 2.0;
-  else if (s >= 9900000)  base = 1.5 + (s - 9900000) / 200000 * 1.0;
-  else if (s >= 9800000)  base = 1.0 + (s - 9800000) / 200000 * 1.0;
-  else if (s >= 9500000)  base = (s - 9500000) / 300000 * 1.0;
-  else if (s >= 9200000)  base = -0.5 + (s - 9200000) / 300000 * 0.5;
-  else if (s >= 8900000)  base = -1.0 + (s - 8900000) / 300000 * 0.5;
-  else if (s >= 8600000)  base = -1.5 + (s - 8600000) / 300000 * 0.5;
-  else                    base = -2.0;
-  return c + base;
-}
 function fmtScore(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function pad2(n){ return (n < 10 ? '0' : '') + n; }
 
@@ -323,8 +303,7 @@ function parseCSV(text){
     var cc = parseFloat(c[ix.const]) || 0;
     var sc = parseInt(c[ix.score], 10) || 0;
     var dt = (c[ix.date] || '').trim();
-    out.push({ id: id, song: song, diff: diff, cc: constCC(cc), score: sc,
-               date: dt, pot: pot(cc, sc) });
+    out.push(ArcPTT.row({id,song,diff,cc,score:sc,clear:c[ix.clear],date:dt}));
   }
   return out;
 }
