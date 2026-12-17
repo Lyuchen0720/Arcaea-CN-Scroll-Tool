@@ -289,6 +289,119 @@ html[data-theme=dark] a.lnk{background:#241d36;border-color:#332a4a}
 html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 </style>
 <link rel="stylesheet" href="off/arc-theme.css">
+<style>
+  /* 成绩工作区 */
+  [hidden]{display:none!important}
+  .wrap{--surface:#ffffffed;--edge:#dcd5ec;--tint:#f6f4fc;--soft:#706489;--brand:#7644ae;max-width:1060px;margin-top:30px}
+  html[data-theme=dark] .wrap{--surface:#201b30f5;--edge:#4d4268;--tint:#302941;--soft:#c6bbdc;--brand:#d2acf9}
+  body .pagehead{height:clamp(200px,19vw,270px)}
+  .panel,#recent,#distCard,#b30{--cut:polygon(0 16px,16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px));
+    position:relative;isolation:isolate;background:var(--edge);clip-path:var(--cut);padding:24px;min-width:0;border:0;border-radius:0}
+  :is(.panel,#recent,#distCard,#b30):before{content:"";position:absolute;inset:1px;background:var(--surface);clip-path:var(--cut);z-index:-1}
+  #controls{display:grid;grid-template-columns: .91fr 1.09fr;gap:16px;margin-bottom:18px}
+  #controls .panel{display:flex;flex-direction:column;gap:13px}
+  #controls h2,.wrap :is(#recent,#distCard,#b30) h2{font-size:19px;line-height:1.4;letter-spacing:.04em;color:var(--txt);display:flex;align-items:center;justify-content:flex-start;gap:10px}
+  #controls h2{margin:0}
+  #controls h2:before,.wrap :is(#recent,#distCard,#b30) h2:before{content:"";width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--brand);flex:none}
+  #controls h3,#controls label,.dataPanel p{font-size:14px;color:var(--soft);margin:0}
+  #controls .tag,#distTotal,#sortBest,#more{margin-left:auto}
+  #controls .tag{color:var(--brand);border:1px solid var(--edge);padding:2px 8px}
+  .exportPanel{grid-column:2;grid-row:1/3}
+  .copyright{grid-column:1/-1;text-align:center;color:var(--soft)}
+  .secret{position:relative}
+  #tok,#csv,#sortBest{width:100%;min-width:0;background:var(--tint);color:var(--txt);padding:12px;border:1px solid var(--edge);border-radius:9px;outline-offset:2px}
+  #tok{padding-right:50px;font-size:15px}
+  #reveal{position:absolute;right:2px;top:0;height:100%;display:grid;place-items:center}
+  #reveal[aria-pressed=true]{color:var(--pink)}
+  .wrap .plain{background:none;color:var(--brand);font-size:14px;padding:8px 10px;box-shadow:none}
+  .plain:hover{color:var(--pink)}
+  #go,#calc,#expImg{font-size:16px;min-height:44px;margin-top:auto}
+  #go,#expImg,#quickExport{clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);border-radius:0}
+  #calc{border:1px solid var(--brand);color:var(--brand);background:transparent}
+  .fileRow,summary{background:var(--tint);padding:10px 12px;border-radius:8px;font-size:13px}
+  .fileRow{display:flex;align-items:center;gap:12px;border:1px solid var(--edge)}
+  .fileRow div{min-width:0;flex:1}
+  #fileName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fileIcon{padding:6px;background:var(--brand);color:var(--surface);border-radius:4px;font-weight:700}
+  #csvState{display:block;color:var(--soft);font-size:12px}
+  summary{cursor:pointer;color:var(--soft)}
+  #csv{margin-top:8px;min-height:126px}
+  #controls .tplpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+  #tplBox{flex:1}
+  #controls .tplcard{min-width:0;padding:10px;align-items:center;justify-content:center;position:relative;border-color:var(--edge);background:var(--tint)}
+  #controls .tplcard.on{border-color:var(--pink);background:linear-gradient(140deg,#ac72e324,#e977b415)}
+  #tplBox .on:after{content:'✓';position:absolute;right:7px;top:7px;background:var(--pink);color:white;border-radius:50%;width:20px;line-height:20px;text-align:center}
+  .sample{display:grid;place-items:center;flex:1;width:100%;min-height:218px;margin-bottom:8px}
+  .sheet{width:min(100%,200px);aspect-ratio:2200/1631;background:white;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:4px;box-shadow:0 3px 10px #39244c35;align-content:center}
+  [data-tpl=portrait] .sheet{width:76px;grid-template-columns:repeat(5,1fr);aspect-ratio:1400/3947}
+  .sheet:before{content:"";grid-column:1/-1;height:31px;background:url(off/chars/0u.webp) 78% top/44px auto no-repeat,url(off/tower.webp) center/cover}
+  .sheet i{aspect-ratio:1;background:var(--edge) center/cover}
+  html[data-theme=dark] .sheet{background:#211a31}
+  #resultBar{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:12px 18px;scroll-margin-top:12px;flex-wrap:wrap}
+  #resultBar div{margin-right:auto}
+  .wrap #err{overflow-wrap:anywhere}
+  #controls :focus-visible,#resultBar :focus-visible{outline:2px solid var(--brand);outline-offset:-3px}
+  .wrap .song .rank{width:auto;text-align:center}
+  #resultStatus:before{content:"✓";color:#20ab9c;margin-right:8px}
+  #resultCount{color:var(--soft);font-size:13px;margin-left:10px}
+  #sortBest{width:auto;padding:6px;font-size:13px}
+  #recentBody:not(.expanded) .song:nth-child(n+4){display:none}
+  #recentSig{font-size:11px;white-space:normal}
+  #recent .song,#b30 .song{display:grid;grid-template-columns:34px 44px minmax(0,1fr) 95px 60px 112px 80px;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+  .wrap :is(#recent,#b30) .song:nth-child(odd){background:var(--tint)}
+  .wrap .song .ttl{font-size:16px}
+  .song .difficulty{font-size:13px;white-space:nowrap}
+  .difficulty b{display:inline-block;width:53px;text-align:center;background:#9064b6;color:white;transform:skew(-10deg);margin-right:6px}
+  .difficulty .BYD{background:#c34478}.difficulty .ETR{background:#20859b}.difficulty .PST{background:#4384be}.difficulty .PRS{background:#478460}
+  .grade{font:italic bold 22px Georgia;color:var(--brand);text-align:center}
+  .wrap .song .sc{font-size:16px;width:auto;text-align:right}
+  .potential{background:#af8cec22;color:var(--brand);border-radius:20px;text-align:center;font-weight:700;padding:3px 0}
+  .distLayout{display:grid;grid-template-columns:minmax(0,2fr) 1fr;gap:24px;align-items:center}
+  .segments{display:flex;height:24px;overflow:hidden;border-radius:6px}
+  .legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;margin-top:10px}
+  .legend i{display:inline-block;border-radius:50%;width:9px;height:9px;margin-right:4px}
+  #means{display:flex;text-align:center;font-size:12px;color:var(--soft)}
+  #means div{flex:1;border-left:1px solid var(--edge)}
+  #means b{display:block;font-size:24px;color:var(--txt)}
+  #distCard details{margin-top:14px}
+  @media(max-width:820px){
+    #controls,.distLayout{grid-template-columns:minmax(0,1fr)}
+    .exportPanel{grid-column:auto;grid-row:auto}
+    #controls .panel,.wrap :is(#recent,#distCard,#b30){padding:16px}
+    #recent .song,#b30 .song{grid-template-columns:24px 36px 1fr 70px 42px 95px 60px;gap:6px}
+    #means div:first-child{border:0}
+    #resultBar{gap:3px;justify-content:space-between}
+    #resultBar div{width:100%}
+    #resultBar button{font-size:12px;padding:9px 5px}
+  }
+  @media(max-width:580px){
+    .wrap{margin-top:16px}
+    #recent .song,#b30 .song{grid-template-columns:18px 32px minmax(0,1fr) auto;gap:2px 6px;padding:9px 3px}
+    .song .rank,.song .jk{grid-row:1/3;width:100%;margin:0}
+    .song .jk{height:32px}
+    .wrap .song .ttl,.wrap .song .sc{font-size:13px}
+    .song .sc{grid-area:1/4}
+    .song .difficulty{grid-area:2/3;font-size:11px}
+    .difficulty b{width:34px}
+    .song .grade{grid-area:2/3;justify-self:end;font-size:14px}
+    .song .difficulty{padding-right:32px;overflow:hidden;text-overflow:ellipsis}
+    .wrap #recent .song,.wrap #b30 .song{grid-template-columns:18px 30px minmax(0,1fr) 74px;gap:3px}
+    #recent .h2t{flex:1;min-width:0}
+    .wrap #resultBar{scroll-margin-top:4px}
+    .potential{grid-area:2/4;font-size:11px;padding:1px}
+    #controls h2,.wrap :is(#recent,#distCard,#b30) h2{font-size:16px;gap:6px;flex-wrap:wrap}
+    #recent .h2t{flex-wrap:wrap;gap:4px;max-width:62%}
+    #controls .tplcard{padding:7px}
+    #controls .tplpick{gap:7px}
+    #controls .sample{min-height:185px}
+    [data-tpl=portrait] .sheet{width:62px}
+    #controls .tplcard small{font-size:10px}
+    #tok,#csv{font-size:16px}
+    #resultBar{padding:12px}
+    #resultBar button{letter-spacing:0}
+    #more{font-size:12px;padding:5px}
+  }
+</style>
 </head>
 <body>
 <div class="bgphoto"></div>
@@ -317,58 +430,60 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
 <div class="wrap">
-  <div class="sub">国服成绩查询 · 本地计算 BEST 50<span style="font-size:10.5px;opacity:.55;margin-left:8px">v3.1.4</span></div>
-  <div class="sub" style="font-size:10.5px;opacity:.5;margin-top:2px">曲绘版权归 lowiro 所有，仅用于曲目识别</div>
-
-  <div class="card">
-    <h2>登录凭证</h2>
-    <div class="row">
-      <input id="tok" type="text" placeholder="粘贴 a_t（可整行 XML）..." spellcheck="false">
-      <button id="go">查询</button>
-    </div>
-    <div id="err" class="err hide"></div>
+  <div id="resultBar" class="panel" hidden>
+    <div role="status"><strong id="resultStatus"></strong> <span id="resultCount"></span></div>
+    <button id="retry" class="plain">↻ 重新查询</button>
+    <button id="replace" class="plain">更换数据</button>
+    <button id="quickExport">导出成绩图</button>
+    <button id="toggleForm" class="plain" aria-controls="controls" aria-expanded="false" aria-label="展开设置">⌄</button>
   </div>
-
-  <div class="card">
-    <h2>成绩数据（可选） <span class="tag">算 BEST 50 需要</span></h2>
-    <div class="sub" style="margin:0 0 8px">
-      粘贴 scores.csv 的内容。没有也能查账号和最近成绩，只是不显示 BEST 50。
+  <div id="controls">
+    <div class="panel account">
+      <h2>账号查询</h2>
+      <label for="tok">登录凭证</label>
+      <div class="secret">
+        <input id="tok" type="password" autocomplete="off" placeholder="粘贴 a_t（可整行 XML）" spellcheck="false">
+        <button id="reveal" class="plain" aria-label="显示登录凭证" aria-pressed="false">
+          <svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 11Q12 -5 23 11Q12 27 1 11Z"/><circle cx="12" cy="11" r="3.6"/></svg>
+        </button>
+      </div>
+      <button id="go">查询成绩　→</button>
+      <div id="err" role="alert" class="err hide"></div>
     </div>
-    <textarea id="csv" placeholder="song,id,diff,const,score,...&#10;Grievous Lady,grievouslady,Future,11,9863372,..." spellcheck="false"></textarea>
-    <div class="row" style="margin-top:8px">
-      <button id="calc" class="ghost">只用 CSV 计算</button>
-      <span id="csvState" class="sub" style="margin:0"></span>
+    <div class="panel dataPanel">
+      <h2>成绩数据 <span class="tag">可选</span></h2>
+      <p>计算 BEST 50 需要导入成绩</p>
+      <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+      <div class="fileRow">
+        <span class="fileIcon">CSV</span>
+        <div><b id="fileName">scores.csv</b><span role="status" id="csvState"></span></div>
+        <button class="plain" id="browse">导入</button>
+      </div>
+      <details id="raw"><summary>粘贴或查看原始数据</summary>
+        <textarea id="csv" aria-label="成绩 CSV" placeholder="粘贴 scores.csv 内容" spellcheck="false"></textarea>
+      </details>
+      <button class="ghost" id="calc">仅用 CSV 计算</button>
     </div>
+    <div class="panel exportPanel">
+      <h2>导出成绩图</h2>
+      <div class="tplpick" id="tplBox">
+        <button type="button" class="tplcard" data-tpl="portrait">
+          <span class="sample"><span class="sheet"></span></span><b>竖版长图</b><small>1400 × 3947</small>
+        </button>
+        <button type="button" class="tplcard" data-tpl="wide">
+          <span class="sample"><span class="sheet"></span></span><b>横版宽图</b><small>2200 × 1631</small>
+        </button>
+      </div>
+      <h3>导出色调</h3>
+      <div class="tplpick" id="themeBox">
+        <button type="button" class="tplcard" data-th="light"><b>☼　亮色</b></button>
+        <button type="button" class="tplcard" data-th="dark"><b>☾　暗色</b></button>
+      </div>
+      <button id="expImg">预览并导出</button>
+      <span id="tplState" hidden></span>
+    </div>
+    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.1.5</small>
   </div>
-
-  <div class="card">
-    <h2>导出成绩图 <span class="tag">两种排版</span></h2>
-    <div class="sub" style="margin:0 0 10px">
-      选好模板点「导出图片」，会先打开预览页，确认无误再下载 PNG。
-    </div>
-    <div class="tplpick" id="tplBox">
-      <button type="button" class="tplcard" data-tpl="portrait">
-        <b>竖版长图</b><small>BEST 50 五列十行，1400×3947，发群塞满屏</small>
-      </button>
-      <button type="button" class="tplcard" data-tpl="wide">
-        <b>横版宽图</b><small>BEST 50 十列五行，2200×1631，当壁纸</small>
-      </button>
-    </div>
-    <div class="sub" style="margin:14px 0 8px">导出色调 · 和右下角悬浮窗同一份设置</div>
-    <div class="tplpick" id="themeBox" style="grid-template-columns:repeat(2,1fr)">
-      <button type="button" class="tplcard" data-th="light">
-        <b>亮色</b><small>白纸底，适合发群 / 白天看</small>
-      </button>
-      <button type="button" class="tplcard" data-th="dark">
-        <b>暗色</b><small>紫黑底，适合当壁纸 / 夜里看</small>
-      </button>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <button id="expImg" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;border-color:transparent;padding:11px 26px">导出图片</button>
-      <span id="tplState" class="sub" style="margin:0"></span>
-    </div>
-  </div>
-
   <div id="profile" class="card hide">
     <div class="hero">
       <div class="avatar empty" id="pavatar">
@@ -405,17 +520,24 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   </div>
 
   <div id="recent" class="card hide">
-    <h2><span class="h2t">最近成绩<span class="sig" id="recentSig"></span></span></h2>
+    <h2><span class="h2t">最近成绩<span class="sig" id="recentSig"></span></span><button class="plain" id="more" hidden>查看全部 ›</button></h2>
     <div id="recentBody"></div>
   </div>
 
   <div id="distCard" class="card hide">
     <h2>成绩分布 <span class="avg" id="distTotal"></span></h2>
-    <div id="distBox"></div>
+    <div class="distLayout">
+      <div><div class="segments" id="segments"></div><div class="legend" id="legend"></div></div>
+      <div id="means"><div>BEST 10<b id="mean10"></b></div><div>BEST 50<b id="mean50"></b></div></div>
+    </div>
+    <details><summary>查看通关类型统计</summary><div id="distBox"></div></details>
   </div>
 
   <div id="b30" class="card hide">
-    <h2>BEST 50 <span class="avg" id="b30avg"></span></h2>
+    <h2>BEST 50 <span class="avg" id="b30avg"></span>
+      <select id="sortBest" aria-label="BEST 50 排序">
+        <option value="pot">按潜力值排序</option><option value="score">按分数排序</option><option value="level">按定数排序</option>
+      </select></h2>
     <div id="b30Body"></div>
     <div class="note">
       定数取自 songlist（整数），已按 <code>+0.4</code> 修正平均偏差；单曲潜力误差约 ±0.01。
@@ -428,7 +550,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 var $ = function(s){ return document.querySelector(s); };
 var CONST_FIX = 0.4;
 
-function showErr(m){ var e=$('#err'); e.textContent=m; e.classList.remove('hide'); }
+function showErr(m){ expandForm(true); var e=$('#err'); e.textContent=m; e.classList.remove('hide'); }
 function hideErr(){ $('#err').classList.add('hide'); }
 function fmt(n){ return String(Math.max(0, Math.round(Number(n) || 0))).padStart(8, '0'); }
 
@@ -675,16 +797,58 @@ function bindJacketFallback(root){
   }
 }
 
-function scoreRow(rank, title, diff, cc, score, p, id){
-  return '<div class="song">'
-    + '<div class="rank ' + (rank<=3?'top':'') + '">' + rank + '</div>'
-    + jacketImg(id)
-    + '<div class="ttl">' + title + '<div class="a">' + diffLabel(diff) + '</div></div>'
-    + '<div class="cc">' + cc + '</div>'
-    + '<div class="sc">' + fmt(score) + '<small>' + p.toFixed(3) + '</small></div>'
-    + '</div>';
+const gradeSteps=[['EX+',9900000,'#8860c4'],['EX',9800000,'#af87d9'],['AA',9500000,'#df83be'],['A',9200000,'#f3a099'],['B',8900000,'#f2c578'],['C',8600000,'#7fc7c3'],['D',0,'#948da9']];
+function gradeFor(score){
+  return (gradeSteps.find(item=>score>=item[1])||gradeSteps[6])[0];
+}
+function safeText(value){
+  const node=document.createElement('span');
+  node.textContent=value;
+  return node.innerHTML;
+}
+const tiers=['PST','PRS','FTR','BYD','ETR'];
+const levels=new Map();
+function scoreRow(rank,title,diff,cc,score,p,id){
+  const type=String(diff).toUpperCase();
+  const label=tiers[type]||({PAST:'PST',PRESENT:'PRS',FUTURE:'FTR',BEYOND:'BYD',ETERNAL:'ETR'})[type]|| (tiers.includes(type)?type:'—');
+  const key=/^[\w-]+$/.test(id)?id:'';
+  const level=levels.get(key)?.[tiers.indexOf(label)]??cc;
+  return '<div class="song"><div class="rank '+(rank<=3?'top':'')+'">'+String(rank).padStart(2,'0')+'</div>'
+    + jacketImg(key)+'<div class="ttl">'+safeText(title)+'</div>'
+    + '<div class="difficulty"><b>'+label+'</b>'+safeText(level)+'</div>'
+    + '<span class="grade">'+gradeFor(score)+'</span>'
+    + '<div class="sc">'+fmt(score).replace(/(\d)(?=(\d{3})+$)/g,'$1,')+'</div>'
+    + '<span class="potential">'+p.toFixed(3)+'</span></div>';
 }
 
+function paintBest(){
+  const best=computeBest(LAST.rows||[]);
+  const by=$('#sortBest').value;
+  if(by==='score')best.sort((a,b)=>b.score-a.score);
+  if(by==='level')best.sort((a,b)=>b.cc-a.cc||b.pot-a.pot);
+  $('#b30Body').innerHTML=best.map((r,i)=>scoreRow(i+1,r.song||LAST.sm[r.id]?.title||r.id,r.diff,r.cc,r.score,r.pot,r.id)).join('');
+  bindJacketFallback($('#b30Body'));
+}
+function distribution(rows,best){
+  const counts=new Map();
+  rows.forEach(r=>counts.set(gradeFor(r.score),(counts.get(gradeFor(r.score))||0)+1));
+  const segments=$('#segments'),legend=$('#legend');
+  segments.replaceChildren();legend.replaceChildren();
+  gradeSteps.forEach(([grade,_,color])=>{
+    const n=counts.get(grade);
+    if(!n)return;
+    const pct=100*n/rows.length;
+    const bar=document.createElement('span');
+    bar.style.width=pct+'%';bar.style.background=color;bar.title=grade+' · '+n+' 张';
+    segments.append(bar);
+    const entry=document.createElement('span');
+    entry.innerHTML='<i style="background:'+color+'"></i>'+grade+' '+pct.toFixed(1)+'%';
+    entry.title=bar.title;
+    legend.append(entry);
+  });
+  $('#mean10').textContent=avgOf(best.slice(0,10)).toFixed(3);
+  $('#mean50').textContent=avgOf(best).toFixed(3);
+}
 function computeBest(rows){
   var best = {};
   rows.forEach(function(r){
@@ -753,9 +917,8 @@ function renderStats(rows, sm){
   renderDist(rows);
   var b30 = computeBest(rows);
   $('#b30avg').textContent = 'AVG ' + avgOf(b30).toFixed(3);
-  $('#b30Body').innerHTML = b30.map(function(r, i){
-    return scoreRow(i + 1, r.song || (sm[r.id] && sm[r.id].title) || r.id, r.diff, r.cc, r.score, r.pot, r.id);
-  }).join('');
+  distribution(rows,b30);
+  paintBest();
   $('#b30').classList.remove('hide');
 
   var vf = verifyCsv(rows);
@@ -787,10 +950,11 @@ function renderStats(rows, sm){
 </script>
 <script>
 function load(){
+  if($("#go").disabled)return;
   hideErr();
   var tok = cleanToken($('#tok').value);
   if (!tok){ showErr('请先粘贴 a_t'); return; }
-  var btn = $('#go'); btn.disabled = true; btn.textContent = '查询中...';
+  var btn = $('#go'); btn.disabled = true; $('#retry').disabled=true; $('#calc').disabled=true; btn.textContent = '查询中...';
   try { sessionStorage.setItem('arcaea_token', tok); } catch(e){}
   try { localStorage.removeItem('arcaea_token'); } catch(e){}
 
@@ -813,16 +977,14 @@ function load(){
       /* 「最近成绩」优先用 CSV 按 date 降序取前 10 条。
          官服 /api/user/me 的 recent_score 只有「最近一次上传的那条」，
          跟模拟器里 st3 的真实最近成绩不是一回事，只当没有 CSV 时的兜底。 */
-      var rsHtml = '';
-      if (rows.length){
-        var top = rows.slice().sort(function(a, b){
-          var d = String(b.date || '').localeCompare(String(a.date || ''));
-          return d !== 0 ? d : (b.pot - a.pot);
-        }).slice(0, 10);
-        rsHtml = top.map(function(r, i){
-          return scoreRow(i + 1, r.song || r.id, r.diff, r.cc, r.score, r.pot, r.id);
-        }).join('');
-      } else {
+      if(rows.length){
+        renderStats(rows,sm);
+      }else{
+        LAST.rows=null;
+        $('#recentSig').textContent='';
+        $('#distCard').classList.add('hide');
+        $('#b30').classList.add('hide');
+        let rsHtml;
         var rs = v.recent_score || [];
         rsHtml = rs.length
           ? rs.map(function(s, i){
@@ -834,16 +996,16 @@ function load(){
                               cc == null ? '-' : cc, s.score, pot(ccv, s.score), s.song_id);
             }).join('')
           : '<div style="color:var(--dim)">暂无最近成绩</div>';
+        $('#recentBody').innerHTML = rsHtml;
+        $('#recent').classList.remove('hide');
+        bindJacketFallback($('#recentBody'));
       }
-      $('#recentBody').innerHTML = rsHtml;
-      $('#recent').classList.remove('hide');
-
-      if (rows.length) renderStats(rows, sm);
+      finishResults(true,rows.length);
     });
   }).catch(function(e){
     showErr('查询失败: ' + (e && e.message ? e.message : e));
   }).then(function(){
-    btn.disabled = false; btn.textContent = '查询';
+    btn.disabled = false; $('#retry').disabled=false; $('#calc').disabled=false; btn.textContent = '查询成绩　→';
   });
 }
 
@@ -925,13 +1087,8 @@ function calcOnly(){
   var rows = parseCSV($('#csv').value);
   if (!rows.length){ showErr('CSV 里没有解析到成绩'); return; }
   hideErr();
-  loadSongmap().then(function(sm){ renderStats(rows, sm); });
-}
-
-function renderFromCsv(){
-  var rows = parseCSV($('#csv').value);
-  if (!rows.length) return;
-  loadSongmap().then(function(sm){ renderStats(rows, sm); });
+  renderStats(rows,LAST.sm||{});
+  finishResults(false,rows.length);
 }
 
 /* ===== 导出长图：纯 Canvas 绘制，不依赖任何第三方库 ===== */
@@ -1151,6 +1308,7 @@ else hookTheme();
       if (el.dataset.busy === '1' || now - (Number(el.dataset.last) || 0) < 800) return;
       el.dataset.last = String(now);
       el.dataset.busy = '1';
+      if(!csvInfo()){showErr('请先导入或粘贴有效的成绩数据');el.dataset.busy='';return;}
       try { ARC_TPL.exportImage(); } finally {
         setTimeout(function(){ el.dataset.busy = ''; }, 300);
       }
@@ -1164,6 +1322,110 @@ $('#go').onclick = load;
 $('#calc').onclick = calcOnly;
 
 
+
+function expandForm(open){
+  $('#controls').hidden=!open;
+  $('#toggleForm').setAttribute('aria-expanded',String(open));
+  $('#toggleForm').setAttribute('aria-label',open?'收起设置':'展开设置');
+  $('#toggleForm').textContent=open?'⌃':'⌄';
+  if(!open)maskToken(true);
+}
+function maskToken(mask){
+  $('#tok').type=mask?'password':'text';
+  $('#reveal').setAttribute('aria-pressed',String(!mask));
+  $('#reveal').setAttribute('aria-label',mask?'显示登录凭证':'隐藏登录凭证');
+}
+function finishResults(account,count){
+  $('#resultStatus').textContent=account?'查询成功':'计算完成';
+  $('#resultCount').textContent=count?'已载入 '+count+' 条成绩':'仅账号信息';
+  $('#resultBar').hidden=false;
+  $('#quickExport').disabled=!count;
+  $('#retry').textContent=account?'↻ 重新查询':'↻ 重新计算';
+  $('#retry').onclick=account?load:calcOnly;
+  $('#recentBody').classList.remove('expanded');
+  $('#more').hidden=$('#recentBody').children.length<=3;
+  $('#more').textContent='查看全部 ›';
+  $('#more').setAttribute('aria-expanded','false');
+  expandForm(false);
+  $('#resultBar').scrollIntoView({block:'start'});
+}
+function csvInfo(){
+  const count=parseCSV($('#csv').value).length;
+  $('#csvState').textContent=count?'✓ 已载入 '+count+' 条成绩':($('#csv').value.trim()?'未识别到有效成绩':'未导入，可直接粘贴');
+  $('#browse').textContent=count?'更换':'导入';
+  return count;
+}
+function changedCsv(){
+  LAST.rows=null;
+  $('#quickExport').disabled=true;
+  for(const id of ['#distCard','#b30','#recent','#profile'])$(id).classList.add('hide');
+  $('#resultBar').hidden=true;
+  $('#recentBody').replaceChildren();
+  $('#b30Body').replaceChildren();
+  LAST.me=null;
+  csvInfo();
+}
+$('#toggleForm').onclick=()=>expandForm($('#controls').hidden);
+$('#more').onclick=function(){
+  const open=$('#recentBody').classList.toggle('expanded');
+  this.setAttribute('aria-expanded',String(open));
+  this.textContent=open?'收起 ↑':'查看全部 ›';
+};
+$('#sortBest').onchange=paintBest;
+$('#reveal').onclick=()=>maskToken($('#tok').type==='text');
+$('#tok').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!$('#go').disabled)load()};
+$('#quickExport').onclick=()=>$('#expImg').click();
+$('#replace').onclick=()=>{
+  expandForm(true);
+  $('#raw').open=true;
+  $('#csv').focus();
+};
+$('#browse').onclick=()=>$('#csvFile').click();
+$('#csvFile').onchange=async function(){
+  const file=this.files[0];
+  if(!file)return;
+  this.value='';
+  try{
+    const text=await file.text();
+    if(!parseCSV(text).length)throw Error('请检查 CSV 的表头和成绩列');
+    $('#csv').value=text;
+    $('#fileName').textContent=file.name;
+    $('#raw').open=false;
+    changedCsv();
+    hideErr();
+    persistCsv();
+  }catch(e){showErr('导入失败：'+e.message)}
+};
+function persistCsv(){
+  try{localStorage.setItem('arcaea_csv',$('#csv').value)}catch(e){}
+}
+$('#csv').oninput=()=>{
+  $('#fileName').textContent='粘贴的成绩';
+  changedCsv();
+};
+$('#csv').onchange=persistCsv;
+
+// 两个排版示意共用一批曲绘，未下载曲库时仍可查询。
+fetch('songs.json').then(r=>r.json()).then(data=>{
+  const songs=data.songs;
+  for(const s of songs)levels.set(s.id,s.diffs);
+  // 保留首屏到达前已渲染的最近成绩顺序。
+  for(const el of document.querySelectorAll('#recentBody .difficulty')){
+    const id=el.closest('.song').querySelector('[data-jk]')?.dataset.jk;
+    const level=levels.get(id)?.[tiers.indexOf(el.firstChild.textContent)];
+    if(level!=null)el.lastChild.textContent=level;
+  }
+  const sample=songs.filter(s=>/^[\w-]+$/.test(s.id)).slice(0,50);
+  for(const sheet of document.querySelectorAll('.sheet')){
+    sheet.setAttribute('aria-hidden','true');
+    for(const s of sample){
+      const tile=document.createElement('i');
+      tile.style.backgroundImage='url("jackets/'+s.id+'.webp")';
+      sheet.append(tile);
+    }
+  }
+  if(LAST.rows)paintBest();
+}).catch(()=>{});
 
 (function init(){
   loadJackets();
@@ -1186,30 +1448,11 @@ $('#calc').onclick = calcOnly;
   var savedTok = '';
   try { savedTok = sessionStorage.getItem('arcaea_token') || localStorage.getItem('arcaea_token') || ''; } catch(e){ savedTok = ''; }
   $('#tok').value = qt || (window.__AUTOTOKEN__ || savedTok);
-  if ($('#csv').value.trim()) renderFromCsv();
+  const count=csvInfo();
+  if(count)renderStats(parseCSV($('#csv').value),{});
   if ($('#tok').value) load();
-  if (!$('#csv').value.trim() && !$('#tok').value){
-    var st = $('#csvState');
-    if (st) st.textContent = '还没有数据：回到工具页点「开始提取」，或把 scores.csv 粘进来';
-    var p = $('#profile');
-    if (p){
-      p.classList.remove('hide');
-      /* 只写提示区，别整块覆盖 #profile —— 头衔块（菱形头像）是静态结构，
-         用 innerHTML 重写会把 #pavatar 整个冲掉，后面 paintAvatar 就找不到挂载点 */
-      var pe = $('#pempty');
-      if (pe && !pe.innerHTML.trim()){
-        pe.className = 'pempty';
-        pe.innerHTML = '还没有提取到数据喵。<br>回到工具页点「开始提取」，提取完这里会自动带上成绩和曲绘';
-      }
-      paintAvatar(null, 0);      // 没数据时头像回到占位态
-    }
-  }
+  else if(count)finishResults(false,count);
 })();
-
-$('#csv').addEventListener('change', function(){
-  localStorage.setItem('arcaea_csv', $('#csv').value);
-  renderFromCsv();          // 换一份 CSV 也能立刻重算，别等下一次查询
-});
 
 function loadLocalDir(){
   try {
