@@ -20,7 +20,7 @@ python server.py 3390
 | `ui.html` | 桌面端入口，转到本地 /site |
 | `extractor-local.html` | 独立样式预览，内含示例数据 |
 | `about.html`、`export-engine.js` | 成绩查询、BEST 50 计算和图片导出 |
-| `recent.html` | 最近成绩结算图 |
+| `recent.html` | 兼容旧书签，跳转到合并查分页。单曲结算图使用 `off/recent/` 和 `off/sec/` 等原有资源 |
 | `songs.html`、`preview.html` | 谱面排行与预览 |
 | `songmap.json`、`songs-index.json` | 曲目信息与检索数据 |
 | `off/`、`jackets/` | 页面样式、字体、背景、角色素材和曲绘 |

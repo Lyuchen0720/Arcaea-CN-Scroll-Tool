@@ -290,7 +290,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #controls h2{margin:0}
   #controls h2:before,.wrap :is(#recent,#b30) h2:before{content:"";width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--brand);flex:none}
   #controls h3,#controls label,.dataPanel p{font-size:14px;color:var(--soft);margin:0}
-  #controls .tag,#sortBest,#more{margin-left:auto}
+  #controls .tag,#sortBest,#exportPlay{margin-left:auto}
   #controls .tag{color:var(--brand);border:1px solid var(--edge);padding:2px 8px}
   .exportPanel{grid-column:2;grid-row:1/3}
   .copyright{grid-column:1/-1;text-align:center;color:var(--soft)}
@@ -333,19 +333,61 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #sortBest{width:auto;padding:6px;font-size:13px}
   @font-face{font-family:ScoreTitle;src:url("off/fonts/Exo-SemiBold.ttf");font-display:swap}
   @font-face{font-family:ScoreDigits;src:url("off/fonts/TitilliumWeb-SemiBold.ttf");font-display:swap}
-  #recentBody:not(.expanded) .song:nth-child(n+2){display:none}
+  #tok.masked{-webkit-text-security:disc}
+  @supports not (-webkit-text-security:disc){
+    #tok.masked:not(:placeholder-shown){color:transparent;caret-color:var(--txt)}
+    .secret:has(#tok.masked:not(:placeholder-shown)):after{content:"••••••••";position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
+  }
+  #singleStatus,.playTime,.byline,.playTier{font-size:13px;color:var(--soft)}
+  #singleStatus{color:var(--brand)}
+  .play{display:grid;grid-template-columns:clamp(170px,22vw,240px) minmax(0,1fr);align-items:center;gap:clamp(20px,3vw,42px);border-top:1px solid var(--edge);padding:20px 0 16px}
+  .play .jk{width:100%;height:auto;aspect-ratio:1;border-radius:0;outline:1px solid var(--edge)}
+  #recent .playTitle{font-family:ScoreTitle,ArcSans,sans-serif!important;font-size:clamp(20px,2.3vw,30px);overflow-wrap:anywhere;line-height:1.2}
+  .byline{margin:4px 0 10px;overflow-wrap:anywhere}
+  .playTier img{width:65px;vertical-align:middle}
+  #recent .playScore{font-family:ScoreDigits,sans-serif!important;display:flex;align-items:center;gap:25px;font-size:clamp(36px,4.6vw,60px);line-height:1.25;letter-spacing:.02em}
+  .playScore img{height:46px;max-width:85px;object-fit:contain}
+  .playStatus{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--brand);flex-wrap:wrap}
+  .playStatus span{margin-left:auto}
+  .playStatus img{width:26px;height:26px;object-fit:contain}
+  .playStatus img:is([alt=PM],[alt=FR]){transform:scale(1.55)}
+  .judges{display:flex;justify-content:space-between;border-top:1px solid var(--edge);padding-top:12px;margin-top:12px;color:var(--soft);font-size:12px;text-align:center}
+  #recent .judges b{display:block;font:22px ScoreDigits;font-family:ScoreDigits,sans-serif!important;color:var(--txt)}
+  #recent .judges div:last-child b{color:var(--brand)}
+  .playTime{border-top:1px solid var(--edge);padding-top:12px}
+  [data-theme=dark] .play :is(.playScore,.playStatus) img{filter:brightness(1.65) drop-shadow(0 0 1px #ffffff9c)}
+  @media(max-width:680px){
+    .play{grid-template-columns:30% minmax(0,1fr);gap:8px 14px;padding:14px 0}
+    .playInfo{display:contents}
+    .play .jk{grid-row:1/4}
+    .playTitle,.byline,.playTier{grid-column:2}
+    .byline{margin:0;font-size:12px}
+    .playTier{font-size:11px}
+    .playTier img{width:46px}
+    .playScore,.playStatus,.judges{grid-column:1/-1}
+    #recent .playScore{justify-content:space-between;gap:6px}
+    .playScore img{height:36px;max-width:65px}
+    .playStatus{font-size:12px}
+    .judges{margin-top:4px;font-size:10px;gap:4px}
+    #recent .judges b{font-size:18px}
+  }
+  #playPreview{width:min(96vw,1120px);padding:14px;border:1px solid var(--edge);background:var(--surface);color:var(--txt)}
+  #playPreview::backdrop{background:#171028a8}
+  #playPreview form{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  #playPng{display:block;max-width:100%;max-height:75vh;margin:auto}
+  #savePlay{color:var(--brand)}
   #recentSig{display:block;margin-top:10px;font-size:12px;color:var(--soft)}
   #recentSig:empty{display:none}
   #recentSig.sig-bad{color:#d9534f}
   #recent .subtitle{font:14px ScoreDigits;letter-spacing:3px;color:var(--soft)}
-  .wrap :is(#recent,#b30) :is(.song,.scoreHead){
+  .wrap #b30 :is(.song,.scoreHead){
     display:grid;grid-template-columns:42px 70px minmax(0,1fr) 116px 82px 90px 162px 100px;
     gap:0;align-items:center;text-align:center;border-bottom:1px solid var(--edge);border-radius:0;
     font-variant-numeric:tabular-nums;padding:9px 0;background:none}
   .scoreHead{font-size:12px;color:var(--soft);letter-spacing:2px;border-top:1px solid var(--edge)}
   .scoreHead span:first-child{grid-column:2/4;text-align:left}
   .scoreHead span:nth-last-child(-n+2),.wrap .song :is(.sc,.potential){text-align:right;padding-right:9px}
-  .wrap :is(#recent,#b30) .song:hover{background:linear-gradient(90deg,transparent,var(--tint),transparent)}
+  .wrap #b30 .song:hover{background:linear-gradient(90deg,transparent,var(--tint),transparent)}
   .wrap .song .jk{width:52px;height:52px;border-radius:0;box-shadow:0 0 0 1px var(--edge)}
   .wrap .song .ttl{font:18px/1.35 ScoreTitle,ArcSans,sans-serif;text-align:left;font-family:ScoreTitle,ArcSans,sans-serif!important}
   .song .artist{display:block;color:var(--soft);font-size:13px;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
@@ -364,13 +406,13 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .wrap .song .sc{font-size:25px;width:auto;letter-spacing:1px}
   .potential{font-size:19px;color:var(--brand)}
   @media(max-width:990px){
-    .wrap :is(#recent,#b30) :is(.song,.scoreHead){grid-template-columns:28px 58px minmax(0,1fr) 96px 55px 66px 135px 75px}
+    .wrap #b30 :is(.song,.scoreHead){grid-template-columns:28px 58px minmax(0,1fr) 96px 55px 66px 135px 75px}
     .wrap .song .difficulty{padding:0}
     .wrap .song .sc{font-size:21px}
   }
   @media(max-width:760px){
-    .wrap :is(#recent,#b30) .scoreHead,#recent .subtitle,.wrap .song .rank{display:none}
-    .wrap :is(#recent,#b30) .song{grid-template-columns:52px minmax(0,1fr) 34px 100px;grid-template-rows:34px 26px;padding:7px 0}
+    .wrap #b30 .scoreHead,#recent .subtitle,.wrap .song .rank{display:none}
+    .wrap #b30 .song{grid-template-columns:52px minmax(0,1fr) 34px 100px;grid-template-rows:34px 26px;padding:7px 0}
     .wrap .song .jk{grid-row:1/3;width:44px;height:44px}
     .wrap .song .ttl{grid-row:1/3;padding-right:6px;font-size:14px}
     .song .artist{font-size:11px}
@@ -395,7 +437,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   }
   @media(max-width:580px){
     .wrap{margin-top:16px}
-    #recent .h2t{flex:1;min-width:0}
+
     .wrap #resultBar{scroll-margin-top:4px}
     #controls h2,.wrap :is(#recent,#b30) h2{font-size:16px;gap:6px;flex-wrap:wrap}
     #controls .tplcard{padding:7px}
@@ -406,7 +448,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     #tok,#csv{font-size:16px}
     #resultBar{padding:12px}
     #resultBar button{letter-spacing:0}
-    #more{font-size:12px;padding:5px}
+    #exportPlay{font-size:12px;padding:5px}
   }
 </style>
 <link rel="stylesheet" href="off/web-fonts.css">
@@ -454,10 +496,10 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 </svg></div>
 
 <div class="pagehead">
-  
+
   <div class="arc-bar">
     <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
-    <ul class="arc-tabs"><li class="on" aria-current="page">成绩查询</li><li><a href="songs.html">谱面排行</a></li><li><a href="recent.html">最近</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+    <ul class="arc-tabs"><li class="on" aria-current="page">成绩查询</li><li><a href="songs.html">谱面排行</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
   </div>
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
@@ -493,7 +535,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <h2>账号查询</h2>
       <label for="tok">登录凭证</label>
       <div class="secret">
-        <input id="tok" type="password" autocomplete="off" placeholder="粘贴 a_t（可整行 XML）" spellcheck="false">
+        <input id="tok" type="text" class="masked" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="粘贴 a_t（可整行 XML）" spellcheck="false">
         <button id="reveal" class="plain" aria-label="显示登录凭证" aria-pressed="false">
           <svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 11Q12 -5 23 11Q12 27 1 11Z"/><circle cx="12" cy="11" r="3.6"/></svg>
         </button>
@@ -571,8 +613,12 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   </div>
 
   <div id="recent" class="card hide">
-    <h2>最近成绩 <span class="subtitle">RECENT SCORES</span><button class="plain" id="more" aria-controls="recentBody" aria-expanded="false" hidden>展开 R10 ↓</button></h2>
-    <div class="scoreHead"><span>曲目</span><span>难度</span><span>通关</span><span>评级</span><span>分数</span><span>潜力值</span></div>
+    <h2>最近成绩 <span class="subtitle">LAST PLAY</span><button class="plain" id="exportPlay">导出单曲成绩图</button></h2>
+    <div id="singleStatus" role="status"></div>
+    <dialog id="playPreview" aria-label="单曲成绩图预览">
+      <form method="dialog"><a id="savePlay" download>下载 PNG</a><button class="plain">关闭预览</button></form>
+      <img id="playPng" alt="最近一次游玩的结算图">
+    </dialog>
     <div id="recentBody"></div>
     <span id="recentSig" class="sig"></span>
   </div>
@@ -681,6 +727,8 @@ function parseCSV(text){
       diff: (c[ix.diff] || '').trim(),
       cc: parseFloat(c[ix.const]) || 0,
       score: parseInt(c[ix.score], 10) || 0,
+      max_recall:c[ix.max_recall]?Number(c[ix.max_recall]):null,
+      high_score:c[ix.high_score]?Number(c[ix.high_score]):null,
       shiny: parseInt(c[ix.shiny], 10) || 0,
       pure: parseInt(c[ix.pure], 10) || 0,
       far: parseInt(c[ix.far], 10) || 0,
@@ -840,8 +888,7 @@ const clearIcons=[
   ['easy','EC','Easy Clear'],['hard','HC','Hard Clear']
 ];
 function clearIcon(value){
-  const key=String(value??'').trim().toLowerCase();
-  const item=clearIcons.find((entry,i)=>key===String(i)||entry.slice(1).some(s=>s.toLowerCase()===key));
+  const item=playClear({clear:value});
   return item?scoreBadge('clear_'+item[0],item[1]):'—';
 }
 function scoreRow(rank,title,diff,cc,score,p,id,clear){
@@ -876,7 +923,311 @@ function avgOf(list){
   return list.reduce(function(s, x){ return s + x.pot; }, 0) / list.length;
 }
 
-function renderStats(rows, sm){
+// CSV 通常只保存最高分，不能用它覆盖服务端的本次游玩。
+const songInfo=new Map();
+let currentPlay=null, desktopToken='';
+function playTime(r){
+  const t=Number(r.ts);
+  return t>0 ? (t<1e11?t*1000:t) : Date.parse(r.date)||0;
+}
+function latestPlay(rows,me,sm){
+  const s=(Array.isArray(me?.recent_score)?me.recent_score:[]).find(x=>x?.song_id && x.difficulty!=null && Number(x.score)>0);
+  if(!s){
+    const row=rows.reduce((best,r)=>!best||playTime(r)>playTime(best)?r:best,null);
+    return row?{...row,server:false}:null;
+  }
+  const id=String(s.song_id),info=sm[id]||{};
+  const diff=ArcPTT.chart(id,s.difficulty).diff;
+  const best=rows.find(r=>r.id===id&&r.diff===diff);
+  const ts=playTime({ts:s.time_played});
+  return ArcPTT.row({
+    server:true,id,diff,song:best?.song||info.title,cc:best?.cc??info.difficulties?.[s.difficulty],
+    score:Number(s.score),high_score:Number(s.high_score)||Math.max(best?.score||0,Number(s.score)),
+    clear:s.clear_type,max_recall:s.max_recall,shiny:s.shiny_perfect_count,pure:s.perfect_count,
+    far:s.near_count,lost:s.miss_count,date:ts?new Date(ts).toLocaleString('zh-CN',{hour12:false}):''
+  });
+}
+function showLatest(rows,me,sm){
+  const r=latestPlay(rows,me,sm);
+  currentPlay=r;
+  $('#recent').classList.toggle('hide',!r);
+  $('#recentBody').replaceChildren();
+  $('#singleStatus').textContent='';
+  if(!r)return;
+  r.player=me?.display_name||me?.name||'';
+  const account=me?.user_code||me?.user_id||r.player;
+  const scope=me?'account:'+account:'csv';
+  const key='arcaea:lastPlay:'+scope;
+  const chart=x=>JSON.stringify([x.id,x.diff]);
+  try{
+    const old=JSON.parse(sessionStorage.getItem(key)||'{}');
+    const prev=old?.[chart(r)];
+    if(Number.isFinite(prev))r.delta=r.score-prev;
+    const snapshot=Object.fromEntries(rows.map(x=>[chart(x),x.score]));
+    snapshot[chart(r)]=r.score;
+    if(!me||account)sessionStorage.setItem(key,JSON.stringify(snapshot));
+  }catch(e){ /* 禁用存储时仍可查询和导出 */ }
+  drawLatest();
+}
+function playClear(r){
+  const k=String(r.clear??'').trim().toLowerCase();
+  return clearIcons.find((item,i)=>String(i)===k||item.slice(1).some(s=>s.toLowerCase()===k));
+}
+function drawLatest(){
+  const r=currentPlay;
+  if(!r)return;
+  const meta=songInfo.get(r.id)||{},idx=['Past','Present','Future','Beyond','Eternal'].indexOf(r.diff);
+  const title=r.song||meta.title||r.id, level=meta.diffs?.[idx]??'';
+  const badge=idx<0?'':scoreBadge('tag-difficulty-'+tierArt[tiers[idx]],tiers[idx]);
+  const grade=gradeFor(r.score),clear=playClear(r);
+  const gradeImg=scoreBadge('grade_'+(grade==='EX+'?'explus':grade.toLowerCase()),grade);
+  const score=n=>fmt(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  const counts=[r.pure,r.far,r.lost].every(Number.isFinite);
+  const recall=r.max_recall??(counts&&r.lost===0?r.pure+r.far:null);
+  const detail=(label,n)=>'<div>'+label+'<b>'+safeText(n??'—')+'</b></div>';
+  const diff=r.delta?' · 较上次查询 '+(r.delta>0?'+':'')+r.delta.toLocaleString('en-US'):'';
+  const source=r.server?'最近游玩':playTime(r)?'CSV 最近记录':'CSV 首条记录 · 无游玩时间';
+  const cover=/^[\w-]+$/.test(r.id)?jacketImg(r.id):jacketImg('');
+  const status=clear?clearIcon(r.clear)+clear[2].toUpperCase():'';
+  $('#recentBody').innerHTML='<article class="play">'+cover+'<div class="playInfo">'+
+    '<div class="playTitle">'+safeText(title)+'</div><div class="byline">'+safeText(meta.artist||'')+'</div>'+
+    '<div class="playTier">'+badge+' '+safeText(level)+(r.cc?'　参考定数 '+r.cc.toFixed(1):'')+'</div>'+
+    '<div class="playScore">'+score(r.score)+gradeImg+'</div>'+
+    '<div class="playStatus">'+status+'<span>单曲潜力 '+(r.cc?r.pot.toFixed(3):'—')+'</span></div>'+
+    '<div class="judges">'+detail('PURE',r.pure)+detail('SHINY PURE',r.shiny)+detail('FAR',r.far)+detail('LOST',r.lost)+detail('MAX RECALL',recall)+'</div></div></article>'+
+    '<div class="playTime">'+source+'　'+safeText(r.date||'')+(r.high_score?'　最高分 '+score(r.high_score):'')+diff+'</div>';
+  bindJacketFallback($('#recentBody'));
+}
+// 单曲结算导出，素材只在点击时加载。
+(function(){
+var GRADE_SRC = {
+  'EX+': 'off/grade_explus.png', 'EX': 'off/grade_ex.png', 'AA': 'off/grade_aa.png',
+  'A': 'off/grade_a.png', 'B': 'off/grade_b.png', 'C': 'off/grade_c.png', 'D': 'off/grade_d.png'
+};
+var CLEAR_BIG_SRC = {
+  pm: 'off/clear_pm.png',   /* PURE MEMORY */
+  fc: 'off/clear_fc.png',   /* FULL RECALL */
+  tc: 'off/clear_tc.png',   /* TRACK COMPLETE */
+  nc: 'off/clear_tc.png',   /* NORMAL CLEAR（同一张大字） */
+  tl: 'off/clear_tl.png'    /* TRACK LOST */
+};
+var DIF_SRC = {
+  0: 'off/sec/max-recall-pst.png',
+  1: 'off/sec/max-recall-prs.png',
+  2: 'off/sec/max-recall-ftr.png',
+  3: 'off/sec/max-recall-byd.png',
+  4: 'off/sec/max-recall-etr.png'
+};
+function loadImg(src){
+  return new Promise(function(res){
+    var done = false;
+    function fin(v){ if (!done){ done = true; res(v); } }
+    var im = new Image();
+    im.onload = function(){ fin(im); };
+    im.onerror = function(){ fin(null); };
+    setTimeout(function(){ fin(null); }, JK_TIMEOUT_MS);   /* 图片卡住也要放行 */
+    im.src = src;
+  });
+}
+/* 难度色板：取自 bsdayo/YukiChan ImageGen/Arcaea/Common.cs
+   顺序 [主色, 暗色, 描边亮, 描边暗, 内亮, 内暗] */
+var DIFF_COLOR = [
+  { light:'#51a9c8', dark:'#4188a1', borderL:'#71c9e8', borderD:'#61a8c1',
+    innerL:'#3189a8', innerD:'#216881' },   /* Past   */
+  { light:'#a8c96b', dark:'#87a256', borderL:'#c8e98b', borderD:'#a7c276',
+    innerL:'#88a94b', innerD:'#678236' },   /* Present*/
+  { light:'#8a4876', dark:'#6f3a5f', borderL:'#aa6896', borderD:'#8f5a7f',
+    innerL:'#6a2856', innerD:'#4f1a3f' },   /* Future */
+  { light:'#bb2b43', dark:'#962336', borderL:'#db4b63', borderD:'#b64356',
+    innerL:'#9b0b23', innerD:'#760316' },   /* Beyond */
+  { light:'#9478bd', dark:'#6e5291', borderL:'#e6d9ef', borderD:'#b39cd6',
+    innerL:'#8168a8', innerD:'#513c6e' }    /* Eternal（采自 max-recall-etr.png 菱形） */
+];
+function diffNum(d){
+  /* diff 可能是数字 3、字符串 "3"，也可能是 "Beyond"/"Eternal" 这种名字，全部归一成 0~4 */
+  if (d === null || d === undefined || d === '') return 0;
+  var sv = String(d).trim();
+  if (/^\d+$/.test(sv)){
+    var n = parseInt(sv, 10);
+    return (n >= 0 && n <= 4) ? n : 0;
+  }
+  var k = sv.toLowerCase(), map = { past: 0, present: 1, future: 2, beyond: 3, eternal: 4 };
+  return (k in map) ? map[k] : 0;
+}
+function diffColor(d){
+  var n = diffNum(d);
+  return DIFF_COLOR[n] || DIFF_COLOR[0];
+}
+
+// 连续导出时序号依次 +1：_1、_2、_3……；关掉页面就重新从 1 数
+// （浏览器不允许网页读下载目录，所以只能按「本页导出了几次」编号）
+var SEQ_KEY = 'arcaea_recent_seq';
+function nextSeq(){
+  var n = 0;
+  try { n = parseInt(sessionStorage.getItem(SEQ_KEY) || '0', 10) || 0; } catch (e) { n = 0; }
+  n += 1;
+  try { sessionStorage.setItem(SEQ_KEY, String(n)); } catch (e) {}
+  return n;
+}
+
+const dialog=$('#playPreview');
+dialog.onclose=()=>{
+  URL.revokeObjectURL($('#playPng').src);
+  $('#playPng').removeAttribute('src');
+  $('#savePlay').removeAttribute('href');
+};
+$('#exportPlay').onclick=async function(){
+  const r=currentPlay;
+  if(!r)return;
+  const btn=this,old=btn.textContent,song=songInfo.get(r.id)||{};
+  $('#singleStatus').textContent='';
+  btn.disabled = true; btn.textContent = '生成中…';
+
+  const cv=document.createElement('canvas');
+  cv.width=2048; cv.height=1411;
+  const c=cv.getContext('2d');
+  const diff=diffNum(r.diff), dc=diffColor(r.diff);
+  const hasJ=[r.pure,r.far,r.lost].every(Number.isFinite) && r.pure+r.far+r.lost>0;
+  const clear=playClear(r);
+  const cm={k:({PM:'pm',FR:'fc',TC:'tc',TL:'tl'})[clear?.[1]],t:clear?.[2].toUpperCase()||'—'};
+  const grade=gradeFor(r.score);
+  const asset=path=>path?loadImg((window.__OFFLINE__?'/':'')+path):null;
+  const ink='#332841',white='#fff';
+  function label(value,x,y,size,color=ink,align='center',weight=600,width=1100){
+    c.fillStyle=color; c.textAlign=align; c.textBaseline='middle';
+    c.font=weight+' '+size+'px "Open Sans","Noto Sans SC",sans-serif';
+    c.fillText(String(value),x,y,width);
+  }
+  function fit(img,x,y,w,h){
+    if(!img)return;
+    const k=Math.min(w/img.width,h/img.height),dw=img.width*k,dh=img.height*k;
+    c.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+  }
+  function diamond(x,y,w,h,color){
+    c.beginPath();c.moveTo(x,y-h);c.lineTo(x+w,y);c.lineTo(x,y+h);c.lineTo(x-w,y);c.closePath();
+    c.fillStyle=color;c.fill();
+  }
+  function shadow(blur=7,offset=3){
+    c.shadowColor='rgba(0,0,0,.58)';c.shadowBlur=blur;c.shadowOffsetY=offset;
+  }
+  function number(value,x,y,size,color=white){
+    c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
+    c.font=size+'px "Open Sans","Noto Sans SC",sans-serif';c.fillText(value,x,y);
+  }
+  try {
+    const online=location.hostname.endsWith('github.io');
+    const skin=n=>online && ['res_scoresection','vignette'].includes(n) ? null : asset('off/recent/'+n+'.png');
+    const [bg,banner,section,pure,far,lost,back,mid,vignette,partner,avatar,jacket,level,medal,badge]=await Promise.all([
+      ...['results_bg','res_banner','res_scoresection','pure-count','far-count','lost-count','back','mid_button','vignette'].map(skin),
+      asset('off/chars/24.webp'),asset('off/char_24_mini.webp'),
+      !online && r.id==='arcahv' ? asset('off/recent/arcahv.jpg').then(img=>img||loadImg(jacketSrc(/^[\w-]+$/.test(r.id)?r.id:''))) : loadImg(jacketSrc(/^[\w-]+$/.test(r.id)?r.id:'')),
+      asset(DIF_SRC[diff]),asset(GRADE_SRC[grade]),asset(CLEAR_BIG_SRC[cm.k]),
+      ...['400 32px "Open Sans"','600 32px "Open Sans"','400 96px "Open Sans"'].map(font=>document.fonts.load(font).catch(()=>null))
+    ]);
+    const rank=song.diffs?.[diff]??(Math.floor(r.cc)||'—');
+    const scoreText=n=>String(n).padStart(8,'0').replace(/\B(?=(\d{3})+(?!\d))/g,"'");
+    // Reference canvas is 2048 x 1411. Keep the partner behind the score and above the banner.
+    c.imageSmoothingQuality="high";
+    c.fillStyle='#57516b';c.fillRect(0,0,2048,1411);
+    if(bg)c.drawImage(bg,0,0,2048,1536);
+    if(banner)c.drawImage(banner,0,216,2048,1007);
+    if(vignette)c.drawImage(vignette,0,0,2048,1411);
+    if(partner)c.drawImage(partner,683,105,1760,1897);
+    c.save();shadow(32,9);c.fillStyle='rgba(249,249,250,.94)';c.fillRect(0,0,2048,79);c.restore();
+    label('结果',72,41,39,ink,'center',400);
+    diamond(337,44,79,67,'#705577');
+    c.save();shadow();label('最近',337,44,29,white);c.restore();
+    label(r.player||'PLAYER',758,42,47,'#304754','center',400,335);
+    diamond(1024,46,87,87,'#82234c');fit(avatar,944,-34,160,160);
+    label((r.date||'').slice(0,16),1776,42,29,ink,'center',400,450);
+    c.save();shadow();
+    label(r.song||song.title||r.id,1024,293,78,white,'center',400,1480);
+    label(song.artist||r.artist||'',1024,368,43,white,'center',400,1230);
+    c.restore();
+    if(level)fit(level,6,439,391,110);
+    else {c.fillStyle=white;c.fillRect(6,439,430,110);c.fillStyle=dc.dark;c.fillRect(6,439,134,110);}
+    label(rank,87,493,46,white,'center',400,85);
+    label(diffLabel(r.diff),233,478,31,dc.dark);
+    const recall=r.max_recall??r.maxRecall??(hasJ&&!r.lost?r.pure+r.far:null);
+    label('MAX RECALL',245,520,29,ink,'center',400);
+    label(recall??'—',397,520,32);
+
+    if(badge){
+      const width=902;
+      const height=cm.k==='fc' ? width*badge.naturalHeight/badge.naturalWidth : 80;
+      c.drawImage(badge,574,489-height/2,width,height);
+    }
+    else label(cm.t,1024,490,55,white);
+    if(section)c.drawImage(section,699,530,740,416);
+    else {
+      // Draw the score panel when the optional texture is unavailable.
+      c.save();
+      c.beginPath();c.moveTo(699,557);c.lineTo(1329,557);c.lineTo(1412,712);
+      c.lineTo(1232,923);c.lineTo(699,923);c.closePath();
+      shadow(16,6);c.fillStyle='#faf9fb';c.fill();c.shadowColor='transparent';
+      c.strokeStyle=white;c.lineWidth=8;c.stroke();c.clip();
+      const shade=c.createLinearGradient(699,557,1360,920);
+      shade.addColorStop(0,'#38373b');shade.addColorStop(1,'#202124');
+      c.fillStyle=shade;c.fillRect(699,557,720,200);
+      c.fillStyle='#0003';c.fillRect(699,696,720,61);
+      label('SCORE',752,584,18,'#ddd');
+      label('| HIGH SCORE |',856,727,22,'#eee');
+      const paper=c.createLinearGradient(701,757,1320,920);
+      paper.addColorStop(0,'#c6c6cc');paper.addColorStop(.5,white);paper.addColorStop(1,'#dddde0');
+      c.fillStyle=paper;c.fillRect(699,757,720,170);
+      shadow(9,3);diamond(1024,837,115,75,white);c.restore();
+    }
+    c.save();shadow();number(scoreText(r.score||0),1021,634,97);
+    label(r.high_score?scoreText(r.high_score):'—',1096,730,29,white,'center',400);c.restore();
+    if(medal)fit(medal,910,771,228,130);
+    else label(grade,1024,840,90,ink);
+    // Square jacket and striped difficulty spine.
+    c.save();shadow(26,4);c.fillStyle=white;c.fillRect(48,559,601,601);c.restore();
+    if(jacket)fit(jacket,48,559,601,601);
+    else label(r.song||r.id,348,855,38,ink,'center',600,550);
+    const gold=c.createLinearGradient(0,559,0,1160);
+    gold.addColorStop(0,'#f7e68b');gold.addColorStop(1,'#e7b18e');
+    c.save();c.fillStyle=gold;c.fillRect(649,559,50,601);
+    c.beginPath();c.rect(649,559,50,601);c.clip();
+    c.strokeStyle='#63432955';c.lineWidth=2;
+    for(let y=507;y<1160;y+=9){c.beginPath();c.moveTo(649,y);c.lineTo(699,y+50);c.stroke();}
+    shadow(3,1);label('['+rank+']',674,578,21,white,'center',600,46);c.restore();
+    [pure,far,lost].forEach((plate,i)=>{
+      const y=953+59*i;
+      if(plate)c.drawImage(plate,770,y,370,57);
+      else {c.fillStyle=ink;c.fillRect(770,y,370,57);label(['PURE','FAR','LOST'][i],865,y+28,29,white);}
+      c.save();shadow(4,2);label(hasJ?[r.pure,r.far,r.lost][i]:'—',1088,y+31,36,white,'center',600,94);c.restore();
+    });
+    c.save();shadow(18,6);diamond(1823,1117,167,167,'rgba(36,35,39,.91)');
+    c.clip();c.shadowColor='transparent';
+    for(let i=0;i<95;i++){
+      const x=1655+(i*139)%335,y=957+(i*67)%321;
+      c.fillStyle='rgba(255,255,255,.04)';c.beginPath();c.moveTo(x,y);c.lineTo(x+18,y-29);c.lineTo(x+36,y);c.fill();
+    }
+    c.restore();c.save();shadow();
+    label('SHINY PURE',1823,1075,28,white,'center',400);
+    label(hasJ?'+'+(r.shiny??0):'—',1823,1141,50,'#c2faff');c.restore();
+    // Decorative controls are part of the downloaded PNG.
+    if(back)c.drawImage(back,0,1309,350,110);
+    c.save();c.translate(2048,0);c.scale(-1,1);if(back)c.drawImage(back,0,1309,350,110);c.restore();
+    if(mid)c.drawImage(mid,847,1309,341,102);
+    if(back){label('返回',145,1347,34);label('重试',1902,1347,34);}
+    if(mid)label('分享',1018,1347,34);
+    const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
+    if(!blob)throw Error('PNG');
+    if(currentPlay!==r)return;
+    const url=URL.createObjectURL(blob);
+    $('#playPng').src=url;
+    $('#savePlay').href=url;
+    $('#savePlay').download=String(r.song||song.title||r.id||'recent').replace(/[\\/:*?"<>|]/g,'_')+'-'+nextSeq()+'.png';
+    dialog.showModal();
+  } catch(error){
+    console.error(error);
+    $('#singleStatus').textContent='单曲图片生成失败，请重新导出。';
+  } finally {btn.disabled=false;btn.textContent=old;}
+};
+})();
+function renderStats(rows, sm, me=null){
   if (!rows.length){
     $('#csvState').textContent = '没有解析到成绩行';
     return;
@@ -891,26 +1242,14 @@ function renderStats(rows, sm){
   var vf = verifyCsv(rows);
   LAST.verify = vf;
   window.__ARC_VERIFY__ = vf;   // 导出引擎画脚注时读它
-  // 「最近成绩」：只用 CSV 计算时也要出，排序跟查询路径完全一致
-  var rb = $('#recentBody');
-  if (rb){
-    var top = rows.slice().sort(function(a, b){
-      var d = String(b.date || '').localeCompare(String(a.date || ''));
-      return d || (b.ts - a.ts) || (b.pot - a.pot);
-    }).slice(0, 10);
-    rb.innerHTML = top.map(function(r, i){
-      return scoreRow(i + 1, r.song || (sm[r.id] && sm[r.id].title) || r.id,
-                      r.diff, r.cc, r.score, r.pot, r.id, r.clear);
-    }).join('');
-    $('#recent').classList.remove('hide');
-  }
+  showLatest(rows,me,sm);
   var st = $('#csvState');
   if (st) st.textContent = rows.length + ' 条成绩已载入';
-  // 签名状态挂到「最近成绩」标题右边，别再挤在页面上方的工具条里
+
   var sg = $('#recentSig');
   if (sg){
     sg.className = 'sig sig-' + vf.level;
-    sg.textContent = (vf.level === 'ok' ? '✓ ' : (vf.level === 'bad' ? '⚠ ' : '○ ')) + vf.text;
+    sg.textContent = vf.level === 'bad' ? '⚠ CSV 校验提醒 · '+vf.text : '';
   }
   bindJacketFallback();
 }
@@ -923,7 +1262,7 @@ function load(){
     changedCsv();
     if(!parseCSV($('#csv').value).length){showErr('请先导入有效的成绩 CSV。');return;}
   }
-  var tok = cleanToken($('#tok').value);
+  var tok = cleanToken($('#tok').value || desktopToken);
   if (!tok){ showErr('请先粘贴 a_t'); return; }
   var btn = $('#go'); btn.disabled = true; $('#retry').disabled=true; $('#calc').disabled=true; btn.textContent = '查询中...';
   if(OFFLINE){
@@ -935,7 +1274,7 @@ function load(){
   var smP = loadSongmap();
 
   return api('/user/me', tok).then(function(me){
-    if (!me || !me.success) throw new Error(JSON.stringify(me).slice(0, 220));
+    if (!me || !me.success || !me.value) throw new Error('请检查登录凭证是否有效。');
     var v = me.value;
 
     LAST.me = v;
@@ -947,30 +1286,13 @@ function load(){
 
     return smP.then(function(sm){
       var rows = parseCSV($('#csv').value);
-
-      /* 「最近成绩」优先用 CSV 按 date 降序取前 10 条。
-         官服 /api/user/me 的 recent_score 只有「最近一次上传的那条」，
-         跟模拟器里 st3 的真实最近成绩不是一回事，只当没有 CSV 时的兜底。 */
       if(rows.length){
-        renderStats(rows,sm);
+        renderStats(rows,sm,v);
       }else{
         LAST.rows=null;
         $('#recentSig').textContent='';
         $('#b30').classList.add('hide');
-        let rsHtml;
-        var rs = v.recent_score || [];
-        rsHtml = rs.length
-          ? rs.slice(0,10).map(function(s, i){
-              var info = sm[s.song_id] || {};
-              var d = info.difficulties || {};
-              var cc = d[String(s.difficulty)];
-              var r=ArcPTT.row({id:s.song_id,diff:s.difficulty,cc,score:s.score,clear:s.clear_type});
-              return scoreRow(i+1,info.title||r.id,r.diff,r.cc||'-',r.score,r.pot,r.id,r.clear);
-            }).join('')
-          : '<div style="color:var(--dim)">暂无最近成绩</div>';
-        $('#recentBody').innerHTML = rsHtml;
-        $('#recent').classList.remove('hide');
-        bindJacketFallback($('#recentBody'));
+        showLatest([],v,sm);
       }
       finishResults(true,rows.length);
     });
@@ -1064,6 +1386,7 @@ function calcOnly(){
   var rows = parseCSV($('#csv').value);
   if (!rows.length){ showErr('CSV 里没有解析到成绩'); return; }
   hideErr();
+  LAST.me=null; $('#profile').classList.add('hide');
   renderStats(rows,LAST.sm||{});
   finishResults(false,rows.length);
 }
@@ -1313,7 +1636,7 @@ function expandForm(open){
   if(!open)maskToken(true);
 }
 function maskToken(mask){
-  $('#tok').type=mask?'password':'text';
+  $('#tok').classList.toggle('masked',mask);
   $('#reveal').setAttribute('aria-pressed',String(!mask));
   $('#reveal').setAttribute('aria-label',mask?'显示登录凭证':'隐藏登录凭证');
 }
@@ -1331,7 +1654,7 @@ function finishResults(account,count){
   $('#quickExport').disabled=!count;
   $('#retry').textContent=account?'↻ 重新查询':'↻ 重新计算';
   $('#retry').onclick=account?load:calcOnly;
-  setRecentOpen(false);
+
   expandForm(false);
   $('#resultBar').scrollIntoView({block:'start'});
 }
@@ -1347,23 +1670,16 @@ function changedCsv(){
   $('#quickExport').disabled=true;
   for(const id of ['#b30','#recent','#profile'])$(id).classList.add('hide');
   $('#resultBar').hidden=true;
+  currentPlay=null;
   $('#recentBody').replaceChildren();
   $('#b30Body').replaceChildren();
   LAST.me=null;
   csvInfo();
 }
 $('#toggleForm').onclick=()=>expandForm($('#controls').hidden);
-function setRecentOpen(open){
-  const body=$('#recentBody'),button=$('#more');
-  const count=body.querySelectorAll('.song').length;
-  body.classList.toggle('expanded',open);
-  button.hidden=count<2;
-  button.setAttribute('aria-expanded',String(open));
-  button.textContent=open?'收起 ↑':'展开 R'+count+' ↓';
-}
-$('#more').onclick=()=>setRecentOpen(!$('#recentBody').classList.contains('expanded'));
+
 $('#sortBest').onchange=paintBest;
-$('#reveal').onclick=()=>maskToken($('#tok').type==='text');
+$('#reveal').onclick=()=>maskToken(!$('#tok').classList.contains('masked'));
 $('#tok').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!$('#go').disabled)load()};
 $('#quickExport').onclick=()=>$('#expImg').click();
 $('#replace').onclick=()=>{
@@ -1399,14 +1715,8 @@ $('#csv').onchange=persistCsv;
 // 两个排版示意共用一批曲绘，未下载曲库时仍可查询。
 fetch('songs.json').then(r=>r.json()).then(data=>{
   const songs=data.songs;
-  for(const s of songs){levels.set(s.id,s.diffs);artists.set(s.id,s.artist||"");}
-  // 保留首屏到达前已渲染的最近成绩顺序。
-  for(const el of document.querySelectorAll('#recentBody .difficulty')){
-    const id=el.closest('.song').querySelector('[data-jk]')?.dataset.jk;
-    el.closest('.song').querySelector('.artist').textContent=artists.get(id)||'';
-    const level=levels.get(id)?.[tiers.indexOf(el.querySelector("img")?.alt||el.firstChild.textContent)];
-    if(level!=null)el.lastChild.textContent=level;
-  }
+  for(const s of songs){levels.set(s.id,s.diffs);artists.set(s.id,s.artist||'');songInfo.set(s.id,s);}
+  drawLatest();
   const sample=songs.filter(s=>/^[\w-]+$/.test(s.id)).slice(0,50);
   for(const sheet of document.querySelectorAll('.sheet')){
     sheet.setAttribute('aria-hidden','true');
@@ -1439,6 +1749,7 @@ function setupDesktop(){
   $('#tok').placeholder='填写 a_t';
   $('.dataPanel p').textContent='导入成绩 CSV 后，填写登录凭证并查询。';
   function clearData(){
+    desktopToken='';
     $('#csv').value=$('#tok').value='';
     $('#fileName').textContent='scores.csv';
     maskToken(true);
@@ -1449,7 +1760,7 @@ function setupDesktop(){
   clearData();
   document.documentElement.classList.remove("starting");
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-  $('#tok').oninput=changedCsv;
+  $('#tok').oninput=()=>{desktopToken='';changedCsv();};
   $('#replace').onclick=()=>{
     clearData();
     deviceMessage('可重新提取，或手动导入成绩。');
@@ -1508,7 +1819,7 @@ function setupDesktop(){
         throw Error('未同时识别到有效成绩和登录凭证，请登录游戏并同步后重试。');
       }
       $('#csv').value=result.csv;
-      $('#tok').value=result.a_t;
+      desktopToken=cleanToken(result.a_t);
       changedCsv();
       await load();
     }catch(err){
@@ -1557,7 +1868,7 @@ function setupDesktop(){
     var savedCsv = localStorage.getItem('arcaea_csv') || '';
     // 本地服务注入的成绩数据优先于上一次缓存的 CSV（刚提取的一定更新）
     $('#csv').value = (window.__AUTOCSV__ || savedCsv);
-    // 注入的是刚提取的最新数据，顺手存一份，免得跳去「最近成绩」页时读不到
+    // 缓存导入的 CSV。
     if (window.__AUTOCSV__ && window.__AUTOCSV__ !== savedCsv){
       try { localStorage.setItem('arcaea_csv', window.__AUTOCSV__); } catch(e){}
     }
@@ -1566,9 +1877,9 @@ function setupDesktop(){
   try { savedTok = sessionStorage.getItem('arcaea_token') || localStorage.getItem('arcaea_token') || ''; } catch(e){ savedTok = ''; }
   $('#tok').value = qt || (window.__AUTOTOKEN__ || savedTok);
   const count=csvInfo();
-  if(count)renderStats(parseCSV($('#csv').value),{});
+  if(count){renderStats(parseCSV($('#csv').value),{});finishResults(false,count);}
   if ($('#tok').value) load();
-  else if(count)finishResults(false,count);
+
 })();
 
 function loadLocalDir(){
