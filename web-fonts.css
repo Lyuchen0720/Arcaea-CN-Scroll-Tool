@@ -1,0 +1,7 @@
+@font-face{font-family:ArcSerif;font-weight:400;font-display:swap;src:url(fonts/ArcSerif-400.woff) format("woff")}
+@font-face{font-family:ArcSerif;font-weight:700;font-display:swap;src:url(fonts/ArcSerif-700.woff) format("woff")}
+@font-face{font-family:ArcSans;font-weight:400;font-display:swap;src:url(fonts/ArcSans-400.woff) format("woff")}
+@font-face{font-family:ArcSans;font-weight:700;font-display:swap;src:url(fonts/ArcSans-700.woff) format("woff")}
+html:root body,html:root body *{font-family:ArcSans,"Open Sans","Noto Sans SC",sans-serif!important}
+html:root body :is(h1,h1 *,h2,h2 *,h3,button,button *,.hex *,.arc-tabs a,.en,footer,b,small){font-family:ArcSerif,"Titillium Web","Noto Serif SC",serif!important}
+html:root body .status{font-family:ArcSans,sans-serif!important}
