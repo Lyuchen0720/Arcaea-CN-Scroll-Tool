@@ -20,7 +20,6 @@
   html[data-theme=dark] body{background:var(--bg);color:var(--txt)}
   html[data-theme=dark] .card{background:var(--panel)}
   html[data-theme=dark] .song:nth-child(odd),
-  html[data-theme=dark] .distbar .tr,
   html[data-theme=dark] .jk,
   html[data-theme=dark] input[type=text],
   html[data-theme=dark] textarea{background:#000}
@@ -242,19 +241,6 @@
   .tplcard.on{border-color:var(--pink);background:linear-gradient(135deg,#fdf2f9,#f7f2ff);
     box-shadow:0 2px 12px rgba(211,69,154,.14)}
   .tplcard.on b{color:var(--pink)}
-  .dist{margin-top:6px}
-  .distbar{display:flex;align-items:center;gap:10px;margin:7px 0}
-  .distbar .nm{width:60px;flex:none;font-size:11.5px;font-weight:700;color:#6d6480;text-align:right}
-  .distbar .tr{flex:1;height:9px;border-radius:5px;background:#f4f1fa;overflow:hidden}
-  .distbar .tr i{display:block;height:100%;border-radius:5px;transition:width .5s ease}
-  .distbar .vl{width:40px;flex:none;font-family:ui-monospace,monospace;font-size:11.5px;
-    font-weight:700;color:#8b849c;text-align:right}
-  .distbar.pm .tr i{background:linear-gradient(90deg,#8b5cf6,#c084fc)}
-  .distbar.fc .tr i{background:linear-gradient(90deg,#2bb8d4,#5ce1e6)}
-  .distbar.tc .tr i{background:linear-gradient(90deg,#6b7fd7,#9aa9e8)}
-  .distbar.ec .tr i{background:linear-gradient(90deg,#d3a44a,#e8c56b)}
-  .distbar.hc .tr i{background:linear-gradient(90deg,#d3459a,#ec4899)}
-  .distbar.df .tr i{background:linear-gradient(90deg,#9b8fb8,#c3b9d6)}
   .note{color:var(--dim);font-size:11px;margin-top:10px;line-height:1.5}
   .tag{font-size:10px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);
        color:var(--dim);margin-left:6px;font-weight:600}
@@ -295,16 +281,16 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .wrap{--surface:#ffffffed;--edge:#dcd5ec;--tint:#f6f4fc;--soft:#706489;--brand:#7644ae;max-width:1060px;margin-top:30px}
   html[data-theme=dark] .wrap{--surface:#201b30f5;--edge:#4d4268;--tint:#302941;--soft:#c6bbdc;--brand:#d2acf9}
   body .pagehead{height:clamp(200px,19vw,270px)}
-  .panel,#recent,#distCard,#b30{--cut:polygon(0 16px,16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px));
+  .panel,#recent,#b30{--cut:polygon(0 16px,16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px));
     position:relative;isolation:isolate;background:var(--edge);clip-path:var(--cut);padding:24px;min-width:0;border:0;border-radius:0}
-  :is(.panel,#recent,#distCard,#b30):before{content:"";position:absolute;inset:1px;background:var(--surface);clip-path:var(--cut);z-index:-1}
+  :is(.panel,#recent,#b30):before{content:"";position:absolute;inset:1px;background:var(--surface);clip-path:var(--cut);z-index:-1}
   #controls{display:grid;grid-template-columns: .91fr 1.09fr;gap:16px;margin-bottom:18px}
   #controls .panel{display:flex;flex-direction:column;gap:13px}
-  #controls h2,.wrap :is(#recent,#distCard,#b30) h2{font-size:19px;line-height:1.4;letter-spacing:.04em;color:var(--txt);display:flex;align-items:center;justify-content:flex-start;gap:10px}
+  #controls h2,.wrap :is(#recent,#b30) h2{font-size:19px;line-height:1.4;letter-spacing:.04em;color:var(--txt);display:flex;align-items:center;justify-content:flex-start;gap:10px}
   #controls h2{margin:0}
-  #controls h2:before,.wrap :is(#recent,#distCard,#b30) h2:before{content:"";width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--brand);flex:none}
+  #controls h2:before,.wrap :is(#recent,#b30) h2:before{content:"";width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--brand);flex:none}
   #controls h3,#controls label,.dataPanel p{font-size:14px;color:var(--soft);margin:0}
-  #controls .tag,#distTotal,#sortBest,#more{margin-left:auto}
+  #controls .tag,#sortBest,#more{margin-left:auto}
   #controls .tag{color:var(--brand);border:1px solid var(--edge);padding:2px 8px}
   .exportPanel{grid-column:2;grid-row:1/3}
   .copyright{grid-column:1/-1;text-align:center;color:var(--soft)}
@@ -364,7 +350,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .wrap .song .ttl{font:18px/1.35 ScoreTitle,ArcSans,sans-serif;text-align:left;font-family:ScoreTitle,ArcSans,sans-serif!important}
   .song .artist{display:block;color:var(--soft);font-size:13px;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
   .song .artist:empty{display:none}
-  .wrap .song :is(.difficulty,.sc,.potential,.rank),#means b,#legend b,#recent .subtitle{font-family:ScoreDigits,ArcSans,sans-serif!important;font-weight:400}
+  .wrap .song :is(.difficulty,.sc,.potential,.rank),#recent .subtitle{font-family:ScoreDigits,ArcSans,sans-serif!important;font-weight:400}
   .wrap .song .rank{color:var(--soft);font-size:14px;text-align:left;padding-left:4px}
   .song .difficulty{font-size:17px;white-space:nowrap;text-align:left;padding-left:13px}
   .difficulty .tierTag{display:inline-block;width:61px;margin-right:7px;vertical-align:middle;text-align:center}
@@ -377,10 +363,6 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .grade{font:italic bold 20px Georgia;color:var(--brand)}
   .wrap .song .sc{font-size:25px;width:auto;letter-spacing:1px}
   .potential{font-size:19px;color:var(--brand)}
-  .distLayout{display:grid;grid-template-columns:minmax(0,2fr) 1fr;gap:24px;align-items:center}
-  .legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-around;font-size:14px;text-align:center;color:var(--soft)}
-  .legend i{display:inline-block;transform:rotate(45deg);width:6px;height:6px;margin-right:6px}
-  .legend b{display:block;font-size:22px;color:var(--txt)}
   @media(max-width:990px){
     .wrap :is(#recent,#b30) :is(.song,.scoreHead){grid-template-columns:28px 58px minmax(0,1fr) 96px 55px 66px 135px 75px}
     .wrap .song .difficulty{padding:0}
@@ -402,17 +384,11 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     .song .grade img[alt="EX"]{transform:scale(1.15)}
     .wrap .song .sc{grid-area:1/4;font-size:17px;letter-spacing:0;padding:0}
     .wrap .song .potential{grid-area:2/4;font-size:13px;padding:0}
-    .legend b{font-size:17px}
   }
-  #means{display:flex;text-align:center;font-size:12px;color:var(--soft)}
-  #means div{flex:1;border-left:1px solid var(--edge)}
-  #means b{display:block;font-size:24px;color:var(--txt)}
-  #distCard details{margin-top:14px}
   @media(max-width:820px){
-    #controls,.distLayout{grid-template-columns:minmax(0,1fr)}
+    #controls{grid-template-columns:minmax(0,1fr)}
     .exportPanel{grid-column:auto;grid-row:auto}
-    #controls .panel,.wrap :is(#recent,#distCard,#b30){padding:16px}
-    #means div:first-child{border:0}
+    #controls .panel,.wrap :is(#recent,#b30){padding:16px}
     #resultBar{gap:3px;justify-content:space-between}
     #resultBar div{width:100%}
     #resultBar button{font-size:12px;padding:9px 5px}
@@ -421,7 +397,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     .wrap{margin-top:16px}
     #recent .h2t{flex:1;min-width:0}
     .wrap #resultBar{scroll-margin-top:4px}
-    #controls h2,.wrap :is(#recent,#distCard,#b30) h2{font-size:16px;gap:6px;flex-wrap:wrap}
+    #controls h2,.wrap :is(#recent,#b30) h2{font-size:16px;gap:6px;flex-wrap:wrap}
     #controls .tplcard{padding:7px}
     #controls .tplpick{gap:7px}
     #controls .sample{min-height:185px}
@@ -456,7 +432,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .desktop.starting #controls,.desktop #controls[hidden],.desktop #resultBar[hidden],#desktopSource[hidden]{display:none!important}
   .desktop #controls[aria-busy=true]{opacity:.7}
   .desktop .pgfoot button{font-size:12px}
-  html.desktop:not(.ready) :is(#profile,#recent,#distCard,#b30){display:none!important}
+  html.desktop:not(.ready) :is(#profile,#recent,#b30){display:none!important}
 </style>
 </head>
 <body>
@@ -486,7 +462,15 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
 <div class="wrap">
-  <script>if(window.__OFFLINE__)document.documentElement.classList.add('desktop','starting')</script>
+  <script>
+    // 部分桌面版本只提供本地路由，未在 /site 注入桌面标记。
+    if (['127.0.0.1','localhost','[::1]'].includes(location.hostname) &&
+        (location.pathname === '/site' || (['8770','8780'].includes(location.port) &&
+         ['/', '/index.html', '/about.html'].includes(location.pathname)))) {
+      window.__OFFLINE__ = true;
+    }
+    if(window.__OFFLINE__)document.documentElement.classList.add('desktop','starting');
+  </script>
   <section class="panel" id="desktopSource" hidden aria-label="提取成绩">
     <div class="sourceHead"><h2>从模拟器提取成绩</h2><button id="manual" class="plain" aria-controls="controls" aria-expanded="false">手动导入</button></div>
     <p>首次使用请在模拟器内登录国服并同步成绩。游戏已同步时，可直接选择「只提取」。</p>
@@ -591,15 +575,6 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     <div class="scoreHead"><span>曲目</span><span>难度</span><span>通关</span><span>评级</span><span>分数</span><span>潜力值</span></div>
     <div id="recentBody"></div>
     <span id="recentSig" class="sig"></span>
-  </div>
-
-  <div id="distCard" class="card hide">
-    <h2>成绩分布 <span class="avg" id="distTotal"></span></h2>
-    <div class="distLayout">
-      <div class="legend" id="legend"></div>
-      <div id="means"><div>BEST 10<b id="mean10"></b></div><div>BEST 50<b id="mean50"></b></div></div>
-    </div>
-    <details><summary>查看通关类型统计</summary><div id="distBox"></div></details>
   </div>
 
   <div id="b30" class="card hide">
@@ -894,68 +869,11 @@ function paintBest(){
   $('#b30Body').innerHTML=best.map((r,i)=>scoreRow(i+1,r.song||LAST.sm[r.id]?.title||r.id,r.diff,r.cc,r.score,r.pot,r.id,r.clear)).join('');
   bindJacketFallback($('#b30Body'));
 }
-function distribution(rows,best){
-  const counts=new Map();
-  rows.forEach(r=>counts.set(gradeFor(r.score),(counts.get(gradeFor(r.score))||0)+1));
-  const legend=$('#legend');
-  legend.replaceChildren();
-  gradeSteps.forEach(([grade,_,color])=>{
-    const n=counts.get(grade);
-    if(!n)return;
-    const pct=100*n/rows.length;
-    const entry=document.createElement('span');
-    entry.innerHTML='<i style="background:'+color+'"></i>'+grade+'<b>'+pct.toFixed(1)+'%</b>';
-    entry.title=grade+' · '+n+' 张';
-    legend.append(entry);
-  });
-  $('#mean10').textContent=avgOf(best.slice(0,10)).toFixed(3);
-  $('#mean50').textContent=avgOf(best).toFixed(3);
-}
 function computeBest(rows){ return ArcPTT.best(rows); }
 
 function avgOf(list){
   if (!list.length) return 0;
   return list.reduce(function(s, x){ return s + x.pot; }, 0) / list.length;
-}
-
-function renderDist(rows){
-  var box = document.getElementById('distBox'); if (!box) return;
-  var card = document.getElementById('distCard');
-  if (card) card.classList.remove('hide');
-  var total = rows.length;
-  var dt = document.getElementById('distTotal');
-  if (dt) dt.textContent = total + ' 张';
-  var defs = [
-    ['PM', 'pm', ['Pure Memory', 'PM']],
-    ['FC', 'fc', ['Full Recall', 'FC', 'FR']],
-    ['TC', 'tc', ['Track Complete', 'TC', 'Normal Clear', 'Clear']],
-    ['EC', 'ec', ['Easy Clear', 'EC']],
-    ['HC', 'hc', ['Hard Clear', 'HC']]
-  ];
-  var cnt = {}, rest = 0;
-  rows.forEach(function(r){
-    var c = (r.clear || '').trim(), hit = null;
-    for (var i = 0; i < defs.length; i++){
-      if (defs[i][2].indexOf(c) >= 0){ hit = defs[i][0]; break; }
-    }
-    if (hit) cnt[hit] = (cnt[hit] || 0) + 1; else rest++;
-  });
-  var max = 1;
-  defs.forEach(function(d){ if ((cnt[d[0]] || 0) > max) max = cnt[d[0]]; });
-  if (rest > max) max = rest;
-  var html = '';
-  defs.forEach(function(d){
-    var n = cnt[d[0]] || 0;
-    html += '<div class="distbar ' + d[1] + '"><span class="nm">' + d[0] + '</span>'
-         +  '<span class="tr"><i style="width:' + (n / max * 100).toFixed(1) + '%"></i></span>'
-         +  '<span class="vl">' + n + '</span></div>';
-  });
-  if (rest > 0){
-    html += '<div class="distbar df"><span class="nm">其他</span>'
-         +  '<span class="tr"><i style="width:' + (rest / max * 100).toFixed(1) + '%"></i></span>'
-         +  '<span class="vl">' + rest + '</span></div>';
-  }
-  box.innerHTML = html;
 }
 
 function renderStats(rows, sm){
@@ -964,11 +882,9 @@ function renderStats(rows, sm){
     return;
   }
   LAST.rows = rows; LAST.sm = sm || {};
-  renderDist(rows);
   var b30 = computeBest(rows);
   $('#localPtt').textContent='本地估算 PTT '+ArcPTT.estimate(ArcPTT.summary(b30))+' · ';
   $('#b30avg').textContent = 'AVG ' + avgOf(b30).toFixed(3);
-  distribution(rows,b30);
   paintBest();
   $('#b30').classList.remove('hide');
 
@@ -1040,7 +956,6 @@ function load(){
       }else{
         LAST.rows=null;
         $('#recentSig').textContent='';
-        $('#distCard').classList.add('hide');
         $('#b30').classList.add('hide');
         let rsHtml;
         var rs = v.recent_score || [];
@@ -1430,7 +1345,7 @@ function changedCsv(){
   if(OFFLINE)document.documentElement.classList.remove('ready');
   LAST.rows=null;
   $('#quickExport').disabled=true;
-  for(const id of ['#distCard','#b30','#recent','#profile'])$(id).classList.add('hide');
+  for(const id of ['#b30','#recent','#profile'])$(id).classList.add('hide');
   $('#resultBar').hidden=true;
   $('#recentBody').replaceChildren();
   $('#b30Body').replaceChildren();

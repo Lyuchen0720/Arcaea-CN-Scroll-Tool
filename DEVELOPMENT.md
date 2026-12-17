@@ -17,7 +17,7 @@ python server.py 3390
 | 文件 | 用途 |
 | --- | --- |
 | `index.html` | 站点首页 |
-| `ui.html` | 桌面端根路径使用的提取器页面，依赖桌面端接口 |
+| `ui.html` | 桌面端入口，转到本地 /site |
 | `extractor-local.html` | 独立样式预览，内含示例数据 |
 | `about.html`、`export-engine.js` | 成绩查询、BEST 50 计算和图片导出 |
 | `recent.html` | 最近成绩结算图 |
@@ -47,11 +47,12 @@ song,id,diff,const,score,shiny,pure,far,lost,clear,pot,date,set,designer
 
 保留首行字段名，包含逗号的字段用双引号包裹。虚构 ID 没有配套曲绘，检查曲绘加载时请使用仓库已有的曲目 ID。
 
-桌面端注入的成绩数据优先于浏览器保存的旧 CSV。调试时分别覆盖首次导入、重新导入、提取后打开查分页三种情况。导出横版和竖版各一张，检查首尾行、长曲名、方形曲绘与搭档立绘。
+桌面端启动时应清空旧结果，等待提取或手动导入。调试时分别覆盖首次导入、重新导入、提取后打开查分页三种情况。导出横版和竖版各一张，检查首尾行、长曲名、方形曲绘与搭档立绘。
 
 ## 桌面端发布前检查
 
 1. 对照网页提交和待打包目录，确认同步清单含 `ui.html`、`about.html` 及依赖的样式、字体和图片。注意同名文件可能来自旧的桌面端目录。
 2. 解压待发布的 `web.zip`，核对 `web/ui.html`、`web/about.html`、`web/off/web-fonts.css`、`web/off/extractor-sky.png` 和四个 `web/off/Arc*.woff` 文件。独立预览另有根目录资源依赖。
-3. 启动实际 EXE，打开本地服务的根路径，确认设备检测、提取、打开查分页和保存 CSV 按钮可用。单独打开预览页无法验证这些功能。
-4. 分别检查全新安装和旧版热更新。确认本机服务能返回样式、字体及背景图，浏览器控制台没有资源错误。再核对版本号、更新日志和发布说明。
+3. Windows 端检查 app.py 的启动、托盘和再次启动时的打开地址，统一指向本机 `/site`。根路径和 `/index.html` 应临时重定向到 `/site`，或提供本仓库的 `ui.html`。让 `/site` 直接返回新版 `web/about.html`，在首个脚本前注入 `window.__OFFLINE__ = true`。入口响应使用 `Cache-Control: no-store`。不要把旧版内嵌提取页或 `extractor-local.html` 打包为入口。
+4. 启动实际 EXE，从根地址检查最终页面应含 `#desktopSource` 和 `#recentBody`，无 `#distCard`。若仍显示 SCORE EXTRACTOR，核对监听端口的进程路径、实际路由、打包模板和热更新目录优先级。重复启动也应只进入合并页。首次无旧成绩，成功提取并识别账号后显示最近成绩和 BEST 50。验证手动导入、保存 CSV 和导出图片。
+5. 分别检查全新安装和旧版热更新。确认本机服务能返回样式、字体及背景图，浏览器控制台没有资源错误。再核对版本号、更新日志和发布说明。
