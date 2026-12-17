@@ -351,7 +351,10 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .wrap :is(#recent,#b30) .song:nth-child(odd){background:var(--tint)}
   .wrap .song .ttl{font-size:16px}
   .song .difficulty{font-size:13px;white-space:nowrap}
-  .difficulty b{display:inline-block;width:53px;text-align:center;background:#9064b6;color:white;transform:skew(-10deg);margin-right:6px}
+  .difficulty .tierTag{display:inline-block;width:60px;margin-right:5px;vertical-align:middle;text-align:center}
+  .tierTag img{display:block;width:100%;height:auto}
+  .song .grade img{display:block;height:27px;max-width:100%;object-fit:contain;margin:auto}
+  html[data-theme=dark] .song .grade img{filter:drop-shadow(0 0 2px #ffffffad)}
   .difficulty .BYD{background:#c34478}.difficulty .ETR{background:#20859b}.difficulty .PST{background:#4384be}.difficulty .PRS{background:#478460}
   .grade{font:italic bold 22px Georgia;color:var(--brand);text-align:center}
   .wrap .song .sc{font-size:16px;width:auto;text-align:right}
@@ -365,6 +368,8 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #means b{display:block;font-size:24px;color:var(--txt)}
   #distCard details{margin-top:14px}
   @media(max-width:820px){
+    .difficulty .tierTag{width:44px;margin-right:3px}
+    .song .grade img{height:22px}
     #controls,.distLayout{grid-template-columns:minmax(0,1fr)}
     .exportPanel{grid-column:auto;grid-row:auto}
     #controls .panel,.wrap :is(#recent,#distCard,#b30){padding:16px}
@@ -382,7 +387,8 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     .wrap .song .ttl,.wrap .song .sc{font-size:13px}
     .song .sc{grid-area:1/4}
     .song .difficulty{grid-area:2/3;font-size:11px}
-    .difficulty b{width:34px}
+    .difficulty .tierTag{width:42px}
+    .song .grade img{height:18px;max-width:30px}
     .song .grade{grid-area:2/3;justify-self:end;font-size:14px}
     .song .difficulty{padding-right:32px;overflow:hidden;text-overflow:ellipsis}
     .wrap #recent .song,.wrap #b30 .song{grid-template-columns:18px 30px minmax(0,1fr) 74px;gap:3px}
@@ -809,15 +815,26 @@ function safeText(value){
 }
 const tiers=['PST','PRS','FTR','BYD','ETR'];
 const levels=new Map();
+const tierArt={PST:'past',PRS:'present',FTR:'future',BYD:'beyond',ETR:'eternal'};
+function scoreBadge(file,label){
+  return '<img class="scoreBadge" src="off/'+file+'.png" alt="'+label+'">';
+}
+document.addEventListener('error',function(event){
+  const img=event.target;
+  if(img.matches?.('img.scoreBadge'))img.replaceWith(document.createTextNode(img.alt));
+},true);
 function scoreRow(rank,title,diff,cc,score,p,id){
   const type=String(diff).toUpperCase();
   const label=tiers[type]||({PAST:'PST',PRESENT:'PRS',FUTURE:'FTR',BEYOND:'BYD',ETERNAL:'ETR'})[type]|| (tiers.includes(type)?type:'—');
   const key=/^[\w-]+$/.test(id)?id:'';
   const level=levels.get(key)?.[tiers.indexOf(label)]??cc;
+  const badge=tierArt[label]?scoreBadge('tag-difficulty-'+tierArt[label],label):'—';
+  const grade=gradeFor(score);
+  const gradeArt=scoreBadge('grade_'+(grade==='EX+'?'explus':grade.toLowerCase()),grade);
   return '<div class="song"><div class="rank '+(rank<=3?'top':'')+'">'+String(rank).padStart(2,'0')+'</div>'
     + jacketImg(key)+'<div class="ttl">'+safeText(title)+'</div>'
-    + '<div class="difficulty"><b>'+label+'</b>'+safeText(level)+'</div>'
-    + '<span class="grade">'+gradeFor(score)+'</span>'
+    + '<div class="difficulty"><span class="tierTag">'+badge+'</span>'+safeText(level)+'</div>'
+    + '<span class="grade">'+gradeArt+'</span>'
     + '<div class="sc">'+fmt(score).replace(/(\d)(?=(\d{3})+$)/g,'$1,')+'</div>'
     + '<span class="potential">'+p.toFixed(3)+'</span></div>';
 }
