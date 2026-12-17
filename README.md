@@ -1,205 +1,86 @@
-<p align="center"><img src="readme-header.webp" alt="Arcaea 国服查分工具" width="100%"></p>
+<p align="center"><img src="readme-banner.png" width="100%" alt="Arcaea 国服查分工具"></p>
 
-**v3.1.7 · [谱面排行](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/songs.html)**
+<p align="center">
+  <a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe"><strong>下载 Windows 提取器</strong></a> ·
+  <a href="https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/about.html">在线查分</a> ·
+  <a href="https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/songs.html">谱面排行</a> ·
+  <a href="https://www.bilibili.com/video/BV1vGykzgEL1/">视频教程</a> ·
+  <a href="https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/CHANGELOG.html">更新日志</a>
+</p>
 
-支持 PST、PRS、FTR、BYD、ETR 五种难度，可按全曲或曲包排序。点击谱面即可预览，未缓存的谱面需要联网。
+# Arcaea 国服查分工具
 
-# Arcaea-CN-Scroll-Tool
+> **QQ 交流群：`1138099885`**　欢迎交流查分技巧、反馈问题和建议。发截图前请遮住登录凭证。
 
-> 🎬 **视频教程**：[【韵律源点】Arcaea国服查分系统已发布！](https://www.bilibili.com/video/BV1vGykzgEL1/)
-> 作者：B 站 @碱式碳酸铜_Offical · 约 5 分钟
+查看最近成绩、计算 BEST 50、导出成绩图，也可以按曲包和难度找谱面。适用于《韵律源点》国服玩家。
 
-一个纯前端的 Arcaea（国服，`com.xd.arcaea.tapcn`）成绩查询页面，附带 Cloudflare Worker 代理脚本，可自托管或部署成在线站。
+| 你想做什么 | 从这里开始 |
+| --- | --- |
+| 第一次从游戏里提取成绩 | 准备 Windows 电脑和安卓模拟器，按下面的步骤操作 |
+| 已经有 `scores.csv` | 打开[成绩查询](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/about.html)，点「导入」→「仅用 CSV 计算」，无需填写登录凭证 |
+| 只想找歌、看谱 | 直接打开[谱面排行](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/songs.html)，无需下载提取器 |
 
-- 账号卡：名称 / user code / 官方 rating
-- 最近成绩
-- **BEST 50**：粘贴成绩 CSV 后在**浏览器本地**计算，ptt = `(B10 + B50) / 60 + 0.2`
-- 支持 GitHub Pages 静态托管 + Worker 代理
+## 第一次提取成绩
 
-### 下载（国内推荐）
+### 1. 下载并准备模拟器
 
-| 渠道 | 链接 |
-|---|---|
-| 夸克网盘（推荐） | <https://pan.quark.cn/s/2274f2f6d6cb> |
-| 蓝奏云（备用） | <https://wwbgn.lanzouw.com/b01i61li9g> 密码 `3t5r` |
-| GitHub 加速镜像 | <https://ghfast.top/https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe> |
-| GitHub 官方 | <https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest> |
+从 [GitHub Releases](https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest) 下载 **ArcaeaScoreTool.exe**。下载较慢时可用[夸克网盘](https://pan.quark.cn/s/2274f2f6d6cb)、[蓝奏云](https://wwbgn.lanzouw.com/b01i61li9g)（密码 `3t5r`）或 [GitHub 加速镜像](https://ghfast.top/https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe)。网盘版本可能有延迟，版本号以发布页为准。
 
-> `github.com` 在国内经常连不上，镜像走 `ghfast.top`，实测 200+ KB/s。
+推荐使用 **MuMu 12**。先在自己的模拟器里安装国服游戏，登录并等待成绩同步完成。提取器需要模拟器允许读取游戏数据，首次设置可参考[图文教程](教程.md)或 [B 站视频](https://www.bilibili.com/video/BV1vGykzgEL1/)（@碱式碳酸铜_Offical，约 5 分钟）。
 
-## 一键提取工具（推荐先用这个）
+### 2. 选择提取方式
 
-模拟器 + 游戏内登录一次，就能一键导出 `a_t` 和成绩 CSV：
+运行提取器，浏览器会打开本机工具页。根据模拟器当前状态选一个按钮。
 
-| 下载方式 | 地址 |
-|---|---|
-| **夸克网盘（推荐）** | https://pan.quark.cn/s/2274f2f6d6cb |
-| **蓝奏云（备用）** | https://wwbgn.lanzouw.com/b01i61li9g 密码 **3t5r** |
-| **GitHub Releases** | https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest |
+| 当前状态 | 点击 |
+| --- | --- |
+| MuMu 12 还没打开 | **一键同步并提取**，等工具启动模拟器和游戏并完成同步 |
+| 游戏已经同步完毕 | **只提取（模拟器已开）** |
+| 使用雷电、夜神、BlueStacks 或逍遥 | 先手动启动模拟器和游戏，等同步完成后点 **只提取** |
 
-介绍页（有截图和详细用法）：https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/tool.html
+看到「提取成功」后，先核对账号和成绩条数。想保留这次的记录，可以在「成绩 CSV」旁点「保存为文件」。
 
-- 需要模拟器（MuMu 已验证）里装好国服 Arcaea 并**登录过一次**
-- 首次启动会弹 UAC，点「是」（读模拟器私有数据需要管理员权限）
-- 托盘右键可「打开页面 / 重启服务 / 退出」
-- 导出 CSV 后粘进下面的网页即可看 BEST 50
-- **当前版本 v3.1.7**：一键同步（自动开模拟器 → 开游戏 → 等成绩同步）、内置 570 张曲绘、官网风界面、难度排行、最近成绩单卡、BEST 50 导出长图
+### 3. 查分并导出图片
 
-### 更新记录
+1. 点 **打开查分页**，本地查分页会带入刚提取的数据。
+2. 想看玩家档案和最近成绩，点 **查询成绩**。只看 BEST 50，点 **仅用 CSV 计算**。
+3. 在 **导出成绩图** 中选「竖版长图」或「横版宽图」，调整色调，再点 **预览并导出**。
 
-| 版本 | 主要变化 |
-|---|---|
-| **v3.1.7** | 优化谱面搜索、曲包筛选和更新日志展示 |
-| v3.1.7 | 导出图分数统一为苹方 21px 加粗（竖版/横版/曲绘墙）；exe 内置苹方字体；移除曲绘墙模板；修复旧 exe 缺字体导致「改了没变化」 |
-| v3.1.7 | 曲绘墙模板改为 5×10 / 10×5；评级图接入官方素材；分数补零为 8 位 |
-| v3.1.7 | ptt 改为官方公式 `(B10 + B50) / 60 + 0.2`；B50 页面；官网风界面；三种导出模板 |
-| v2.9.x | 成绩图素材化（官方难度底板、判定条、通告横条）、顶栏头像、B30/R10 导出 |
+下次打完歌，等模拟器中的游戏同步后重新提取即可。之前保存的 CSV 只包含保存当时的成绩。
 
-在线版：https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/
+> **分享前请检查截图。** `a_t` 是登录凭证，不要发给他人或贴到 Issue。在线查询会通过代理请求账号数据。只想计算 BEST 50 时，使用 CSV 即可。
 
-## 为什么需要代理
+## 找歌和预览谱面
 
-`arcaea.xd.cn` 的接口**不返回 `Access-Control-Allow-Origin`**，浏览器直接 `fetch` 会被 CORS 拦掉。所以必须有一个后端转发请求。
+打开[谱面排行](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/songs.html)，输入曲名、曲师、谱师、曲包或曲目 ID，选择「全曲排行」或「按曲包分组」，再按 PST、PRS、FTR、ETR、BYD 筛选。点击目标难度查看谱面。首次加载未缓存的谱面需要联网。
 
-本仓库提供两种代理：
+## 最近更新
 
-| 方式 | 文件 | 场景 |
-|---|---|---|
-| Python 本地服务 | `server.py` | 本机跑 |
-| Cloudflare Worker | `worker.js` | 在线部署（免费） |
+| 版本 | 玩家可见的变化 |
+| --- | --- |
+| v3.1.7 | 提取器首页换成白紫色布局，更新本地字体和背景图 |
+| v3.1.6 | 查分页引入本地字体，新增[提取器界面预览](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/extractor-local.html)。预览使用示例数据，不能实际提取 |
+| v3.1.5 | 查询与导出分栏，支持导入 CSV、查看评级分布和调整 BEST 50 排序 |
+| v3.1.4 | 玩家档案与搭档合并展示，立绘跟随角色和觉醒状态，优化暗色模式与手机布局 |
+| v3.1.3 | 修复首次启动时可能看不到更新提示的问题 |
+| v3.1.0 | 最近成绩结算图加入判定明细和 SHINY PURE，谱面搜索支持曲师、曲包和曲目 ID |
 
-## 用法一：本地运行
+## 常见问题
 
-```bash
-python server.py 3390
-# 打开 http://127.0.0.1:3390
-```
+**为什么 v3.1.6 打开后还是旧界面？**  
+v3.1.6 保留了原提取器首页。请更新至 [v3.1.7 或更高版本](https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest) 使用新版首页。
 
-`server.py` 只依赖标准库，不需要 `pip install`。
+**没有检测到模拟器怎么办？**  
+确认模拟器已启动，点「重新检测」→「检查状态」。如果 ADB 路径为空，用「浏览」选择模拟器安装目录里的 `adb.exe`。
 
-## 用法二：在线部署（推荐）
+**为什么成绩还是上一次的？**  
+先在游戏里确认新成绩已经同步，再提取一次。看到成功提示后，从工具页重新打开查分页。如果你使用的是在线版，请重新导入最新 CSV。
 
-### 第 1 步：前端放 GitHub Pages
+**关掉浏览器后怎么再打开？**  
+如果程序仍在运行，右键系统托盘图标，选择「打开页面」。要完全关闭工具，请选择「退出」。
 
-1. 仓库 Settings → Pages
-2. Source 选 `Deploy from a branch`，分支 `main`，目录 `/ (root)`
-3. 等一两分钟，访问 `https://<你的用户名>.github.io/Arcaea-CN-Scroll-Tool/`
+---
 
-### 第 2 步：部署 Worker 代理
+本项目由玩家维护，与游戏官方无隶属关系。在线查询使用非官方授权的接口，可能因接口变化而失效，使用前请自行评估账号风险。游戏名称、曲绘和角色素材归各自权利人所有。
 
-1. 打开 https://dash.cloudflare.com → Workers & Pages → Create → Worker
-2. 名字随便，比如 `arcaea-proxy`
-3. 把 `worker.js` 的**全部内容**粘进去，替换默认代码
-4. Deploy
-5. 记下地址，形如 `https://arcaea-proxy.<你的子域>.workers.dev`
-
-### 第 3 步：连起来
-
-打开 Pages 上的页面，在「API 服务器」输入框填 Worker 地址：
-
-```
-https://arcaea-proxy.xxxx.workers.dev
-```
-
-点「查询」。设置会存在 `localStorage`，下次自动带上。
-
-## 登录凭证 a_t
-
-页面需要 `a_t`（游戏登录后的 access token）。它存在：
-
-```
-/data/data/com.xd.arcaea.tapcn/shared_prefs/Cocos2dxPrefsFile.xml
-```
-
-形如：
-
-```xml
-<string name="a_t">mehZ2U/....=</string>
-```
-
-**整行 XML 或只填等号后面那串都可以**，页面会自动提取。
-
-这个目录是 App 私有目录，**非 root 读不到**。所以目前只有 root 设备 / 模拟器能拿到。
-
-### 取 a_t 的可行做法
-
-1. Android 模拟器（MuMu / 雷电等）装游戏 → 登录 → 开 root → `adb pull` 那个 XML
-2. 真机 root 后用文件管理器读
-
-> TapTap OAuth 登录这条路（网页版「用 TapTap 登录」）在国服服务端 `POST /authapi/auth/login/exchange` 上**固定 504**，目前不可用。
-
-## 导出成绩长图
-
-成绩区那一排按钮里有「导出图片」，点一下把 BEST 50 拼成长图，登录凭证和 CSV 输入框不会进图。
-
-- **两种版式**：竖版长图 5 列 × 10 行（1400 × 2942）、横版 16:9 10 列 × 5 行（2200 × 1131）
-- 每格：名次 + 曲绘 + `[定数] 歌名` / 难度 + 判定行 + 分数 + 潜力
-- 判定行 `P{总Pure}+{Shine} · F{Far} · L{Lost}`，有 Lost 时标红
-- 纯 Canvas 2D 手绘，不加载任何第三方库，也不联网
-- 曲绘按 `jackets/<id>.webp` 取，离线也有图（命中 40/40）
-- 文件名 `arcaea-<名字>.png`
-
-### 历史修复记录
-
-| 问题 | 原因 |
-|---|---|
-| 导出图里曲绘全是灰色空块 | `drawSongRow` 只画了底块，漏调 `drawJacket` |
-| 整图下移 4px、底边被裁 | 起始 `y` 与高度公式起点不一致 |
-| 带逗号的歌名解析错位 | `splitCSVLine` 定义在调用之后，被 try/catch 静默吞掉 |
-
-## 成绩 CSV
-
-BEST 50 需要一份历史成绩表。格式：
-
-```csv
-song,id,diff,const,score,shiny,pure,far,lost,clear,pot,date,set,designer
-"Good bye, Merry-Go-Round.",goodbyemerry,Future,10,9825674,951,1056,18,10,Track Complete,11.086,2026-11-19,ongeki_append_1,絶滅
-```
-
-- 从游戏的 SQLite 库 `files/st3` 的 `scores` 表导出
-- 必须有 `song,id,diff,const,score,date` 这几列
-- 字段含逗号时**要用双引号包裹**（页面已支持）
-
-粘贴进页面的文本框即可，内容存 `localStorage`，不会上传到任何地方。
-
-## 定数说明
-
-`songlist` 下发的 `rating` 字段是**取整**的（10、11），真实定数是小数（10.6、11.5）。
-
-页面按 **+0.4** 修正平均偏差，单曲潜力与官方误差约 ±0.01，排序正确。
-
-## 文件
-
-| 文件 | 说明 |
-|---|---|
-| `index.html` | 前端页面（单文件，无构建） |
-| `songmap.json` | 570 首歌的 id → 名称/定数 |
-| `server.py` | 本地 Python 代理 |
-| `worker.js` | Cloudflare Worker 代理 |
-| `requirements.txt` | 空（无第三方依赖） |
-| `jackets/<id>.webp` | 570 首曲绘，256px，共约 10 MB |
-| `arcaea.ico` | 程序图标，10 种尺寸（16~256） |
-| `icon_1024.png` | 图标母版，1024×1024 |
-| `教程.md` | 图文操作教程（8 步 + 常见问题） |
-| `ArcaeaScoreTool.md` | 提取器说明（下载 / 用法 / 排查） |
-
-## 查分页显示的是哪一份数据
-
-点「打开查分页」后，**登录凭证**和**成绩数据**框里是**这次刚提取的**那一份，不是上次缓存的。
-
-exe 会把最新的 `a_t` 与 CSV 直接注入到网页（`window.__AUTOTOKEN__` / `window.__AUTOCSV__`），页面取值时注入优先级高于 `localStorage`。
-
-| 现象 | 原因 | 处理 |
-|---|---|---|
-| 框里是上次的数据 | 没点提取就打开了查分页 | 回工具页点「一键同步并提取」 |
-| 提取报错后打开 | 失败时不会更新最新数据 | 看工具页红色错误提示 |
-| 仍然是旧的 | 浏览器缓存 | `Ctrl + F5` 强刷 |
-
-**快速确认**：查分页里 `a_t` 框的内容应与工具页显示的一模一样。
-
-## 免责声明
-
-- 本项目**只读**，不修改游戏数据、不发请求以外的任何操作
-- 使用的是游戏客户端自己的公开接口，属于**未授权调用**
-- 官方从未提供查分 API，使用风险自负（包括但不限于封号）
-- `a_t` 等同账号凭证，**不要发给任何人**
+[开发与部署说明](DEVELOPMENT.md) · [反馈问题](https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/issues)
