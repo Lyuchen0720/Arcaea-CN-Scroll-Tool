@@ -947,8 +947,7 @@ function computeBest(rows, n){
   }).sort(function(a, b){ return b.pot - a.pot; }).slice(0, n || 30);
 }
 
-/* 官方 2024 改版口径：ptt = (B10 + B50) / 60 + 0.2 通关加成
-   旧的 (B30 + R10) / 40 已废弃，新公式不依赖成绩日期 */
+/* 本地估算。前 10 张谱面重复计入，不能据此断定国服服务端公式。 */
 function computePtt(all50){
   var list = all50 || [];
   var b10 = list.slice(0, 10), b50 = list.slice(0, 50);
@@ -1215,7 +1214,7 @@ async function buildScoreImage(opt={}){
   const code=String(me.user_code||'').replace(/^(\d{3})(\d{3})(\d{3})$/,'$1 $2 $3');
   text(code?'PLAYER   /   '+code:'PLAYER',x,wide?62:185,19,muted,'left',365,'ArcNum',4);
   text(me.display_name||me.name||'Arcaea Player',x,wide?115:252,wide?62:76,ink,'left',wide?355:530);
-  const stats=[['POTENTIAL',(d.ptt||computePtt(list)).est.toFixed(2)],
+  const stats=[['EST. PTT',(d.ptt||computePtt(list)).est.toFixed(2)],
     ['BEST 10',avgOf(list.slice(0,10)).toFixed(3)],['BEST 50',avgOf(list).toFixed(3)]];
   stats.forEach(([label,value],i)=>{
     const sx=(wide?890:72)+i*(wide?200:166),sy=wide?62:333;

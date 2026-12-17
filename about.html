@@ -409,6 +409,30 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   }
 </style>
 <link rel="stylesheet" href="off/web-fonts.css">
+<style>
+  #desktopSource{padding:clamp(16px,3vw,30px);margin-bottom:16px}
+  #desktopSource :is(.sourceHead,.sourceActions){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  #desktopSource .sourceHead{justify-content:space-between}
+  #desktopSource h2{color:var(--brand);font-size:clamp(18px,3vw,22px);margin:0}
+  #desktopSource p,#deviceName{font-size:14px;line-height:1.65;color:var(--soft);overflow-wrap:anywhere}
+  #desktopSource .sourceActions>button:not(.plain){min-height:44px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);border-radius:0}
+  #oneshot{flex:2 1 170px}
+  #scrape{flex:1 1 100px}
+  #desktopSource #deviceStatus[data-error=true]{color:var(--pink)}
+  #deviceOptions{padding-top:12px;border-top:1px solid var(--edge);font-size:14px}
+  #deviceOptions summary{cursor:pointer;color:var(--brand);width:fit-content}
+  #deviceOptions .sourceActions{margin-top:10px}
+  #adbPath{flex:1 1 200px;min-width:0}
+  #deviceName{margin-right:auto}
+  .desktop #controls .exportPanel{grid-area:auto;grid-column:1/-1}
+  .desktop #controls:not(.exporting) .exportPanel,.desktop #controls.exporting :is(.account,.dataPanel),.desktop #controls :is(.copyright,#calc,.tag),.desktop #gameLinks{display:none}
+  .desktop #controls .dataPanel{order:-1}
+  .desktop #controls.exporting{max-width:620px;margin-inline:auto}
+  .desktop.starting #controls,.desktop #controls[hidden],.desktop #resultBar[hidden],#desktopSource[hidden]{display:none!important}
+  .desktop #controls[aria-busy=true]{opacity:.7}
+  .desktop .pgfoot button{font-size:12px}
+  html.desktop:not(.ready) :is(#profile,#recent,#distCard,#b30){display:none!important}
+</style>
 </head>
 <body>
 <div class="bgphoto"></div>
@@ -437,6 +461,17 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
 <div class="wrap">
+  <script>if(window.__OFFLINE__)document.documentElement.classList.add('desktop','starting')</script>
+  <section class="panel" id="desktopSource" hidden aria-label="提取成绩">
+    <div class="sourceHead"><h2>从模拟器提取成绩</h2><button id="manual" class="plain" aria-controls="controls" aria-expanded="false">手动导入</button></div>
+    <p>首次使用请在模拟器内登录国服并同步成绩。游戏已同步时，可直接选择「只提取」。</p>
+    <div class="sourceActions"><button id="oneshot">一键同步并提取</button><button class="ghost" id="scrape">只提取</button></div>
+    <p id="deviceStatus" role="status">自动启动支持 MuMu 12，其他模拟器请先手动打开。</p>
+    <details id="deviceOptions"><summary>设备设置</summary>
+      <div class="sourceActions"><label for="adbPath">ADB 路径</label><input id="adbPath" autocomplete="off" placeholder="自动检测"><button id="findAdb" class="plain">浏览</button><button id="detectDevice" class="plain">重新检测</button></div>
+      <div class="sourceActions"><span id="deviceName">自动选择设备</span><button id="checkDevice" class="plain">检查状态</button><button id="launchMumu" class="plain">启动 MuMu</button></div>
+    </details>
+  </section>
   <div id="resultBar" class="panel" hidden>
     <div role="status"><strong id="resultStatus"></strong> <span id="resultCount"></span></div>
     <button id="retry" class="plain">↻ 重新查询</button>
@@ -548,7 +583,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     <div id="b30Body"></div>
     <div class="note">
       定数取自 songlist（整数），已按 <code>+0.4</code> 修正平均偏差；单曲潜力误差约 ±0.01。
-      BEST 50 为本地估算（总 ptt = (B10 + B50) / 60 + 0.2），官方 rating 以服务器为准。
+      BEST 50 为本地估算（工具估算 PTT = (前 10 首潜力值之和 + 前 50 首潜力值之和) / 60 + 0.2），官方 rating 以服务器为准。
     </div>
   </div>
 
@@ -970,15 +1005,22 @@ function renderStats(rows, sm){
 function load(){
   if($("#go").disabled)return;
   hideErr();
+  if(OFFLINE){
+    changedCsv();
+    if(!parseCSV($('#csv').value).length){showErr('请先导入有效的成绩 CSV。');return;}
+  }
   var tok = cleanToken($('#tok').value);
   if (!tok){ showErr('请先粘贴 a_t'); return; }
   var btn = $('#go'); btn.disabled = true; $('#retry').disabled=true; $('#calc').disabled=true; btn.textContent = '查询中...';
-  try { sessionStorage.setItem('arcaea_token', tok); } catch(e){}
+  if(OFFLINE){
+    desktopBusy(true);
+    deviceMessage('已识别成绩和登录凭证，正在查询账号…');
+  }else try { sessionStorage.setItem('arcaea_token', tok); } catch(e){}
   try { localStorage.removeItem('arcaea_token'); } catch(e){}
 
   var smP = loadSongmap();
 
-  api('/user/me', tok).then(function(me){
+  return api('/user/me', tok).then(function(me){
     if (!me || !me.success) throw new Error(JSON.stringify(me).slice(0, 220));
     var v = me.value;
 
@@ -1021,8 +1063,13 @@ function load(){
       finishResults(true,rows.length);
     });
   }).catch(function(e){
-    showErr('查询失败: ' + (e && e.message ? e.message : e));
+    if(OFFLINE){
+      changedCsv();
+      deviceMessage('查询失败，请检查网络与登录状态后重试。',true);
+      expandForm(true);
+    }else showErr('查询失败: ' + (e && e.message ? e.message : e));
   }).then(function(){
+    if(OFFLINE)desktopBusy(false);
     btn.disabled = false; $('#retry').disabled=false; $('#calc').disabled=false; btn.textContent = '查询成绩　→';
   });
 }
@@ -1342,6 +1389,11 @@ $('#calc').onclick = calcOnly;
 
 
 function expandForm(open){
+  if(OFFLINE){
+    $('#controls').classList.remove('exporting');
+    $('#manual').setAttribute('aria-expanded',String(open));
+    $('#manual').textContent=open?'收起导入':'手动导入';
+  }
   $('#controls').hidden=!open;
   $('#toggleForm').setAttribute('aria-expanded',String(open));
   $('#toggleForm').setAttribute('aria-label',open?'收起设置':'展开设置');
@@ -1354,6 +1406,13 @@ function maskToken(mask){
   $('#reveal').setAttribute('aria-label',mask?'显示登录凭证':'隐藏登录凭证');
 }
 function finishResults(account,count){
+  if(OFFLINE){
+    if(!account||!count)return;
+    document.documentElement.classList.add('ready');
+    persistCsv();
+    deviceMessage('已载入 '+count+' 条成绩');
+    $('#deviceOptions').open=false;
+  }
   $('#resultStatus').textContent=account?'查询成功':'计算完成';
   $('#resultCount').textContent=count?'已载入 '+count+' 条成绩':'仅账号信息';
   $('#resultBar').hidden=false;
@@ -1374,6 +1433,7 @@ function csvInfo(){
   return count;
 }
 function changedCsv(){
+  if(OFFLINE)document.documentElement.classList.remove('ready');
   LAST.rows=null;
   $('#quickExport').disabled=true;
   for(const id of ['#distCard','#b30','#recent','#profile'])$(id).classList.add('hide');
@@ -1430,7 +1490,7 @@ fetch('songs.json').then(r=>r.json()).then(data=>{
   // 保留首屏到达前已渲染的最近成绩顺序。
   for(const el of document.querySelectorAll('#recentBody .difficulty')){
     const id=el.closest('.song').querySelector('[data-jk]')?.dataset.jk;
-    const level=levels.get(id)?.[tiers.indexOf(el.firstChild.textContent)];
+    const level=levels.get(id)?.[tiers.indexOf(el.querySelector("img")?.alt||el.firstChild.textContent)];
     if(level!=null)el.lastChild.textContent=level;
   }
   const sample=songs.filter(s=>/^[\w-]+$/.test(s.id)).slice(0,50);
@@ -1445,8 +1505,133 @@ fetch('songs.json').then(r=>r.json()).then(data=>{
   if(LAST.rows)paintBest();
 }).catch(()=>{});
 
+function desktopBusy(busy){
+  for(const node of [$('#desktopSource'),$('#controls'),$('#resultBar'),$('#webUpdate')]){
+    if(!node)continue;
+    node.inert=busy;
+    node.setAttribute('aria-busy',String(busy));
+  }
+}
+function deviceMessage(text,error=false){
+  $('#deviceStatus').textContent=text;
+  $('#deviceStatus').dataset.error=String(error);
+}
+function setupDesktop(){
+  document.documentElement.classList.add('desktop');
+  const controls=$('#controls');
+  $('#desktopSource').hidden=false;
+  $('#toggleForm').hidden=true;
+  $('#calc').disabled=true;
+  $('#tok').placeholder='填写 a_t';
+  $('.dataPanel p').textContent='导入成绩 CSV 后，填写登录凭证并查询。';
+  function clearData(){
+    $('#csv').value=$('#tok').value='';
+    $('#fileName').textContent='scores.csv';
+    maskToken(true);
+    changedCsv();
+    hideErr();
+    expandForm(false);
+  }
+  clearData();
+  document.documentElement.classList.remove("starting");
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+  $('#tok').oninput=changedCsv;
+  $('#replace').onclick=()=>{
+    clearData();
+    deviceMessage('可重新提取，或手动导入成绩。');
+    $('#desktopSource').scrollIntoView({block:'center'});
+  };
+  $('#manual').onclick=()=>expandForm(controls.hidden||controls.classList.contains('exporting'));
+  $('#quickExport').onclick=()=>{
+    const open=controls.hidden||!controls.classList.contains('exporting');
+    expandForm(false);
+    controls.classList.toggle('exporting',open);
+    controls.hidden=!open;
+    if(open)controls.scrollIntoView({block:'nearest'});
+  };
+  async function request(action,payload={}){
+    const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!response.ok)throw Error('本地服务响应异常，请检查提取器是否正在运行。');
+    return response.json();
+  }
+  let active=false,adb='';
+  async function detect(){
+    const r=await request('detect');
+    adb=r.adb||'';
+    $('#adbPath').value=adb;
+    $('#deviceName').textContent=r.devices?.[0]||'未发现设备';
+    return r;
+  }
+  async function run(action){
+    if(active||$('#go').disabled)return;
+    active=true;
+    desktopBusy(true);
+    const extracting=action==='oneshot'||action==='scrape';
+    try{
+      if(extracting)clearData();
+      deviceMessage(action==='oneshot'?'正在启动模拟器并等待游戏同步…':extracting?'正在读取成绩…':'正在处理…');
+      if(!adb&&!$('#adbPath').value.trim()&&['scrape','check'].includes(action))await detect();
+      const path=$('#adbPath').value.trim();
+      if(path&&path!==adb&&['check','scrape','oneshot'].includes(action)){
+        const set=await request('set_adb',{path});
+        if(!set.ok)throw Error(set.message||'ADB 路径不可用');
+        adb=path;
+      }
+      let result=action==='detect'?await detect():await request(action,action==='webupdate'?{force:true}:{});
+      if(action==='browse'&&result.ok&&result.path){
+        $('#adbPath').value=result.path;
+        result=await request('set_adb',{path:result.path});
+        if(result.ok)adb=$('#adbPath').value;
+      }
+      if(result.serial||result.devices)$('#deviceName').textContent=result.serial||result.devices[0]||'未发现设备';
+      if(!result.ok)throw Error(result.message||'操作未完成，请检查设备设置。');
+      if(!extracting){
+        deviceMessage(result.message||'已完成');
+        if(action==='webupdate'&&result.web_ver&&result.web_ver!==result.exe_ver&&result.message?.includes('已更新'))location.reload();
+        return;
+      }
+      if(!parseCSV(result.csv||'').length||!cleanToken(result.a_t)){
+        throw Error('未同时识别到有效成绩和登录凭证，请登录游戏并同步后重试。');
+      }
+      $('#csv').value=result.csv;
+      $('#tok').value=result.a_t;
+      changedCsv();
+      await load();
+    }catch(err){
+      deviceMessage(err.message||'无法连接本地服务',true);
+    }finally{
+      active=false;
+      desktopBusy(false);
+    }
+  }
+  for(const [id,action] of Object.entries({oneshot:'oneshot',scrape:'scrape',detectDevice:'detect',findAdb:'browse',checkDevice:'check',launchMumu:'mumu'})){
+    $('#'+id).onclick=()=>run(action);
+  }
+  $('#deviceOptions').ontoggle=()=>{if($('#deviceOptions').open&&!adb)run('detect')};
+  document.addEventListener('DOMContentLoaded',()=>{
+    const update=document.createElement('button');
+    update.id='webUpdate';
+    update.className='plain';
+    update.textContent='检查界面更新';
+    update.onclick=()=>run('webupdate');
+    $('.pgfoot')?.append(update);
+  });
+  const save=document.createElement('button');
+  save.className='plain';
+  save.textContent='保存 CSV';
+  save.onclick=()=>{
+    const link=document.createElement('a');
+    link.download='scores.csv';
+    link.href=URL.createObjectURL(new Blob([$('#csv').value],{type:'text/csv;charset=utf-8'}));
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  $('#quickExport').before(save);
+}
+
 (function init(){
   loadJackets();
+  if(OFFLINE){setupDesktop();return;}
   var sp = new URLSearchParams(location.search);
   var qt = sp.get('t');
   var qc = sp.get('c');
@@ -1499,7 +1684,7 @@ function loadJackets(){
 }
 </script>
 
-  <div class="card">
+  <div class="card" id="gameLinks">
     <h2>Arcaea 游戏本体 <span class="tag">官方渠道</span></h2>
     <div class="gamehead">
       <img class="gico" src="off/arcaea_icon.webp" alt="Arcaea" onerror="this.onerror=null;this.src='off/arcaea_icon.png'">
