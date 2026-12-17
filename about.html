@@ -457,14 +457,20 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #desktopSource :is(.sourceHead,.sourceActions){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
   #desktopSource .sourceHead{justify-content:space-between}
   #desktopSource h2{color:var(--brand);font-size:clamp(18px,3vw,22px);margin:0}
-  #desktopSource p,#deviceName{font-size:14px;line-height:1.65;color:var(--soft);overflow-wrap:anywhere}
+  #desktopSource>p{margin:12px 0 18px}
+  #desktopSource>#deviceStatus{margin:14px 0 18px}
+  #desktopSource p,#deviceName{font-size:14px;line-height:1.85;color:var(--soft);overflow-wrap:anywhere}
   #desktopSource .sourceActions>button:not(.plain){min-height:44px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);border-radius:0}
   #oneshot{flex:2 1 170px}
   #scrape{flex:1 1 100px}
   #desktopSource #deviceStatus[data-error=true]{color:var(--pink)}
-  #deviceOptions{padding-top:12px;border-top:1px solid var(--edge);font-size:14px}
+  #deviceOptions{padding-top:18px;border-top:1px solid var(--edge);font-size:14px}
   #deviceOptions summary{cursor:pointer;color:var(--brand);width:fit-content}
-  #deviceOptions .sourceActions{margin-top:10px}
+  #deviceOptions .sourceActions{margin-top:16px}
+  @media(max-width:580px){
+    #desktopSource>p,#desktopSource>#deviceStatus{margin:10px 0 14px}
+    #deviceOptions{padding-top:14px}
+  }
   #adbPath{flex:1 1 200px;min-width:0}
   #deviceName{margin-right:auto}
   .desktop #controls .exportPanel{grid-area:auto;grid-column:1/-1}
