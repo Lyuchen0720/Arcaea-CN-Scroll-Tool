@@ -5,8 +5,8 @@
 header{text-align:center;padding:32px 10px 24px;overflow:hidden;position:relative}
 header:before,header:after{content:"";position:absolute;border:1px solid #ede3fa;width:92%;height:300px;left:4%;bottom:39%;border-radius:50%;transform:rotate(5deg);z-index:-1}header:after{transform:rotate(-5deg)}
 h1{font:700 clamp(23px,3vw,39px) var(--serif);margin:0}small{font:14px Georgia;color:#76598c}
-.en,footer{display:flex;align-items:center;justify-content:center;gap:14px;color:#70498e;letter-spacing:6px;font: bold 13px Georgia;margin:10px auto 17px}
-.en:before,.en:after,footer:before,footer:after{content:"";width:8%;height:1px;background:#c4abd9}
+.en{display:flex;align-items:center;justify-content:center;gap:14px;color:#70498e;letter-spacing:6px;font: bold 13px Georgia;margin:10px auto 17px}
+.en:before,.en:after{content:"";width:8%;height:1px;background:#c4abd9}
 main{width:min(1190px,94%);margin:auto;display:grid;grid-template-columns:1.14fr 1fr;gap:20px}
 section{--shape:polygon(20px 0,calc(100% - 20px) 0,100% 20px,100% calc(100% - 20px),calc(100% - 20px) 100%,20px 100%,0 calc(100% - 20px),0 20px);clip-path:var(--shape);background:#c8afdf;isolation:isolate;position:relative;padding:20px 27px;min-width:0}
 section:before{content:"";position:absolute;inset:1px;clip-path:var(--shape);background:linear-gradient(120deg,#faf7ff,white 34%,white 75%,#faf7ff);z-index:-1}
@@ -27,10 +27,10 @@ aside{border-top:1px solid #eee6f6;margin-top:21px;padding-top:16px;color:#71568
 .stats div{padding:0 22px;border-left:1px solid var(--line);color:#735f80;font-size:14px}.stats div:first-child{border:0}
 b{display:block;font:700 23px Georgia;color:var(--ink);margin-top:9px}b small{font-size:13px}
 .files{border:1px solid #e5d9ef;padding:0 18px;background:#fcfaff;border-radius:8px}
-footer{letter-spacing:1px;margin:24px auto;font-weight:400}
+
 dialog{border:1px solid var(--line);color:var(--ink);text-align:center}dialog::backdrop{background:#27133b44}
 @media(max-width:1050px){main{grid-template-columns:1fr;max-width:800px}.stats{grid-template-columns:1fr 1fr;gap:18px}}
-@media(max-width:600px){section{padding:16px}.row input{flex-basis:100%}label{width:100%}.stats div{padding:0 6px}.stats b{font-size:17px}h2{font-size:19px}.en{letter-spacing:3px}.files{padding:0 9px}.status{margin:0}.results h2 button{margin:0}footer{font-size:11px;gap:4px}.sync .primary{font-size:17px}}
+@media(max-width:600px){section{padding:16px}.row input{flex-basis:100%}label{width:100%}.stats div{padding:0 6px}.stats b{font-size:17px}h2{font-size:19px}.en{letter-spacing:3px}.files{padding:0 9px}.status{margin:0}.results h2 button{margin:0}.sync .primary{font-size:17px}}
 @media(prefers-reduced-motion:reduce){button,button:after{transition:none}}
 
 body{background:radial-gradient(ellipse at 50% 10%,white 6%,transparent 51%),radial-gradient(ellipse at 0 8%,#c4e7ff,transparent 48%),radial-gradient(ellipse at 100% 18%,#fbd8ed,transparent 46%),radial-gradient(ellipse at 5% 100%,#eddafa,transparent 46%),linear-gradient(140deg,#fff 55%,#cceafa);background-attachment:fixed}
@@ -39,7 +39,7 @@ header:before,header:after{border-color:#fff;box-shadow:0 0 5px #ac90ce52,inset 
 main{filter:drop-shadow(0 8px 15px #5e428a12)}
 section:before{background:linear-gradient(125deg,#f6faff,white 32%,white 77%,#fff6fd)}
 .sync:before{background:linear-gradient(225deg,#fff2fa,white 46%,#fbf8ff)}
-footer{color:#55366c}
+
 @media(max-width:600px){.sky{opacity:.45}}
 
 body{position:relative;isolation:isolate;display:flow-root}
@@ -150,7 +150,21 @@ main{margin-top:0}.en{width:100%;white-space:nowrap}
  OTHER DEALINGS IN THE FONT SOFTWARE.
 
 */
-html body,html body *{font-family:ArcSans,sans-serif!important}html body :is(h1,h1 *,h2,h2 *,h3,button,button *,.hex *,.arc-tabs a){font-family:ArcSerif,serif!important}body .en,body footer,body b,body small{font-family:ArcSerif,serif!important}body .status{font-family:ArcSans,sans-serif!important}.hide{display:none!important}button:disabled{opacity:.55;cursor:wait}.status{overflow-wrap:anywhere}.err,.warn,.warnbox{color:#983c52}.stats>*{min-width:0;overflow-wrap:anywhere}textarea{width:100%;border:1px solid var(--line);padding:10px;color:var(--ink)}footer{flex-wrap:wrap;text-align:center}footer a,#jkbar a{color:#653780!important}.sep{margin:0 10px}footer .fmeta{width:100%}#st{margin-bottom:0}input{min-width:0}</style></head><body><svg class="sky" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none">
+html body,html body *{font-family:ArcSans,sans-serif!important}html body :is(h1,h1 *,h2,h2 *,h3,button,button *,.hex *,.arc-tabs a){font-family:ArcSerif,serif!important}body .en,body b,body small{font-family:ArcSerif,serif!important}body .status{font-family:ArcSans,sans-serif!important}.hide{display:none!important}button:disabled{opacity:.55;cursor:wait}.status{overflow-wrap:anywhere}.err,.warn,.warnbox{color:#983c52}.stats>*{min-width:0;overflow-wrap:anywhere}textarea{width:100%;border:1px solid var(--line);padding:10px;color:var(--ink)}#jkbar a{color:#653780!important}
+footer{margin:24px auto;padding:0 10px;text-align:center;font-size:13px;line-height:1.6;color:#55366c}
+footer .fline,footer .fmeta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+footer .fline{gap:6px 18px}
+footer a{color:#603779;text-decoration:none;white-space:nowrap;padding:3px 0}
+footer a:hover,footer a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+footer .fmeta{gap:2px 12px;margin-top:5px;font-size:12px;color:#695775}
+footer .credit{white-space:nowrap;padding-right:12px;border-right:1px solid #cbbad8}
+footer .wmsg:not(:empty){margin-top:6px;overflow-wrap:anywhere}
+@media(max-width:480px){
+  footer .fline{gap:4px 10px;font-size:12px}
+  footer .fmeta{flex-direction:column}
+  footer .credit{padding:0;border:0}
+}
+#st{margin-bottom:0}input{min-width:0}</style></head><body><svg class="sky" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none">
 <defs><g id="glass" stroke="white" stroke-width=".8"><path d="M0 0 35 77 17 160 -12 98Z" fill="#ffffff80"/><path d="M0 0 10 87 -12 98Z" fill="#a1acfe66"/><path d="M35 77 10 87 17 160Z" fill="#e0a4ed55"/><path d="M0 0 10 87 35 77Z" fill="#fff9"/></g>
 <path id="star" d="M0 -12 Q1 -1 8 0 Q1 1 0 12 Q-1 1 -8 0 Q-1 -1 0 -12"/></defs>
 <g fill="none" stroke="white" opacity=".75"><ellipse cx="720" cy="405" rx="840" ry="300" transform="rotate(-21 720 405)"/><ellipse cx="720" cy="405" rx="855" ry="310" transform="rotate(-21 720 405)"/><ellipse cx="720" cy="495" rx="800" ry="350" transform="rotate(19 720 495)"/></g><use href="#glass" transform="translate(94 15) rotate(32) scale(0.95)"/><use href="#glass" transform="translate(244 56) rotate(-47) scale(0.44)"/><use href="#glass" transform="translate(390 110) rotate(46) scale(0.22)"/><use href="#glass" transform="translate(22 300) rotate(-24) scale(0.55)"/><use href="#glass" transform="translate(108 536) rotate(39) scale(1.3)"/><use href="#glass" transform="translate(3 737) rotate(-22) scale(1.6)"/><use href="#glass" transform="translate(1234 12) rotate(48) scale(0.68)"/><use href="#glass" transform="translate(1364 49) rotate(-15) scale(0.99)"/><use href="#glass" transform="translate(1360 322) rotate(21) scale(0.38)"/><use href="#glass" transform="translate(1407 438) rotate(32) scale(1.22)"/><use href="#glass" transform="translate(1334 673) rotate(-24) scale(0.64)"/><use href="#glass" transform="translate(1392 785) rotate(52) scale(1.6)"/><use href="#glass" transform="translate(298 841) rotate(-68) scale(0.55)"/><use href="#glass" transform="translate(1057 823) rotate(57) scale(0.37)"/><use href="#star" transform="translate(427 11) scale(0.9)"/><use href="#star" transform="translate(74 161) scale(0.3)"/><use href="#star" transform="translate(34 56) scale(0.9)"/><use href="#star" transform="translate(1422 376) scale(0.3)"/><use href="#star" transform="translate(1421 661) scale(0.5)"/><use href="#star" transform="translate(38 200) scale(0.3)"/><use href="#star" transform="translate(1414 864) scale(0.9)"/><use href="#star" transform="translate(35 293) scale(0.9)"/><use href="#star" transform="translate(1013 155) scale(0.3)"/><use href="#star" transform="translate(97 75) scale(0.5)"/><use href="#star" transform="translate(724 80) scale(0.3)"/><use href="#star" transform="translate(291 118) scale(0.9)"/><use href="#star" transform="translate(770 15) scale(0.5)"/><use href="#star" transform="translate(131 42) scale(0.5)"/><use href="#star" transform="translate(1020 44) scale(0.9)"/><use href="#star" transform="translate(1418 738) scale(0.5)"/><use href="#star" transform="translate(1389 86) scale(0.9)"/><use href="#star" transform="translate(18 57) scale(0.5)"/><use href="#star" transform="translate(711 57) scale(0.9)"/><use href="#star" transform="translate(63 819) scale(0.5)"/><use href="#star" transform="translate(788 15) scale(0.9)"/><use href="#star" transform="translate(5 147) scale(0.5)"/><use href="#star" transform="translate(1401 600) scale(0.5)"/><use href="#star" transform="translate(5 619) scale(0.5)"/><use href="#star" transform="translate(1437 230) scale(0.5)"/><use href="#star" transform="translate(1171 124) scale(0.5)"/><use href="#star" transform="translate(1190 4) scale(0.3)"/><use href="#star" transform="translate(1342 473) scale(0.3)"/><use href="#star" transform="translate(1342 200) scale(0.9)"/><use href="#star" transform="translate(1403 797) scale(0.5)"/><use href="#star" transform="translate(1356 417) scale(0.3)"/><use href="#star" transform="translate(382 61) scale(0.5)"/><use href="#star" transform="translate(1427 597) scale(0.3)"/><use href="#star" transform="translate(203 68) scale(0.9)"/><use href="#star" transform="translate(1386 72) scale(0.9)"/><use href="#star" transform="translate(659 160) scale(0.9)"/><use href="#star" transform="translate(1166 150) scale(0.9)"/><use href="#star" transform="translate(48 462) scale(0.5)"/><use href="#star" transform="translate(346 34) scale(0.9)"/><use href="#star" transform="translate(1196 3) scale(0.9)"/><use href="#star" transform="translate(1387 470) scale(0.5)"/><use href="#star" transform="translate(62 344) scale(0.5)"/><use href="#star" transform="translate(1426 650) scale(0.9)"/><use href="#star" transform="translate(255 170) scale(0.9)"/><use href="#star" transform="translate(1064 86) scale(0.3)"/><use href="#star" transform="translate(1411 704) scale(0.3)"/><use href="#star" transform="translate(552 167) scale(0.9)"/><use href="#star" transform="translate(1351 522) scale(0.3)"/><use href="#star" transform="translate(1060 123) scale(0.9)"/></svg>
@@ -172,14 +186,14 @@ html body,html body *{font-family:ArcSans,sans-serif!important}html body :is(h1,
 <footer>
   <div class="fline">
     <a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
-    <span class="sep">·</span>
     <a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest" target="_blank" rel="noopener">最新版本 ↗</a>
-    <span class="sep">·</span>
     <a href="#" id="wkupd">检查界面更新</a>
-    <span class="wmsg" id="wkmsg"></span>
-
   </div>
-  <div class="fmeta">作者 <b>Lyuchen0720</b> · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+  <div class="fmeta">
+    <span class="credit">作者 Lyuchen0720</span>
+    <span>曲绘版权归 lowiro 所有，仅用于曲目识别</span>
+  </div>
+  <div class="wmsg" id="wkmsg" role="status"></div>
 </footer>
 
 <script>
