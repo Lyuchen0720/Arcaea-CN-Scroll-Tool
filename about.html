@@ -273,6 +273,8 @@ a.lnk{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-rad
 a.lnk:hover{background:var(--purple);color:#fff;border-color:var(--purple);transform:translateY(-1px)}
 html[data-theme=dark] a.lnk{background:#241d36;border-color:#332a4a}
 html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
+@font-face{font-family:ResultPTT;src:url("off/fonts/Exo-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:ResultDigits;src:url("off/fonts/GeosansLight.ttf") format("truetype");font-weight:400;font-display:swap}
 </style>
 <link rel="stylesheet" href="off/arc-theme.css">
 <style>
@@ -975,6 +977,7 @@ function showLatest(rows,me,sm){
   $('#recentBody').replaceChildren();
   $('#singleStatus').textContent='';
   if(!r)return;
+  r.accountPtt=ArcPTT.account(me);
   r.player=me?.display_name||me?.name||'';
   const account=me?.user_code||me?.user_id||r.player;
   const scope=me?'account:'+account:'csv';
@@ -1131,19 +1134,33 @@ $('#exportPlay').onclick=async function(){
   function shadow(blur=7,offset=3){
     c.shadowColor='rgba(0,0,0,.58)';c.shadowBlur=blur;c.shadowOffsetY=offset;
   }
-  function number(value,x,y,size,color=white){
-    c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
-    c.font=size+'px "Open Sans","Noto Sans SC",sans-serif';c.fillText(value,x,y);
+  // 结算数字按实际墨迹高度对齐，避免字体基线差异导致偏移。
+  function resultNumber(value,x,y,height,maxWidth){
+    c.save();
+    c.font='100px ResultDigits,"Open Sans",sans-serif';
+    c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=white;
+    const m=c.measureText(value);
+    const ascent=m.actualBoundingBoxAscent, descent=m.actualBoundingBoxDescent;
+    const scale=height/(ascent+descent || 75);
+    c.translate(x,y);
+    c.scale(Math.min(scale,maxWidth/m.width),scale);
+    c.fillText(value,0,(ascent-descent)/2);
+    c.restore();
   }
   try {
     const online=location.hostname.endsWith('github.io');
     const skin=n=>online && ['res_scoresection','vignette'].includes(n) ? null : asset('off/recent/'+n+'.png');
-    const [bg,banner,section,pure,far,lost,back,mid,vignette,partner,avatar,jacket,level,medal,badge]=await Promise.all([
+    const ptt=r.accountPtt;
+    const tier=Number(ptt)>=13?7:Math.max(0,Math.min(6,Math.floor(Number(ptt)-6.5)));
+    const [bg,banner,section,pure,far,lost,back,mid,vignette,partner,avatar,jacket,level,medal,badge,topBar,recentButton,cloud,frame,rating,nameplate]=await Promise.all([
       ...['results_bg','res_banner','res_scoresection','pure-count','far-count','lost-count','back','mid_button','vignette'].map(skin),
       asset('off/chars/24.webp'),asset('off/char_24_mini.webp'),
       !online && r.id==='arcahv' ? asset('off/recent/arcahv.jpg').then(img=>img||loadImg(jacketSrc(/^[\w-]+$/.test(r.id)?r.id:''))) : loadImg(jacketSrc(/^[\w-]+$/.test(r.id)?r.id:'')),
       asset(DIF_SRC[diff]),asset(GRADE_SRC[grade]),asset(CLEAR_BIG_SRC[cm.k]),
-      ...['400 32px "Open Sans"','600 32px "Open Sans"','400 96px "Open Sans"'].map(font=>document.fonts.load(font).catch(()=>null))
+      skin('top_bar_bg'),skin('top_button_special'),skin('cloud_sync'),asset('off/char_icon_border.png'),
+      ptt?asset('off/rating_'+tier+'.png'):null,
+      skin('course_banner_12'),
+      ...['600 40px ResultPTT','400 32px "Open Sans"','600 32px "Open Sans"','400 100px ResultDigits'].map(font=>document.fonts.load(font).catch(()=>null))
     ]);
     const rank=song.diffs?.[diff]??(Math.floor(r.cc)||'—');
     const scoreText=n=>String(n).padStart(8,'0').replace(/\B(?=(\d{3})+(?!\d))/g,"'");
@@ -1155,23 +1172,73 @@ $('#exportPlay').onclick=async function(){
     if(vignette)c.drawImage(vignette,0,0,2048,1411);
     if(partner)c.drawImage(partner,683,105,1760,1897);
     c.save();shadow(32,9);c.fillStyle='rgba(249,249,250,.94)';c.fillRect(0,0,2048,79);c.restore();
-    label('结果',72,41,39,ink,'center',400);
-    diamond(337,44,79,67,'#705577');
-    c.save();shadow();label('最近',337,44,29,white);c.restore();
-    label(r.player||'PLAYER',758,42,47,'#304754','center',400,335);
-    diamond(1024,46,87,87,'#82234c');fit(avatar,944,-34,160,160);
+    // 顶栏的按钮与玩家名牌只在 79px 高的横条内显示。
+    c.save();c.beginPath();c.rect(0,0,2048,79);c.clip();
+    if(topBar)c.drawImage(topBar,0,0,topBar.width,50,0,0,2048,80);
+    label('结果',68,45,38,ink,'center',400);
+    if(recentButton){
+      c.save();c.filter='saturate(.52) brightness(.84)';
+      c.drawImage(recentButton,261,-1,157,81);c.restore();
+    }else diamond(339,54,78,80,'#705577');
+    if(cloud){c.globalAlpha=.24;fit(cloud,305,13,68,61);c.globalAlpha=1;}
+    c.save();shadow(4,2);c.lineJoin='round';c.strokeStyle='#37213f';c.lineWidth=5;
+    c.font='600 27px "Open Sans","Noto Sans SC",sans-serif';
+    c.strokeText('最近',339,50);label('最近',339,50,27,white);c.restore();
+    // 保留段位名牌原图，左侧沿箭头裁切，右侧收在头像下方。
+    c.save();c.beginPath();c.moveTo(489,54);c.lineTo(543,0);c.lineTo(1024,0);
+    c.lineTo(1024,79);c.lineTo(514,79);c.closePath();c.clip();
+    if(nameplate)c.drawImage(nameplate,476,0,602,79);
+    else {c.fillStyle='#301b48';c.fillRect(489,0,535,79);}
+    c.restore();
+    // UserCell 的 username 使用 Geosans Light，中文回退到本地中文字体。
+    c.save();
+    const player=r.player||'PLAYER';
+    const latin=/^[ -~]+$/.test(player);
+    c.font=(latin?48:39)+'px ResultDigits,"Noto Sans SC",sans-serif';
+    c.textAlign='left';c.textBaseline='alphabetic';
+    const nameMetrics=c.measureText(player);
+    c.translate(930,41+(nameMetrics.actualBoundingBoxAscent-nameMetrics.actualBoundingBoxDescent)/2);
+    c.scale(Math.min(1,310/nameMetrics.width),1);
+    c.shadowColor='#a443ff';c.shadowBlur=8;
+    c.fillStyle=white;c.strokeStyle=white;c.lineJoin='round';c.lineWidth=latin?1.65:.55;
+    c.strokeText(player,-nameMetrics.width,0);
+    c.fillText(player,-nameMetrics.width,0);c.restore();
+    c.restore();
+    c.save();shadow(8,3);diamond(1024,42,80,80,'#50384f');c.clip();
+    fit(avatar,944,-38,160,160);c.restore();
+    if(frame)fit(frame,944,-38,160,160);
+    if(ptt){
+      c.save();shadow(6,3);
+      if(rating)fit(rating,1018,26,120,120);
+      else diamond(1078,86,58,50,'#472744');
+      c.shadowColor='transparent';c.lineJoin='round';c.lineWidth=6;
+      c.strokeStyle='#501126';c.fillStyle=white;c.textBaseline='alphabetic';
+      const [whole,frac]=ptt.split('.');
+      const digits=(size)=>{c.font='600 '+size+'px ResultPTT,"Open Sans",sans-serif';};
+      digits(41);
+      const w=c.measureText(whole).width;
+      digits(29);
+      const total=w+c.measureText('.'+frac).width;
+      c.translate(1078,100);c.scale(Math.min(1,94/total),1);
+      c.textAlign='left';
+      for(const paint of ['strokeText','fillText']){
+        digits(41);c[paint](whole,-total/2,0);
+        digits(29);c[paint]('.'+frac,w-total/2,0);
+      }
+      c.restore();
+    }
     label((r.date||'').slice(0,16),1776,42,29,ink,'center',400,450);
     c.save();shadow();
     label(r.song||song.title||r.id,1024,293,78,white,'center',400,1480);
     label(song.artist||r.artist||'',1024,368,43,white,'center',400,1230);
     c.restore();
-    if(level)fit(level,6,439,391,110);
+    if(level)fit(level,2,434,428,120);
     else {c.fillStyle=white;c.fillRect(6,439,430,110);c.fillStyle=dc.dark;c.fillRect(6,439,134,110);}
-    label(rank,87,493,46,white,'center',400,85);
-    label(diffLabel(r.diff),233,478,31,dc.dark);
+    label(rank,86,494,51,white,'center',400,85);
+    label(diffLabel(r.diff),154,477,32,dc.dark,'left');
     const recall=r.max_recall??r.maxRecall??(hasJ&&!r.lost?r.pure+r.far:null);
-    label('MAX RECALL',245,520,29,ink,'center',400);
-    label(recall??'—',397,520,32);
+    label('MAX RECALL',154,520,30,ink,'left',400,185);
+    label(recall??'—',406,520,33,ink,'center',700,93);
 
     if(badge){
       const width=902;
@@ -1198,8 +1265,10 @@ $('#exportPlay').onclick=async function(){
       c.fillStyle=paper;c.fillRect(699,757,720,170);
       shadow(9,3);diamond(1024,837,115,75,white);c.restore();
     }
-    c.save();shadow();number(scoreText(r.score||0),1021,634,97);
-    label(r.high_score?scoreText(r.high_score):'—',1096,730,29,white,'center',400);c.restore();
+    c.save();shadow(3,3);resultNumber(scoreText(r.score||0),1024,630,71,440);
+    if(r.high_score)resultNumber(scoreText(r.high_score),1096,726,32,190);
+    else label('—',1096,726,29,white);
+    c.restore();
     if(medal)fit(medal,910,771,228,130);
     else label(grade,1024,840,90,ink);
     // Square jacket and striped difficulty spine.
