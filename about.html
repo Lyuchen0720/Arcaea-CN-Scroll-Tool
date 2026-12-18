@@ -403,6 +403,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .wrap .song .rank{color:var(--soft);font-size:14px;text-align:left;padding-left:4px}
   .song .difficulty{font-size:17px;white-space:nowrap;text-align:left;padding-left:13px}
   .difficulty .tierTag{display:inline-block;width:61px;margin-right:7px;vertical-align:middle;text-align:center}
+  .insBadge{display:inline-block;width:61px;max-width:100%;text-align:center;font:bold 15px/1.18 system-ui;color:white;background:linear-gradient(110deg,#511b40,#ad2a60,#511b40);clip-path:polygon(9% 0,100% 0,91% 100%,0 100%)}
   .tierTag img{display:block;width:100%;height:auto}
   .song :is(.grade,.clearMark) img{display:block;height:32px;width:52px;object-fit:contain;margin:auto}
   .song .clearMark img{width:32px}
@@ -851,7 +852,7 @@ function verifyCsv(rows){
   return { total: total, signed: signed, bad: bad, level: level, text: text };
 }
 </script>
-<script src="export-engine.js?v=ab9843811432"></script>
+<script src="export-engine.js?v=7f137c175fb9"></script>
 <script>
 var JACKETS = {};   // id -> dataURL
 
@@ -934,10 +935,10 @@ function clearIcon(value){
 }
 function scoreRow(rank,title,diff,cc,score,p,id,clear){
   const type=String(diff).toUpperCase();
-  const label=tiers[type]||({PAST:'PST',PRESENT:'PRS',FUTURE:'FTR',BEYOND:'BYD',ETERNAL:'ETR'})[type]|| (tiers.includes(type)?type:'—');
+  const label=type==='INS'?'INS':tiers[type]||({PAST:'PST',PRESENT:'PRS',FUTURE:'FTR',BEYOND:'BYD',ETERNAL:'ETR'})[type]|| (tiers.includes(type)?type:'—');
   const key=/^[\w-]+$/.test(id)?id:'';
-  const level=levels.get(key)?.[tiers.indexOf(label)]??cc;
-  const badge=tierArt[label]?scoreBadge('tag-difficulty-'+tierArt[label],label):'—';
+  const level=levels.get(key)?.[label==='INS'?3:tiers.indexOf(label)]??cc;
+  const badge=label==='INS'?'<span class="insBadge">INS</span>':tierArt[label]?scoreBadge('tag-difficulty-'+tierArt[label],label):'—';
   const grade=gradeFor(score);
   const gradeArt=scoreBadge('grade_'+(grade==='EX+'?'explus':grade.toLowerCase()),grade);
   return '<div class="song"><div class="rank">'+String(rank).padStart(2,'0')+'</div>'
@@ -1066,9 +1067,9 @@ function playClear(r){
 function drawLatest(){
   const r=currentPlay;
   if(!r)return;
-  const meta=songInfo.get(r.id)||{},idx=['Past','Present','Future','Beyond','Eternal'].indexOf(r.diff);
+  const meta=songInfo.get(r.id)||{},idx=r.diff==='INS'?3:['Past','Present','Future','Beyond','Eternal'].indexOf(r.diff);
   const title=r.song||meta.title||r.id, level=meta.diffs?.[idx]??'';
-  const badge=idx<0?'':scoreBadge('tag-difficulty-'+tierArt[tiers[idx]],tiers[idx]);
+  const badge=r.diff==='INS'?'<span class="insBadge">INS</span>':idx<0?'':scoreBadge('tag-difficulty-'+tierArt[tiers[idx]],tiers[idx]);
   const grade=gradeFor(r.score),clear=playClear(r);
   const gradeImg=scoreBadge('grade_'+(grade==='EX+'?'explus':grade.toLowerCase()),grade);
   const score=n=>fmt(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
@@ -1141,7 +1142,7 @@ function diffNum(d){
     var n = parseInt(sv, 10);
     return (n >= 0 && n <= 4) ? n : 0;
   }
-  var k = sv.toLowerCase(), map = { past: 0, present: 1, future: 2, beyond: 3, eternal: 4 };
+  var k = sv.toLowerCase(), map = { past: 0, present: 1, future: 2, beyond: 3, ins: 3, eternal: 4 };
   return (k in map) ? map[k] : 0;
 }
 function diffColor(d){

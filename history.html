@@ -239,7 +239,7 @@ html[data-theme=dark] .tbl .hd{background:#221d31}
 <button class="tgBtn" id="themeBtn" title="切换明暗">☾</button>
 <span class="tgTip" id="themeTip">切换明暗</span>
 
-<script src="export-engine.js?v=ab9843811432"></script>
+<script src="export-engine.js?v=7f137c175fb9"></script>
 <script>
 /* ================= 成绩轨迹 ================= */
 var SNAPS = [];      /* [{file, at, rows:[{id,diff,song,score,pot}]}] */
@@ -401,7 +401,7 @@ function pickDiffs(id){
       if (r.id === id && !seen[r.diff]){ seen[r.diff] = 1; diffs.push(r.diff); }
     });
   });
-  var order = { Past: 0, Present: 1, Future: 2, Beyond: 3, Eternal: 4 };
+  var order = { Past: 0, Present: 1, Future: 2, Beyond: 3, INS: 3, Eternal: 4 };
   diffs.sort(function(a, b){ return (order[a] == null ? 9 : order[a]) - (order[b] == null ? 9 : order[b]); });
   var ds = $('#diff'), prev = ds.value;
   ds.innerHTML = diffs.map(function(d){ return '<option value="' + d + '">' + d + '</option>'; }).join('');

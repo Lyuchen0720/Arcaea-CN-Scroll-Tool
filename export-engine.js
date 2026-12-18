@@ -582,13 +582,14 @@ var ArcPTT = (function(){
     const key = String(diff).trim().toUpperCase();
     let i = tags.findIndex((t,j)=>key===t || key===String(j) || key===names[j].toUpperCase());
     const local = verified[id] || {}, ref = reference[id] || {};
-    // 国服把 INS 谱面放在难度 3。保留 Beyond 显示与原始签名字段，定数优先匹配真实 BYD。
+    // 国服把 INS 谱面放在难度 3。保留原始签名字段，定数优先匹配真实 BYD。
     const hasIns=local.INS || ref.INS;
     if(hasIns && key==='INS') i=3;
     // 旧 CSV 把难度 4 也写成 Beyond，仅在没有 BYD 或 INS 时纠正。
     if(i===3 && !(local.BYD || ref.BYD || hasIns) && (local.ETR || ref.ETR)) i=4;
-    const tag=tags[i], label=names[i] || diff;
+    const tag=tags[i];
     const lookup=i===3 && hasIns && (key==='INS' || !(local.BYD || ref.BYD)) ? 'INS' : tag;
+    const label=lookup==='INS'?'INS':names[i] || diff;
     if(local[lookup]) return {diff:label, cc:local[lookup], source:'cn'};
     if(ref[lookup]) return {diff:label, cc:ref[lookup], source:'reference'};
     const n=parseFloat(fallback);
@@ -1642,8 +1643,8 @@ function loadGradeImages(){
 
 /* 评级（与游戏一致）：9'900'000 起 EX+，9'800'000 起 EX ... */
 /* 难度缩写 + 配色（右上角标签用） */
-var DIFF_SHORT = { past: 'PST', present: 'PRS', future: 'FTR', beyond: 'BYD', eternal: 'ETR' };
-var DIFF_COLOR = { PST: '#4bb6e8', PRS: '#6dc22e', FTR: '#a35bd8', BYD: '#e8324b', ETR: '#8b5cf6' };
+var DIFF_SHORT = { past: 'PST', present: 'PRS', future: 'FTR', beyond: 'BYD', ins: 'INS', eternal: 'ETR' };
+var DIFF_COLOR = { PST: '#4bb6e8', PRS: '#6dc22e', FTR: '#a35bd8', BYD: '#e8324b', INS: '#ac2868', ETR: '#8b5cf6' };
 function diffShort(d){
   if (!d) return '';
   var k = String(d).trim().toLowerCase();
@@ -1815,7 +1816,7 @@ async function buildScoreImage(opt={}){
   text('BEST 50',mid,cy-10,wide?36:42,ink,'center',310,'ArcNum',7);
   text('最佳成绩',mid,cy+21,14,muted,'center',180,'ArcExo',7);
   const tw=(W-2*pad-gap*(cols-1))/cols,th=wide?254:319,ph=Math.round(tw)-8;
-  const diffColors={PST:'#347ba6',PRS:'#428357',FTR:'#794994',BYD:'#a63155',ETR:'#237d91'};
+  const diffColors={PST:'#347ba6',PRS:'#428357',FTR:'#794994',BYD:'#a63155',INS:'#982559',ETR:'#237d91'};
   list.forEach((row,i)=>{
     const left=Math.round(pad+(i%cols)*(tw+gap)),y=(band+(wide?32:54))+Math.floor(i/cols)*(wide?266:337);
     const w=Math.round(tw),ix=left+4,iy=y+4,right=left+w-4;
@@ -1831,7 +1832,7 @@ async function buildScoreImage(opt={}){
     shape([[ix,iy],[ix+61,iy],[ix+49,iy+bh],[ix,iy+bh]],i<3?'#946e3d':'#282139eb');
     text('#'+String(i+1).padStart(2,'0'),ix+25,iy+bh/2,wide?16:19,'white','center',43,'ArcNum');
     const diff=['PST','PRS','FTR','BYD','ETR'][row.diff]||diffShort(row.diff)||String(row.diff||'').toUpperCase();
-    const level=levels[row.id]?.[diff]??row.cc??'';
+    const level=levels[row.id]?.[diff==='INS'?'BYD':diff]??row.cc??'';
     const bottom=iy+ph;
     shape([[right-87,bottom],[right-75,bottom-bh],[right,bottom-bh],[right,bottom]],diffColors[diff]||'#735a91');
     text(diff+' '+level,right-37,bottom-bh/2,wide?16:18,'white','center',68,'ArcNum');
