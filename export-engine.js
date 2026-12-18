@@ -845,7 +845,7 @@ var TLIST = [
 ];
 var TDESC = {
   portrait: 'BEST 50 五列十行，1400×3947',
-  wide:     'BEST 50 十列五行，2200×1631'
+  wide:     'BEST 50 十列五行，2200×1713'
 };
 
 /* ---------- 明暗主题：全局一份，导出图跟着走 ---------- */
@@ -1679,7 +1679,7 @@ function loadJacketImages(need){
 
 // BEST 50 两种画幅共享绘制逻辑。坐标为导出 PNG 的实际像素。
 function tplSize(tpl){
-  return tpl==='wide' ? {W:2200,H:1631} : {W:1400,H:3947};
+  return tpl==='wide' ? {W:2200,H:1713} : {W:1400,H:3947};
 }
 var scoreFonts;
 function loadScoreFonts(){
@@ -1710,9 +1710,27 @@ function drawPartner(c,img,W,h,wide){
     }
   }
   if(!count)return;
-  const w=Math.min(wide?680:830,img.width/img.height*(wide?850:1080));
-  const height=w*img.height/img.width;
-  const left=Math.max(W-(wide?745:865),Math.min(W-w+75,W-(wide?280:335)-w*sum/count/128));
+  const aspect=img.width/img.height;
+  let w=Math.min(830,aspect*1080);
+  let left=Math.max(W-865,Math.min(W-w+75,W-335-w*sum/count/128));
+  if(wide){
+    // 用上半身的横向覆盖范围估计构图宽度，忽略零散光点和透明边缘。
+    const columns=new Uint16Array(128);
+    for(let y=top;y<Math.min(top+64,128);y++){
+      for(let x=0;x<128;x++){
+        if(pixels[(128*y+x)*4+3]>=100)columns[x]++;
+      }
+    }
+    const start=columns.findIndex(n=>n>=3);
+    let end=128;
+    while(end>0&&columns[end-1]<3)end--;
+    const span=start<0?1:(end-start)/128;
+    // 宽构图给双人和配饰留空间，窄构图放大人物。
+    w=Math.min(720,aspect*780,Math.max(510,440/span));
+    const center=start<0?sum/count/128:(start+end)/256;
+    left=W-297-w*center;
+  }
+  const height=w/aspect;
   c.save();
   c.beginPath();c.rect(0,0,W,h);c.clip();
   c.drawImage(img,left,6-height*top/128,w,height);
@@ -1746,7 +1764,7 @@ async function buildScoreImage(opt={}){
   c.imageSmoothingQuality='high';
   const ink=dark?'#f6f2ff':'#29263f',muted=dark?'#d3c9e4':'#766b8a';
   const accent=dark?'#d3adff':'#8053a1',paper=dark?'#242034':'#fff';
-  const band=wide?218:480, pad=wide?40:52,cols=wide?10:5,gap=wide?12:16;
+  const band=wide?300:480, pad=wide?40:52,cols=wide?10:5,gap=wide?12:16;
   function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
   function shape(points,color){
     c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
@@ -1795,7 +1813,7 @@ async function buildScoreImage(opt={}){
   const tw=(W-2*pad-gap*(cols-1))/cols,th=wide?254:319,ph=Math.round(tw)-8;
   const diffColors={PST:'#347ba6',PRS:'#428357',FTR:'#794994',BYD:'#a63155',ETR:'#237d91'};
   list.forEach((row,i)=>{
-    const left=Math.round(pad+(i%cols)*(tw+gap)),y=(wide?250:534)+Math.floor(i/cols)*(wide?266:337);
+    const left=Math.round(pad+(i%cols)*(tw+gap)),y=(band+(wide?32:54))+Math.floor(i/cols)*(wide?266:337);
     const w=Math.round(tw),ix=left+4,iy=y+4,right=left+w-4;
     c.save();c.shadowColor='#37235422';c.shadowBlur=10;c.shadowOffsetY=4;
     rect(left,y,w,th,paper);c.restore();

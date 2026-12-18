@@ -123,12 +123,12 @@ footer a:hover{color:var(--pink)}
 
   <div class="shot">
     <img src="tool-shot.webp" alt="提取工具界面">
-    <div class="cap">提取工具 · 一键同步并提取</div>
+    <div class="cap">提取工具 · 模拟器成绩提取</div>
   </div>
 
   <h2 class="sec">它能做什么</h2>
   <div class="feats">
-    <div class="feat"><i>⚡</i><b>一键同步</b><span>自动启动 MuMu、打开游戏、等成绩同步完成，模拟器开着时几秒就出结果。</span></div>
+    <div class="feat"><i>⚡</i><b>设备选择</b><span>启动时自动检测 ADB，连接多台设备时可指定提取目标。</span></div>
     <div class="feat"><i>🔑</i><b>导出登录凭证</b><span>提取 a_t 并一键复制，粘到查分页就能长期查看自己的完整成绩。</span></div>
     <div class="feat"><i>📊</i><b>BEST 50 本地算</b><span>按官方公式在本机算出潜力值、B50 平均，不依赖任何第三方服务器。</span></div>
     <div class="feat"><i>🖼</i><b>两种导出长图</b><span>竖版 5×10 / 横版 10×5，整张就是 BEST 50 成绩墙，发群直接塞满屏。</span></div>
@@ -171,7 +171,7 @@ footer a:hover{color:var(--pink)}
   <ol class="steps">
     <li><b>装好模拟器</b>：推荐 MuMu 12，装好后在里面安装 TapTap + Arcaea 国服，<b>登录并打完一次歌</b>（只需一次）。</li>
     <li><b>双击 exe</b>：托盘会出现一个小图标，浏览器自动打开 <code>http://127.0.0.1:8770/</code>。</li>
-    <li><b>点「一键同步并提取」</b>：模拟器已开着的话几秒就好，看到账号、成绩数、BEST 50 就成功了。</li>
+    <li><b>点「提取成绩」</b>：请先在游戏内同步成绩。如有多台设备，请先在设备设置中选择目标。</li>
     <li><b>复制 a_t</b>：粘到查分页的输入框，之后随时打开网页就能看成绩、导出长图。</li>
   </ol>
   <div class="warn">
@@ -198,7 +198,7 @@ footer a:hover{color:var(--pink)}
     <dt>能不能查别人的成绩？</dt>
     <dd>不能。国服接口只开放了 <code>/webapi/user/me</code>，没有任何读取他人成绩的端点。这不是工具的限制，是服务端没开。</dd>
     <dt>支持哪些模拟器？</dt>
-    <dd><b>一键自动启动</b>目前只支持 <b>MuMu 12</b>。雷电 / 夜神 / BlueStacks / 逍遥 需要你先手动打开模拟器，再点「只提取」——功能完全一样，只是少了「帮你开机」这一步。</dd>
+    <dd><b>一键自动启动</b>目前只支持 <b>MuMu 12</b>。雷电 / 夜神 / BlueStacks / 逍遥 需要你先手动打开模拟器，在游戏内同步后点「提取成绩」——功能完全一样，只是少了「帮你开机」这一步。</dd>
     <dt>会不会封号？</dt>
     <dd>工具只做两件事：用 adb 读模拟器里的本地文件、调官方网页版的公开接口。不修改游戏数据、不模拟对局。但毕竟不是官方工具，自己判断风险。</dd>
     <dt>为什么需要管理员权限？</dt>
@@ -211,7 +211,7 @@ footer a:hover{color:var(--pink)}
     <div><a href="songs.html">谱面排行</a> · <a href="CHANGELOG.html">更新日志</a> ·
       <a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool">GitHub 仓库</a> · <span style="white-space:nowrap;user-select:all">QQ 交流群 1138099885</span></div>
     <div>作者 Lyuchen0720 · 曲绘与素材版权归 lowiro 所有，仅用于曲目识别</div>
-    <div style="font-size:11px;opacity:.6;margin-top:4px">v3.1.7</div>
+    <div style="font-size:11px;opacity:.6;margin-top:4px">v3.3.2</div>
   </footer>
 
 </div>

@@ -318,7 +318,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #controls .tplcard.on{border-color:var(--pink);background:linear-gradient(140deg,#ac72e324,#e977b415)}
   #tplBox .on:after{content:'✓';position:absolute;right:7px;top:7px;background:var(--pink);color:white;border-radius:50%;width:20px;line-height:20px;text-align:center}
   .sample{display:grid;place-items:center;flex:1;width:100%;min-height:218px;margin-bottom:8px}
-  .sheet{width:min(100%,200px);aspect-ratio:2200/1631;background:white;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:4px;box-shadow:0 3px 10px #39244c35;align-content:center}
+  .sheet{width:min(100%,200px);aspect-ratio:2200/1713;background:white;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:4px;box-shadow:0 3px 10px #39244c35;align-content:center}
   [data-tpl=portrait] .sheet{width:76px;grid-template-columns:repeat(5,1fr);aspect-ratio:1400/3947}
   .sheet:before{content:"";grid-column:1/-1;height:31px;background:url(off/chars/0u.webp) 78% top/44px auto no-repeat,url(off/tower.webp) center/cover}
   .sheet i{aspect-ratio:1;background:var(--edge) center/cover}
@@ -461,8 +461,8 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #desktopSource>#deviceStatus{margin:14px 0 18px}
   #desktopSource p,#deviceName{font-size:14px;line-height:1.85;color:var(--soft);overflow-wrap:anywhere}
   #desktopSource .sourceActions>button:not(.plain){min-height:44px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);border-radius:0}
-  #oneshot{flex:2 1 170px}
-  #scrape{flex:1 1 100px}
+  #launchMumu{flex:1 1 140px}
+  #scrape{flex:2 1 160px}
   #desktopSource #deviceStatus[data-error=true]{color:var(--pink)}
   #deviceOptions{padding-top:18px;border-top:1px solid var(--edge);font-size:14px}
   #deviceOptions summary{cursor:pointer;color:var(--brand);width:fit-content}
@@ -471,8 +471,18 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     #desktopSource>p,#desktopSource>#deviceStatus{margin:10px 0 14px}
     #deviceOptions{padding-top:14px}
   }
-  #adbPath{flex:1 1 200px;min-width:0}
-  #deviceName{margin-right:auto}
+  #deviceOptions .deviceGrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 16px;align-items:center;margin-top:14px;padding:18px;background:var(--tint);border:1px solid var(--edge);border-radius:12px}
+  .deviceGrid label{color:var(--soft);font-weight:600}
+  #deviceOptions :is(input,select,button){box-sizing:border-box;height:40px;min-width:0;border:1px solid var(--edge);border-radius:8px;background:var(--panel);color:inherit;padding:0 12px;font:inherit}
+  #deviceOptions :is(input,select){width:100%;text-overflow:ellipsis}
+  #deviceOptions :is(input,select):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  #deviceOptions button{color:var(--brand);font-weight:600;clip-path:none}
+  #deviceOptions button:hover{border-color:var(--brand)}
+  .deviceTools{display:flex;gap:8px}
+  #connection{font-size:13px;color:var(--soft);margin:12px 0;overflow-wrap:anywhere}
+  #connection:before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--soft)}
+  #connection[data-ready=true]:before{background:#23ab83}
+  @media(max-width:660px){#deviceOptions .deviceGrid{grid-template-columns:minmax(0,1fr);padding:14px;gap:9px}.deviceTools button{flex:1}}
   .desktop #controls .exportPanel{grid-area:auto;grid-column:1/-1}
   .desktop #controls:not(.exporting) .exportPanel,.desktop #controls.exporting :is(.account,.dataPanel),.desktop #controls :is(.copyright,#calc,.tag),.desktop #gameLinks{display:none}
   .desktop #controls .dataPanel{order:-1}
@@ -521,12 +531,17 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   </script>
   <section class="panel" id="desktopSource" hidden aria-label="提取成绩">
     <div class="sourceHead"><h2>从模拟器提取成绩</h2><button id="manual" class="plain" aria-controls="controls" aria-expanded="false">手动导入</button></div>
-    <p>首次使用请在模拟器内登录国服并同步成绩。游戏已同步时，可直接选择「只提取」。</p>
-    <div class="sourceActions"><button id="oneshot">一键同步并提取</button><button class="ghost" id="scrape">只提取</button></div>
-    <p id="deviceStatus" role="status">自动启动支持 MuMu 12，其他模拟器请先手动打开。</p>
+    <p>请在模拟器内登录国服，完成同步后点击「提取成绩」。自动启动支持 MuMu 12，其他模拟器请手动打开。</p>
+    <div class="sourceActions"><button class="ghost" id="launchMumu">打开模拟器</button><button id="scrape">提取成绩</button></div>
+    <div id="connection" role="status">正在检测 ADB 和模拟器…</div>
+    <p id="deviceStatus" role="status"></p>
     <details id="deviceOptions"><summary>设备设置</summary>
-      <div class="sourceActions"><label for="adbPath">ADB 路径</label><input id="adbPath" autocomplete="off" placeholder="自动检测"><button id="findAdb" class="plain">浏览</button><button id="detectDevice" class="plain">重新检测</button></div>
-      <div class="sourceActions"><span id="deviceName">自动选择设备</span><button id="checkDevice" class="plain">检查状态</button><button id="launchMumu" class="plain">启动 MuMu</button></div>
+      <div class="deviceGrid">
+        <label for="adbPath">ADB 路径</label><input id="adbPath" autocomplete="off" placeholder="自动检测或输入 adb.exe 路径">
+        <div class="deviceTools"><button id="findAdb">浏览</button><button id="detectDevice">重新检测</button></div>
+        <label for="deviceName">目标设备</label><select id="deviceName" disabled><option value="">正在检测…</option></select>
+        <button id="checkDevice">检查状态</button>
+      </div>
     </details>
   </section>
   <div id="resultBar" class="panel" hidden>
@@ -570,7 +585,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
           <span class="sample"><span class="sheet"></span></span><b>竖版长图</b><small>1400 × 3947</small>
         </button>
         <button type="button" class="tplcard" data-tpl="wide">
-          <span class="sample"><span class="sheet"></span></span><b>横版宽图</b><small>2200 × 1631</small>
+          <span class="sample"><span class="sheet"></span></span><b>横版宽图</b><small>2200 × 1713</small>
         </button>
       </div>
       <h3>导出色调</h3>
@@ -1786,44 +1801,85 @@ function setupDesktop(){
     return response.json();
   }
   let active=false,adb='';
-  async function detect(){
-    const r=await request('detect');
-    adb=r.adb||'';
-    $('#adbPath').value=adb;
-    $('#deviceName').textContent=r.devices?.[0]||'未发现设备';
-    return r;
+  const selector=$('#deviceName'), pathField=$('#adbPath'), connection=$('#connection');
+  let selected='', selectable=false, generation=0, timer;
+  function showSelection(){
+    connection.dataset.ready=String(!!selector.value);
+    connection.textContent=selector.value?'已连接 · '+selector.value:
+      selected?'所选设备已断开，请重新选择':selector.options.length>1?'检测到多台设备，请选择目标设备':'未连接模拟器';
   }
+  selector.onchange=()=>{selected=selector.value;showSelection();deviceMessage('');};
+  function renderDevices(r){
+    if(!r.devices)return;
+    adb=r.adb||'';
+    selectable=!!r.selectable;
+    if(document.activeElement!==pathField)pathField.value=adb;
+    const devices=[...new Set(r.devices)];
+    if(!selected&&devices.length===1)selected=devices[0];
+    selector.replaceChildren(...devices.map(d=>new Option(d,d)));
+    if(!devices.includes(selected)){
+      selector.prepend(new Option(devices.length?'请选择目标设备':'未发现已连接设备',''));
+      if(devices.length)$('#deviceOptions').open=true;
+    }
+    selector.value=devices.includes(selected)?selected:'';
+    selector.disabled=!devices.length;
+    showSelection();
+    if(!r.ok)connection.textContent=r.message;
+  }
+  async function scan(initial=false,until=0){
+    const id=++generation;
+    try{
+      const r=await request('detect',initial?{initial:true}:{refresh:true});
+      if(id!==generation)return;
+      renderDevices(r);
+      if(until&&!r.devices?.length&&r.ok){
+        if(Date.now()<until){
+          connection.textContent='正在等待模拟器连接…';
+          timer=setTimeout(()=>scan(false,until),3000);
+        }else connection.textContent='暂未连接，请在设备设置中重新检测';
+      }
+    }catch{if(id===generation)connection.textContent='检测失败，请重新检测';}
+  }
+  const initialScan=scan(true);
   async function run(action){
     if(active||$('#go').disabled)return;
     active=true;
     desktopBusy(true);
-    const extracting=action==='oneshot'||action==='scrape';
+    const extracting=action==='scrape';
     try{
-      if(extracting)clearData();
-      deviceMessage(action==='oneshot'?'正在启动模拟器并等待游戏同步…':extracting?'正在读取成绩…':'正在处理…');
-      if(!adb&&!$('#adbPath').value.trim()&&['scrape','check'].includes(action))await detect();
-      const path=$('#adbPath').value.trim();
-      if(path&&path!==adb&&['check','scrape','oneshot'].includes(action)){
+      deviceMessage(action==='mumu'?'正在启动 MuMu…':extracting?'正在读取成绩…':'正在处理…');
+      await initialScan;
+      clearTimeout(timer);
+      generation++;
+      const path=pathField.value.trim();
+      const target=extracting||action==='check';
+      if(target&&path&&path!==adb){
         const set=await request('set_adb',{path});
-        if(!set.ok)throw Error(set.message||'ADB 路径不可用');
-        adb=path;
+        if(!set.ok)throw Error(set.message);
+        renderDevices(set);
       }
-      let result=action==='detect'?await detect():await request(action,action==='webupdate'?{force:true}:{});
+      if(target&&!selector.value&&!selector.options[1])await scan();
+      if(target&&!selector.value){
+        $('#deviceOptions').open=true;
+        throw Error(selector.disabled?'请启动模拟器并重新检测设备':'请选择目标设备');
+      }
+      if(target&&!selectable&&selector.options.length>1)throw Error('请更新提取器 EXE 以支持设备选择');
+      let result=await request(action,target?{serial:selector.value}:action==='webupdate'?{force:true}:{});
       if(action==='browse'&&result.ok&&result.path){
-        $('#adbPath').value=result.path;
         result=await request('set_adb',{path:result.path});
-        if(result.ok)adb=$('#adbPath').value;
       }
-      if(result.serial||result.devices)$('#deviceName').textContent=result.serial||result.devices[0]||'未发现设备';
+      if(result.devices)renderDevices(result);
+      if(action==='mumu'&&result.ok)scan(false,Date.now()+90000);
       if(!result.ok)throw Error(result.message||'操作未完成，请检查设备设置。');
       if(!extracting){
         deviceMessage(result.message||'已完成');
-        if(action==='webupdate'&&result.web_ver&&result.web_ver!==result.exe_ver&&result.message?.includes('已更新'))location.reload();
+        if(action==='webupdate'&&(result.updated||(result.web_ver&&result.web_ver!==result.exe_ver&&result.message?.includes('已更新'))))location.reload();
         return;
       }
       if(!parseCSV(result.csv||'').length||!cleanToken(result.a_t)){
         throw Error('未同时识别到有效成绩和登录凭证，请登录游戏并同步后重试。');
       }
+      clearData();
       $('#csv').value=result.csv;
       desktopToken=cleanToken(result.a_t);
       changedCsv();
@@ -1835,10 +1891,10 @@ function setupDesktop(){
       desktopBusy(false);
     }
   }
-  for(const [id,action] of Object.entries({oneshot:'oneshot',scrape:'scrape',detectDevice:'detect',findAdb:'browse',checkDevice:'check',launchMumu:'mumu'})){
+  for(const [id,action] of Object.entries({scrape:'scrape',detectDevice:'detect',findAdb:'browse',checkDevice:'check',launchMumu:'mumu'})){
     $('#'+id).onclick=()=>run(action);
   }
-  $('#deviceOptions').ontoggle=()=>{if($('#deviceOptions').open&&!adb)run('detect')};
+
   document.addEventListener('DOMContentLoaded',()=>{
     const update=document.createElement('button');
     update.id='webUpdate';
