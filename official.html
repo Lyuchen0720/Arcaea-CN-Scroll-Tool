@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcaea · 成绩查询</title>
+<style>
+:root{--ink:#2b2733;--sub:#938fa0;--line:#eae7f0;--pink:#d3459a;--purple:#6b3fa0;--gold:#e0a83c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Exo 2","Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+/* ---------- hero ---------- */
+.hero{position:relative;height:clamp(230px,33vw,430px);overflow:hidden;background:#e9ecf5}
+.hero>img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+.nav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(16px,3.6vw,52px)}
+.nav .lg{height:clamp(26px,3vw,42px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+.nav ul{display:flex;gap:clamp(12px,2.4vw,40px);list-style:none;font-size:clamp(11px,1.1vw,14.5px);letter-spacing:.05em;font-weight:700;color:#3d3748}
+.nav li.on{border-bottom:2px solid var(--pink);padding-bottom:3px}
+.hex{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);width:clamp(250px,35vw,430px);height:clamp(112px,15vw,182px);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);box-shadow:0 8px 30px rgba(70,50,110,.10)}
+.hex h1{font-size:clamp(21px,3.2vw,38px);font-weight:700;letter-spacing:.03em}
+.hex small{font-size:clamp(8.5px,.95vw,12px);letter-spacing:.36em;color:#a6a1b3;margin-top:5px;font-weight:700}
+/* ---------- body ---------- */
+main{padding:74px 0 40px}
+.pcard{display:flex;align-items:center;gap:18px;border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:26px;background:linear-gradient(180deg,#fdfcff,#f8f6fd)}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(140deg,#8b5cf6,#ec4899);display:grid;place-items:center;color:#fff;font-size:26px;flex:none}
+.pname{font-size:22px;font-weight:700;letter-spacing:.01em}
+.pcode{font-size:11px;letter-spacing:.16em;color:var(--sub);margin-top:3px;font-weight:700}
+.pright{margin-left:auto;text-align:right}
+.prate{font-size:38px;font-weight:700;line-height:1;background:linear-gradient(100deg,#8b5cf6,#d3459a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.plabel{font-size:9.5px;letter-spacing:.3em;color:var(--sub);margin-top:5px;font-weight:700}
+.secttl{display:flex;align-items:baseline;gap:10px;margin:30px 0 12px}
+.secttl b{font-size:15px;letter-spacing:.12em}
+.secttl i{font-style:normal;font-size:11px;color:var(--sub);letter-spacing:.2em;font-weight:700}
+.secttl span{margin-left:auto;font-size:13px;font-weight:700;color:var(--purple)}
+.row{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;transition:background .15s}
+.row:nth-child(odd){background:#fbfaff}
+.row:hover{background:#f4f0fc}
+.rk{width:42px;flex:none;text-align:center;font-weight:700;font-size:17px;color:#b9b3c8}
+.rk.top1{color:var(--gold)}
+.rk.top2{color:#9aa1b4}
+.rk.top3{color:#c98a5e}
+.jk{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:#f0eef6}
+.meta{min-width:0;flex:1}
+.ti{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au{font-size:11.5px;color:var(--sub);margin-top:3px;letter-spacing:.02em}
+.cc{width:52px;text-align:center;font-size:13px;font-weight:700;color:#7b6f96;flex:none}
+.sc{text-align:right;flex:none;min-width:104px}
+.sc b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.sc i{display:block;font-style:normal;font-size:11.5px;color:var(--purple);font-weight:700;margin-top:2px}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0 34px;text-align:center;font-size:11.5px;color:#a9a4b6;line-height:1.9}
+footer a{color:var(--purple);text-decoration:none}
+@media(max-width:560px){.cc{display:none}.nav ul{display:none}.sc{min-width:84px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <img src="off/hero.webp" alt="Arcaea">
+  <div class="nav">
+    <img class="lg" src="off/logo.png" alt="ARCAEA">
+    <ul>
+      <li class="on">成绩查询</li><li>曲目</li><li>排行</li><li>关于</li>
+    </ul>
+  </div>
+  <div class="hex">
+    <h1>成绩查询</h1>
+    <small>SCORE VIEWER</small>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="pcard" id="pcard" style="display:none">
+    <div class="avatar">&#10022;</div>
+    <div>
+      <div class="pname" id="pname">-</div>
+      <div class="pcode" id="pcode">USER CODE -</div>
+    </div>
+    <div class="pright">
+      <div class="prate" id="prate">-</div>
+      <div class="plabel">POTENTIAL</div>
+    </div>
+  </div>
+
+  <div class="secttl"><b>BEST 30</b><i>BEST 30</i><span id="b30avg">AVG -</span></div>
+  <div id="b30"></div>
+
+  <div class="secttl"><b>RECENT 10</b><i>RECENT 10</i><span id="r10avg">AVG -</span></div>
+  <div id="r10"></div>
+
+  <footer>
+    <div>定数已按 +0.4 修正 · BEST 50 为本地估算（总 ptt = (B10 + B50) / 60 + 0.2），官方 rating 以服务器为准</div>
+    <div>曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+    <div style="margin-top:8px">作者 Lyuchen0720 · <a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool">GitHub</a></div>
+  </footer>
+</main>
+
+<script>
+var CONST_FIX = 0.4;
+var SM = {};
+function pot(cc, sc){
+  cc = cc + CONST_FIX;
+  if (sc >= 10000000) return cc + 2.0;
+  if (sc >= 9800000) return cc + 1.0 + (sc - 9800000) / 200000.0;
+  return Math.max(0, cc - (9800000 - sc) / 300000.0);
+}
+function splitCSVLine(line){
+  var out = [], cur = '', q = false;
+  for (var i = 0; i < line.length; i++){
+    var ch = line[i];
+    if (q){
+      if (ch === '"'){ if (line[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else {
+      if (ch === '"') q = true;
+      else if (ch === ','){ out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+function parseCSV(text){
+  var lines = text.replace(/\r/g, '').split('\n').filter(function(l){ return l.trim(); });
+  if (!lines.length) return [];
+  var head = splitCSVLine(lines[0].replace(/^﻿/, '')).map(function(s){ return s.trim().toLowerCase(); });
+  var ix = {}; head.forEach(function(h, i){ ix[h] = i; });
+  var rows = [];
+  for (var i = 1; i < lines.length; i++){
+    var c = splitCSVLine(lines[i]);
+    var id = (c[ix.id] || '').trim();
+    if (!id) continue;
+    rows.push({
+      id: id,
+      diff: (c[ix.diff] || '').trim(),
+      cc: parseFloat(c[ix.const]) || 0,
+      score: parseInt(c[ix.score], 10) || 0,
+      shiny: parseInt(c[ix.shiny], 10) || 0,
+      pure: parseInt(c[ix.pure], 10) || 0,
+      far: parseInt(c[ix.far], 10) || 0,
+      lost: parseInt(c[ix.lost], 10) || 0,
+      date: (c[ix.date] || '').trim()
+    });
+  }
+  return rows;
+}
+function ccOf(m, diff){
+  var d = (m && m.difficulties) || {};
+  if (Array.isArray(d)) {
+    var f = d.filter(function(x){ return x.ratingClass == diff; })[0];
+    return f ? f.rating : null;
+  }
+  var v = d[String(diff)];
+  return (v === undefined || v === null) ? null : v;
+}
+function computeBest(rows){
+  var best = {}, seen = {};
+  rows.forEach(function(r){
+    var k = r.id + '|' + r.diff;
+    if (!best[k] || r.score > best[k].score){ best[k] = r; }
+  });
+  var arr = Object.keys(best).map(function(k){
+    var r = best[k], m = SM[r.id] || {};
+    var res = { id: r.id, diff: r.diff, score: r.score, cc: r.cc, title: m.title || r.id, artist: m.artist || '', pot: 0 };
+    res.pot = pot(res.cc || 0, res.score);
+    return res;
+  });
+  arr.sort(function(a, b){ return b.pot - a.pot; });
+  return arr.slice(0, 30);
+}
+function computeRecent(rows){
+  var now = Date.now(), arr = [];
+  rows.forEach(function(r){
+    var m = SM[r.id] || {};
+    var cc = r.cc;
+    arr.push({ id: r.id, diff: r.diff, score: r.score, cc: cc, title: m.title || r.id,
+               artist: m.artist || '', pot: pot(cc || 0, r.score), date: r.date });
+  });
+  arr.sort(function(a, b){ return b.pot - a.pot; });
+  return arr.slice(0, 10);
+}
+var DIFF = { '0': 'PAST', '1': 'PRESENT', '2': 'FUTURE', '3': 'BEYOND', '4': 'BEYOND' };
+function rowHTML(rank, r){
+  var cls = 'rk' + (rank === 1 ? ' top1' : rank === 2 ? ' top2' : rank === 3 ? ' top3' : '');
+  var jk = 'jackets/' + r.id + '.webp';
+  var ccTxt = (r.cc === null || r.cc === undefined) ? '-' : (r.cc + CONST_FIX).toFixed(1);
+  return '<div class="row">' +
+    '<div class="' + cls + '">' + rank + '</div>' +
+    '<img class="jk" loading="lazy" src="' + jk + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+    '<div class="meta"><div class="ti">' + r.title + '</div>' +
+    '<div class="au">' + (r.artist || '') + ' · ' + (DIFF[r.diff] || r.diff) + '</div></div>' +
+    '<div class="cc">' + ccTxt + '</div>' +
+    '<div class="sc"><b>' + r.score.toLocaleString('en-US') + '</b><i>' + r.pot.toFixed(3) + '</i></div>' +
+    '</div>';
+}
+function render(rows){
+  var b30 = computeBest(rows), r10 = computeRecent(rows);
+  document.getElementById('b30').innerHTML = b30.map(function(r, i){ return rowHTML(i + 1, r); }).join('');
+  document.getElementById('r10').innerHTML = r10.map(function(r, i){ return rowHTML(i + 1, r); }).join('');
+  var a = b30.reduce(function(s, r){ return s + r.pot; }, 0) / (b30.length || 1);
+  var b = r10.reduce(function(s, r){ return s + r.pot; }, 0) / (r10.length || 1);
+  document.getElementById('b30avg').textContent = 'AVG ' + a.toFixed(3);
+  document.getElementById('r10avg').textContent = 'AVG ' + b.toFixed(3);
+  document.getElementById('pcard').style.display = '';
+  document.getElementById('prate').textContent = ((a * 30 + b * 10) / 40).toFixed(3);
+}
+function b64d(s){
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  var bin = atob(s), u8 = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(u8);
+}
+function b64e(str){
+  var u8 = new TextEncoder().encode(str), bin = '';
+  for (var i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+  return btoa(bin);
+}
+(async function(){
+  try {
+    var res = await fetch('songmap.json');
+    var sm = await res.json();
+    SM = sm.songs || sm;
+  } catch(e){ console.warn('songmap load failed', e); }
+  var q = new URLSearchParams(location.search);
+  var csv = q.get('c') ? b64d(q.get('c')) : (sessionStorage.getItem('arcaea_csv') || '');
+  if (csv){
+    document.getElementById('pname').textContent = q.get('n') || 'PLAYER';
+    document.getElementById('pcode').textContent = 'USER CODE ' + (q.get('u') || '753513777');
+    render(parseCSV(csv));
+  }
+  window.__READY = 1;
+})();
+</script>
+</body>
+</html>

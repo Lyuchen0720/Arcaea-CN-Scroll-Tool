@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="preload" as="image" href="off/hero_s.webp" fetchpriority="high">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArcaeaCN查分站 · 提取工具</title>
+<link rel="icon" type="image/png" href="favicon.png">
+  <link rel="alternate icon" href="favicon.ico">
+<style>
+@font-face{font-family:PingFangSC;src:url("off/fonts/PingFangSC-Semibold.woff2");font-weight:600 900;font-display:swap}
+
+:root{--pink:#d3459a;--purple:#6b3fa0;--cyan:#2bb8d4;--line:#eae7f0;--txt:#2b2733;--dim:#938fa0;--soft:#faf8ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;color:var(--txt);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.head{position:relative;height:clamp(210px,30vw,330px);overflow:hidden;background:#0e0820}
+.head img{width:100%;height:100%;object-fit:cover;object-position:center 38%;opacity:.92}
+.head .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,8,32,.05),rgba(255,255,255,.12) 62%,#fff 100%)}
+.hex{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);background:#fff;padding:16px 56px 18px;text-align:center;
+  clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);box-shadow:0 6px 26px rgba(90,60,150,.13)}
+.hex b{display:block;font-size:24px;letter-spacing:.16em;font-weight:700}
+.hex small{display:block;margin-top:3px;font-size:10.5px;letter-spacing:.34em;color:var(--dim)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 70px}
+.lead{margin:66px 0 0;text-align:center}
+.lead h1{font-size:clamp(22px,3.4vw,29px);margin:0 0 12px;font-weight:600;letter-spacing:.02em}
+.lead p{margin:0 auto;max-width:600px;color:#6d6880;line-height:1.85;font-size:14.5px}
+.badge{display:inline-block;margin-bottom:14px;padding:5px 14px;border-radius:999px;background:#f6f1ff;color:var(--purple);
+  font-size:12px;letter-spacing:.08em;border:1px solid #ece1fb}
+.shot{margin:34px 0 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(90,60,150,.10);background:var(--soft)}
+.shot img{display:block;width:100%}
+.shot .cap{padding:11px 16px;font-size:12px;color:var(--dim);border-top:1px solid var(--line);background:#fff;text-align:center}
+h2.sec{font-size:15px;letter-spacing:.14em;color:var(--dim);margin:48px 0 16px;font-weight:600}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:700px){.feats{grid-template-columns:1fr}}
+.feat{border:1px solid var(--line);border-radius:14px;padding:18px 16px;background:#fff}
+.feat b{display:block;font-size:14px;margin-bottom:7px}
+.feat span{display:block;font-size:12.5px;color:#7c7689;line-height:1.7}
+.feat i{display:block;font-style:normal;font-size:19px;margin-bottom:10px}
+.dl{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 26px;border-radius:11px;text-decoration:none;font-weight:600;font-size:14px;
+  transition:.18s;border:1px solid transparent}
+.btn.p{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:0 6px 20px rgba(190,80,170,.28)}
+.btn.p:hover{transform:translateY(-1px);box-shadow:0 9px 26px rgba(190,80,170,.36)}
+.btn.s{border-color:var(--line);color:var(--txt);background:#fff}
+.btn.s:hover{border-color:#d6cdea;background:var(--soft)}
+.meta{font-size:12px;color:var(--dim);line-height:1.9}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 44px;font-size:14px;line-height:1.8;color:#57516b}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;
+  background:#f6f1ff;color:var(--purple);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+ol.steps b{color:var(--txt)}
+.warn{margin-top:8px;padding:14px 16px;border-radius:12px;background:#fff8f4;border:1px solid #ffe4d4;font-size:12.5px;color:#9a5a2e;line-height:1.85}
+dl.faq{margin:0}
+dl.faq dt{font-size:13.5px;font-weight:600;margin:16px 0 5px}
+dl.faq dd{margin:0;font-size:12.8px;color:#736d82;line-height:1.8}
+.tutlink{display:flex;align-items:center;gap:18px;margin:18px 0 0;padding:16px 20px;
+  background:var(--soft);border:1px solid var(--line);border-radius:14px;text-decoration:none;transition:.18s}
+.tutlink:hover{border-color:var(--pink);box-shadow:0 6px 22px rgba(211,69,154,.13);transform:translateY(-1px)}
+.tutlink .thumb{flex:none;width:70px;height:70px;border-radius:10px;overflow:hidden;
+  border:1px solid var(--line);background:#fff;display:block}
+.tutlink .thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.tutlink .vm{flex:1;min-width:0}
+.tutlink .vm b{display:block;font-size:15px;color:var(--txt);margin-bottom:4px}
+.tutlink .vm small{font-size:12px;color:var(--dim)}
+.tutlink .go{flex:none;font-size:13px;font-weight:700;color:var(--pink)}
+.vid{display:flex;align-items:center;gap:16px;margin:18px 0 0;padding:16px 20px;background:var(--soft);border:1px solid var(--line);border-radius:14px;text-decoration:none;transition:.18s}
+.vid:hover{border-color:var(--pink);box-shadow:0 6px 22px rgba(211,69,154,.13);transform:translateY(-1px)}
+.vid .play{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+.vid .vm{flex:1;min-width:0}
+.vid .vm b{display:block;font-size:15px;color:var(--txt);margin-bottom:4px}
+.vid .vm small{font-size:12px;color:var(--dim)}
+.vid .go{flex:none;font-size:13px;font-weight:700;color:var(--pink)}
+.tnav{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(16px,3.6vw,52px)}
+.tnav .tlg{display:flex;align-items:center;gap:9px;text-decoration:none}
+.tnav .tlg img{width:104px;height:auto;display:block;filter:drop-shadow(0 1px 3px rgba(255,255,255,.8))}
+.tnav ul{display:flex;gap:clamp(12px,2.4vw,38px);list-style:none;margin:0;padding:0;font-size:clamp(11px,1.1vw,14px);letter-spacing:.05em;font-weight:700;color:#3d3748;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+.tnav li{padding-bottom:3px;border-bottom:2px solid transparent}
+.tnav li.on{border-bottom-color:var(--pink)}
+.tnav a{color:inherit;text-decoration:none}
+.tnav a:hover{color:var(--pink)}
+/* 页面中下部左右两侧的「光」与「对立」立绘（v3.0.27）
+   只在够宽的屏幕上出现，窄屏自动隐藏，绝不压住正文。 */
+.pairfx{position:relative;height:0}
+/* 两张立绘都按「统一高度」缩放：光 731x900、对立 539x899 宽度差很多，
+   按宽度缩会让光显得比对立小一圈，所以这里按高度对齐。 */
+.pairfx .ch{position:absolute;bottom:0;opacity:.95;
+  filter:drop-shadow(0 12px 30px rgba(90,60,150,.18))}
+.pairfx .ch img{display:block;height:clamp(260px,30vw,400px);width:auto}
+/* 光保持原方向，对立镜像（方案 C） */
+.pairfx .ch.tairitsu img{transform:scaleX(-1)}
+.pairfx .ch.hikari{left:calc(50% - 430px - clamp(200px,24vw,320px))}
+.pairfx .ch.tairitsu{right:calc(50% - 430px - clamp(200px,24vw,320px))}
+.pairfx .ch .nm{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.26em;
+  color:var(--dim);text-align:center}
+@media(max-width:1180px){.pairfx{display:none}}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);text-align:center;font-size:12px;color:var(--dim);line-height:2}
+footer a{color:var(--purple);text-decoration:none}
+footer a:hover{color:var(--pink)}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <img src="off/hero_s.webp" alt="" fetchpriority="high" decoding="async">
+  <div class="veil"></div>
+  <div class="tnav">
+    <a class="tlg" href="./"><img src="off/logo.png" alt="Arcaea"></a>
+    <ul>
+      <li><a href="index.html">成绩查询</a></li>
+      <li><a href="songs.html">谱面展示</a></li>
+      <li><a href="rank.html">难度排行</a></li>
+      <li><a href="CHANGELOG.html">更新</a></li>
+      <li class="on">提取工具</li>
+    </ul>
+  </div>
+  <div class="hex"><b>成绩提取器</b><small>SCORE EXTRACTOR</small></div>
+</div>
+
+<div class="wrap">
+
+  <div class="lead">
+    <div class="badge">Windows · 免安装 · 57 MB</div>
+    <h1>把手机里的 Arcaea 成绩，搬到网页上</h1>
+    <p>国服 Arcaea 没有公开的成绩接口，网页版只能看到 rating 和最近一条记录。
+       这个小工具从模拟器里读一次本地成绩库，把完整的 150 条成绩、BEST 50 全部导出来，
+       之后就能在查分页上用一辈子。</p>
+  </div>
+
+  <div class="shot">
+    <img src="tool-shot.webp" alt="工具界面">
+    <div class="cap">工具界面 · 一键同步并提取</div>
+  </div>
+
+  <h2 class="sec">它能做什么</h2>
+  <div class="feats">
+    <div class="feat"><i>⚡</i><b>一键同步</b><span>自动启动 MuMu、打开游戏、等成绩同步完成，不用手动点来点去。</span></div>
+    <div class="feat"><i>🔑</i><b>导出登录凭证</b><span>提取 a_t 并一键复制，粘到网页里就能查自己的分数。</span></div>
+    <div class="feat"><i>🎨</i><b>内置 570 张曲绘</b><span>不用联网找封面，导出长图时每首歌都带图。</span></div>
+    <div class="feat"><i>👤</i><b>当前搭档立绘</b><span>从游戏包里带出 145 张搭档立绘，查分页和导出长图里都会显示你现在用的角色。</span></div>
+    <div class="feat"><i>🌗</i><b>明暗主题</b><span>页面右下角一键切换，白天晚上都看得清，导出长图也跟着走。</span></div>
+  </div>
+
+  <h2 class="sec">下载</h2>
+  <div class="dl">
+    <a class="btn p" href="https://wwbgn.lanzouw.com/b01i61li9g">⬇ 蓝奏云下载（推荐 · 国内快）</a>
+    <a class="btn s" href="https://ghfast.top/https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe">加速下载（直链）</a>
+    <a class="btn s" href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest">GitHub 页面</a>
+  </div>
+  <div class="meta" style="margin-top:12px">
+    蓝奏云密码 <b style="color:var(--pink)">3t5r</b> · 单文件版约 57 MB（565 张曲绘 + 145 张搭档立绘都打在里面了），双击即用 · 「加速下载」走 ghfast.top 镜像，国内直连更快 · 需要 <b>Windows 10/11</b> · 首次运行会请求管理员权限（读模拟器需要）
+  </div>
+
+  <h2 class="sec">教程</h2>
+
+  <a class="tutlink" href="tutorial.png" target="_blank" rel="noopener" id="tutLink">
+    <span class="thumb"><img src="tutorial.png" alt="图文教程长图"></span>
+    <span class="vm">
+      <b>图文教程 · 一张长图看完</b>
+      <small>装模拟器 → 提取 → 查分 → 出图，全程带截图标注 · 点开看完整长图</small>
+    </span>
+    <span class="go">查看 ↗</span>
+  </a>
+
+  <h2 class="sec">视频教程</h2>
+  <a class="vid" href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">
+    <span class="play">▶</span>
+    <span class="vm">
+      <b>【韵律源点】Arcaea国服查分系统已发布！</b>
+      <small>B 站 · 碱式碳酸铜_Offical · 约 5 分钟</small>
+    </span>
+    <span class="go">去看 ↗</span>
+  </a>
+
+  <h2 class="sec">怎么用</h2>
+  <ol class="steps">
+    <li><b>装好模拟器</b>：推荐 MuMu 12，装好后在里面安装 TapTap + Arcaea 国服，<b>登录并打完一次歌</b>（只需一次）。</li>
+    <li><b>双击 exe</b>：托盘会出现一个小图标，浏览器自动打开 <code>http://127.0.0.1:8770/</code>。</li>
+    <li><b>点「一键同步并提取」</b>：等 1~2 分钟，看到账号、成绩数、BEST 50 就成功了。</li>
+    <li><b>复制 a_t</b>：粘到查分页的输入框，之后随时打开网页就能看成绩、导出长图。</li>
+  </ol>
+  <div class="warn">
+    <b>注意：</b>exe 请放在可写目录（比如桌面、D 盘），<b>不要放 C:\Program Files</b>，否则会报
+    <code>Could not create temporary directory!</code>。
+    <br><b>MuMu 用户：</b>请在 <b>设置 → 其他设置（开发者选项）</b> 里把 <b>Root 权限</b> 打开再重启模拟器，否则读不到游戏的私有数据目录。
+  </div>
+
+  <div class="pairfx" aria-hidden="true">
+    <div class="ch hikari"><img src="off/chars/0.webp" alt="" loading="lazy" decoding="async"><span class="nm">HIKARI</span></div>
+    <div class="ch tairitsu"><img src="off/chars/1.webp" alt="" loading="lazy" decoding="async"><span class="nm">TAIRITSU</span></div>
+  </div>
+
+
+  <h2 class="sec">常见问题</h2>
+  <dl class="faq">
+    <dt>每次打完歌都要重新提取吗？</dt>
+    <dd>a_t 不用重新提取，长期有效。「最近成绩」页会直接读服务端记录的最后一次游玩，打完歌刷新网页就能看到；但完整的 BEST 50 / 全部成绩来自本地成绩库，想看最新数据要再点一次「一键同步并提取」。</dd>
+
+    <dt>能不能查别人的成绩？</dt>
+    <dd>不能。国服接口只开放了 <code>/webapi/user/me</code>，没有任何读取他人成绩的端点。这不是工具的限制，是服务端没开。</dd>
+
+    <dt>支持哪些模拟器？</dt>
+    <dd><b>一键自动启动</b>目前只支持 <b>MuMu 12</b>。雷电 / 夜神 / BlueStacks / 逍遥 需要你先手动打开模拟器，再点下面的「只提取」——功能完全一样，只是少了「帮你开机」这一步。</dd>
+
+    <dt>会不会封号？</dt>
+    <dd>工具只做两件事：用 adb 读模拟器里的本地文件、调官方网页版的公开接口。不修改游戏数据、不模拟对局。但毕竟不是官方工具，自己判断风险。</dd>
+
+    <dt>为什么需要管理员权限？</dt>
+    <dd>要执行 <code>adb root</code> 才能读游戏的私有数据目录。普通权限下 Android 会直接拒绝访问。</dd>
+
+    <dt>为什么「最近成绩」显示的不是我刚打的那一首？</dt>
+    <dd>本地成绩库（以及导出的 CSV）每首歌只保留<strong>历史最高分</strong>，你后来打了更低的成绩游戏不会覆盖它，所以按成绩日期排会一直停在「刷新纪录那次」。工具因此优先用官方接口的 <code>recent_score</code> （服务端记的最后一次游玩，不受最高分规则影响）来选歌。页面说明里会标明这次的选歌依据。</dd>
+
+    <dt>数据会传到哪里？</dt>
+    <dd>不会。所有读取和计算都在这台电脑上完成，成绩数据只写进你本地的 CSV，不会上传到任何服务器。</dd>
+  </dl>
+
+  <footer>
+    <div><a href="./">成绩查询页</a> · <a href="rank.html">难度排行</a> ·
+      <a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool">GitHub 仓库</a></div>
+    <div>作者 Lyuchen0720 · 曲绘与素材版权归 lowiro 所有，仅用于曲目识别</div>
+    <div style="font-size:11px;opacity:.6;margin-top:4px">v3.0.27</div>
+  </footer>
+
+</div>
+<script>
+/* 本地版（exe 里的服务）：/index.html 是提取器页，查分页在 /site。
+   线上 GitHub Pages 没有这个判断，链接照原样走。 */
+(function(){
+  if (window.__OFFLINE__ || location.port === '8770' || location.port === '8780') {
+    var as = document.querySelectorAll('a[href="index.html"]');
+    for (var i = 0; i < as.length; i++) { as[i].setAttribute('href', '/site'); }
+  }
+})();
+</script>
+</body>
+</html>

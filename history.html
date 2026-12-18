@@ -232,14 +232,14 @@ html[data-theme=dark] .tbl .hd{background:#221d31}
 
   <div class="pgfoot">
     <span>成绩轨迹 · 数据来自本地快照存档</span>
-    <div class="fa" style="margin-top:6px">v3.4.4 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
+    <div class="fa" style="margin-top:6px">v3.4.7 · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
   </div>
 </div>
 
 <button class="tgBtn" id="themeBtn" title="切换明暗">☾</button>
 <span class="tgTip" id="themeTip">切换明暗</span>
 
-<script src="export-engine.js?v=7f137c175fb9"></script>
+<script src="export-engine.js?v=7dc630bbba43"></script>
 <script>
 /* ================= 成绩轨迹 ================= */
 var SNAPS = [];      /* [{file, at, rows:[{id,diff,song,score,pot}]}] */
@@ -303,7 +303,7 @@ function parseCSV(text){
     var cc = parseFloat(c[ix.const]) || 0;
     var sc = parseInt(c[ix.score], 10) || 0;
     var dt = (c[ix.date] || '').trim();
-    out.push(ArcPTT.row({id,song,diff,cc,score:sc,clear:c[ix.clear],date:dt}));
+    out.push(ArcPTT.row({id,song,baseSong:song,diff,cc,score:sc,clear:c[ix.clear],date:dt}));
   }
   return out;
 }
@@ -357,7 +357,7 @@ function build(){
     sn.rows.forEach(function(r){
       var k = r.id + '|' + r.diff;
       cnt[k] = (cnt[k] || 0) + 1;
-      if (!names[r.id]) names[r.id] = r.song || r.id;
+      if (!names[r.id]) names[r.id] = r.baseSong || r.song || r.id;
     });
   });
   SONG = {};
@@ -367,7 +367,7 @@ function build(){
   SNAPS.forEach(function(sn){
     sn.rows.forEach(function(r){
       cntAll[r.id] = (cntAll[r.id] || 0) + (cnt[r.id + '|' + r.diff] || 0);
-      if (!titles[r.id]) titles[r.id] = r.song || r.id;
+      if (!titles[r.id]) titles[r.id] = r.baseSong || r.song || r.id;
     });
   });
   var opts = [];

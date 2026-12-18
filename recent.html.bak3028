@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="preload" as="image" href="off/hero_s.webp" fetchpriority="high">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArcaeaCN查分站 · 最近成绩</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="alternate icon" href="favicon.ico">
+<style>
+/* Arcaea 原版字体（从 base.apk assets/Fonts 抽出） */
+@font-face{font-family:Exo;src:url("off/fonts/Exo-Light.ttf");font-weight:300;font-display:swap}
+@font-face{font-family:Exo;src:url("off/fonts/Exo-Regular.ttf");font-weight:400;font-display:swap}
+@font-face{font-family:Exo;src:url("off/fonts/Exo-Medium.ttf");font-weight:500;font-display:swap}
+@font-face{font-family:Exo;src:url("off/fonts/Exo-SemiBold.ttf");font-weight:600 900;font-display:swap}
+@font-face{font-family:GeosansLight;src:url("off/fonts/GeosansLight.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:L2;src:url("off/fonts/L2-Semibold.ttf");font-weight:600 900;font-display:swap}
+
+
+:root{
+  --bg:#fff; --panel:#fff; --line:#eae7f0; --line2:#f4f1fa;
+  --pink:#d3459a; --cyan:#2bb8d4; --purple:#6b3fa0; --txt:#2b2733; --dim:#938fa0;
+}
+/* 暗色：与查分页同一套变量换值 */
+html[data-theme=dark]{
+  --bg:#14111d; --panel:#1b1727; --line:#2c2540; --line2:#221d31;
+  --pink:#f472b6; --cyan:#4cc9e0; --purple:#a78bfa; --txt:#ece8f6; --dim:#9a93ad;
+}
+html[data-theme=dark] body{background:var(--bg);color:var(--txt)}
+html[data-theme=dark] .rc{background:var(--panel);border-color:var(--line)}
+html[data-theme=dark] .rc::before{opacity:.9}
+html[data-theme=dark] .pagehead{background:#1a1526}
+html[data-theme=dark] .pageheadnav a{color:var(--dim)}
+html[data-theme=dark] .pageheadnav li.on a,html[data-theme=dark] .pageheadnav a:hover{color:var(--pink)}
+html[data-theme=dark] button{background:var(--panel);color:var(--txt);border-color:var(--line)}
+html[data-theme=dark] button:hover{background:#241e35;border-color:#4b3f6b}
+html[data-theme=dark] .tools textarea{background:#1b1727;color:var(--txt);border-color:var(--line)}
+html[data-theme=dark] .rc .cc{background:#2a1f3d;color:var(--purple)}
+html[data-theme=dark] .rc .pot{background:#241a3a;color:var(--purple)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);padding:0 16px 56px;
+  font-family:Exo,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* ---------- 顶部官图头（与查分页一致）---------- */
+.pagehead{position:relative;margin:0 -16px;height:clamp(230px,33vw,430px);overflow:hidden;background:#e9ecf5}
+.pageheadbg{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+.pageheadnav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:16px clamp(16px,3.6vw,52px)}
+.pageheadlogo{height:clamp(26px,3vw,42px);filter:drop-shadow(0 1px 3px rgba(0,0,0,.22))}
+.pageheadnav ul{display:flex;gap:clamp(12px,2.4vw,40px);list-style:none;font-size:clamp(11px,1.1vw,14px);
+  letter-spacing:.05em;font-weight:700;color:#3d3748;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+.pageheadnav li{padding-bottom:3px;border-bottom:2px solid transparent}
+.pageheadnav li.on{border-bottom-color:var(--pink)}
+.pageheadnav a{color:inherit;text-decoration:none}
+.pageheadnav a:hover{color:var(--pink)}
+.hex{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);
+  width:clamp(250px,35vw,430px);height:clamp(112px,15vw,182px);background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);
+  box-shadow:0 10px 34px rgba(70,50,110,.10)}
+.hex b{font-size:clamp(21px,3.2vw,38px);font-weight:700;letter-spacing:.03em;color:#241033}
+.hex small{font-size:clamp(8.5px,.95vw,12px);letter-spacing:.36em;color:#a6a1b3;margin-top:5px;font-weight:700}
+html[data-theme=dark] .hex{background:var(--panel)}
+html[data-theme=dark] .hex b{color:var(--txt)}
+.wrap{max-width:820px;margin:76px auto 0;padding:0 0 40px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.tools textarea{flex:1;min-width:240px;height:44px;resize:vertical;padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;font-family:ui-monospace,Consolas,monospace;font-size:11px;background:#fbfaff;
+  color:var(--txt);outline:none;transition:.15s}
+.tools textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,63,160,.12)}
+button{border:1px solid var(--line);background:#fff;color:var(--txt);padding:10px 20px;border-radius:10px;
+  font-size:13px;cursor:pointer;font-family:inherit;transition:.15s;font-weight:600}
+button:hover{border-color:#d6cfef;background:#fbfaff}
+button.p{background:linear-gradient(135deg,#8b5cf6,#d3459a);border:0;color:#fff;font-weight:700;letter-spacing:.02em}
+button.p:hover{filter:brightness(1.08)}
+.who{font-size:13px;color:var(--purple);font-weight:600;letter-spacing:.04em;margin:-6px 0 16px}.who.hide{display:none}
+.note{font-size:11.5px;color:var(--dim);margin:0 0 16px;line-height:1.6}
+.note.sig-ok{color:#1a9c63}
+.note.sig-bad{color:#d5284a}
+.note.sig-none{color:var(--dim)}
+/* ---------- 右下角明暗悬浮窗（与查分页同一套）---------- */
+.tgBtn{
+  position:fixed;right:22px;bottom:22px;z-index:9999;
+  width:48px;height:48px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--txt);
+  font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 22px rgba(80,60,120,.18);transition:transform .16s,box-shadow .16s;
+}
+.tgBtn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 10px 26px rgba(80,60,120,.26)}
+.tgBtn:active{transform:scale(.94)}
+.tgTip{
+  position:fixed;right:22px;bottom:78px;z-index:9999;pointer-events:none;
+  padding:5px 10px;border-radius:8px;font-size:12px;white-space:nowrap;
+  background:var(--txt);color:var(--bg);opacity:0;transition:opacity .18s;
+}
+.tgBtn:hover + .tgTip,.tgBtn:focus + .tgTip{opacity:.92}
+.pgfoot{margin:22px 0 6px;padding-top:14px;border-top:1px solid var(--line);text-align:center;
+  font-size:11.5px;color:#a9a4b6;line-height:1.8}
+.pgfoot a{color:var(--purple);text-decoration:none;font-weight:600}
+.pgfoot a:hover{text-decoration:underline}
+.pgfoot .sep{opacity:.4;margin:0 7px}
+.pgfoot .fa{margin-top:4px;opacity:.85;font-size:11px}
+.pgfoot .fa b{color:#3d2a52;font-weight:700}
+.list{display:flex;flex-direction:column;gap:14px}
+.list{display:flex;flex-direction:column;gap:14px}
+
+/* ===== 单条成绩卡片 ===== */
+.rc{display:flex;gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:26px;box-shadow:0 4px 24px rgba(80,60,130,.08);position:relative;overflow:hidden}
+.rc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#8b5cf6,#ec4899);opacity:.75}
+.rc .cov{width:148px;height:148px;flex:none;border-radius:16px;object-fit:cover;background:#f1eef8;position:relative}
+.rc .cov.ph{display:flex;align-items:center;justify-content:center;font-size:26px;color:#c9c1dd}
+.rc .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.rc .r1{display:flex;align-items:baseline;gap:10px}
+.rc .r1 .ttl{font-size:26px;font-weight:600;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.rc .r1 .no{font-size:13px;font-weight:700;color:#cdc6dd;flex:none}
+.rc .r2{display:flex;align-items:center;gap:8px}
+.rc .cc{font:700 14px ui-monospace,Consolas,monospace;color:#6b3fa0;
+  background:#f3eefb;border-radius:6px;padding:2px 10px}
+.rc .dif{font-size:13px;letter-spacing:.10em;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.rc .r3{display:flex;align-items:baseline;gap:16px;margin-top:4px}
+.rc .sc{font:700 40px ui-monospace,Consolas,monospace;letter-spacing:.01em;line-height:1.05}
+.rc .cm{font-size:13px;font-weight:700;letter-spacing:.06em;padding:4px 13px;border-radius:6px;flex:none}
+.rc .r4{font-size:14px;color:#8a839c;font-variant-numeric:tabular-nums}
+.rc .r4 .fl{color:#e07a7a}
+.rc .r5{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:3px}
+.rc .dg{font-weight:700;font-variant-numeric:tabular-nums}
+.rc .dg.up{color:#1f9d6b}
+.rc .dg.dn{color:#d3626c}
+.rc .dg.new{color:#b9b0cc;font-weight:600}
+.rc .pot{margin-left:auto;font:700 15px ui-monospace,Consolas,monospace;color:#8b5cf6;
+  background:#f6f1ff;border-radius:8px;padding:4px 12px;flex:none}
+
+/* 判定配色 */
+.cm.pm{background:#efe4fb;color:#7c3aed}
+.cm.fc{background:#e2f6fa;color:#0e90ad}
+.cm.tc{background:#e8edfb;color:#4557b8}
+.cm.nc{background:#eef1f7;color:#5a6b8c}
+.cm.ec{background:#fdf3dd;color:#a97a12}
+.cm.hc{background:#fde8f1;color:#b02f74}
+.cm.tl{background:#f8e6e8;color:#c0414b}
+
+@media(max-width:640px){
+  .rc{padding:13px;gap:12px}
+  .rc .cov{width:76px;height:76px}
+  .rc .sc{font-size:20px}
+  .rc .r1 .ttl{font-size:16px}
+}
+</style>
+<script>
+window.addEventListener('storage', function(e){ if (e.key === 'arcaea_theme') paintTheme(); });
+function paintTheme(){
+  var t = 'light';
+  try { t = localStorage.getItem('arcaea_theme') === 'dark' ? 'dark' : 'light'; } catch(e){}
+  document.documentElement.setAttribute('data-theme', t);
+  var b = document.getElementById('themeBtn'), tip = document.getElementById('themeTip');
+  if (b) b.textContent = (t === 'dark') ? '☀' : '☾';
+  if (tip) tip.textContent = (t === 'dark') ? '切到亮色' : '切到暗色';
+}
+try { document.documentElement.setAttribute('data-theme', localStorage.getItem('arcaea_theme') === 'dark' ? 'dark' : 'light'); } catch(e){}
+</script>
+</head>
+<body>
+<div class="pagehead">
+  <img class="pageheadbg" src="off/hero_s.webp" alt="" fetchpriority="high" decoding="async">
+  <div class="pageheadnav">
+    <img class="pageheadlogo" src="off/logo.png" alt="ARCAEA">
+    <ul><li><a href="about.html">成绩查询</a></li><li><a href="songs.html">曲目</a></li><li><a href="rank.html">排行</a></li><li class="on">最近</li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+  </div>
+  <div class="hex"><b>最近成绩</b><small>RECENT SCORES</small></div>
+</div>
+
+<div class="wrap">
+  <div class="tools">
+    <textarea id="csv" placeholder="粘贴 scores.csv 内容，或从查询页带过来…"></textarea>
+    <button class="p" id="parse">渲染</button>
+    <button id="exp">导出图片</button>
+  </div>
+  <p class="note" id="note">请先进行成绩查询喵 —— 回到「成绩查询」页查一次，或者把 scores.csv 粘进上面的框。</p>
+  <p class="who hide" id="who"></p>
+  <div class="list" id="list"></div>
+</div>
+<script>
+/* 显示最近多少条。以前是 1，页面上只有一张卡，
+   用户很容易把「只显示了一条」理解成「选错了歌」（v3.0.27）。 */
+var SONG = {}, ROWS = [], PREV = {}, LIMIT = 1;
+var LAST_NAME = '', LAST_RATE = '';
+var CONST_FIX = 0.4;
+
+/* ---------- 工具 ---------- */
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function splitCSVLine(line){
+  var out = [], cur = '', q = false, c;
+  for (var i = 0; i < line.length; i++){
+    c = line[i];
+    if (q){
+      if (c === '"'){ if (line[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ','){ out.push(cur); cur = ''; }
+      else cur += c;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function pot(cc, sc){
+  /* 官方单曲潜力：分界线 800w / 950w / 980w / 1000w。
+     cc 传进来的是「定数 + 2」，所以整体减 2 后套公式。 */
+  var x = cc - 2;
+  if (sc >= 10000000) return x + 2;
+  if (sc >= 9800000)  return x + 1 + (sc - 9800000) / 200000;
+  if (sc >= 9500000)  return 0.8 * x + (sc - 9500000) / 300000;
+  if (sc >= 8000000)  return 0.8 * x * (sc - 8000000) / 1500000;
+  return 0;
+}
+
+function cmOf(t){
+  var s = String(t || '');
+  /* 数字（0-7）先翻成文字，兼容老数据 */
+  if (/^\d+$/.test(s)) s = CLEAR_NAME[parseInt(s, 10)] || s;
+  if (/pure memory|^pm$/i.test(s)) return {k:'pm', t:'PURE MEMORY'};
+  if (/full recall|^fc$/i.test(s)) return {k:'fc', t:'FULL RECALL'};
+  if (/easy clear|^ec$/i.test(s))  return {k:'ec', t:'EASY CLEAR'};
+  if (/hard clear|^hc$/i.test(s))  return {k:'hc', t:'HARD CLEAR'};
+  if (/track lost|^tl$/i.test(s))  return {k:'tl', t:'TRACK LOST'};
+  if (/normal clear|^nc$/i.test(s)) return {k:'nc', t:'NORMAL CLEAR'};
+  if (/track complete|^tc$|clear/i.test(s)) return {k:'tc', t:'TRACK COMPLETE'};
+  return {k:'tc', t: s || '—'};
+}
+
+/* ---------- 解析 ---------- */
+function parseCSV(text){
+  var lines = String(text || '').replace(/\r/g, '').split('\n').filter(function(l){ return l.trim(); });
+  if (!lines.length) return [];
+  var head = splitCSVLine(lines[0].replace(/^\uFEFF/, ''));
+  var ix = {};
+  for (var h = 0; h < head.length; h++) ix[head[h].trim()] = h;
+  var out = [];
+  for (var i = 1; i < lines.length; i++){
+    var c = splitCSVLine(lines[i]);
+    if (c.length < 6) continue;
+    var sc = parseInt(c[ix.score], 10) || 0;
+    var cc = parseFloat(c[ix.const]) || 0;
+    out.push({
+      id: c[ix.id] || '', song: c[ix.song] || '', diff: c[ix.diff] || '',
+      cc: cc, score: sc,
+      shiny: parseInt(c[ix.shiny], 10) || 0,
+      pure: parseInt(c[ix.pure], 10) || 0,
+      far: parseInt(c[ix.far], 10) || 0,
+      lost: parseInt(c[ix.lost], 10) || 0,
+      clear: c[ix.clear] || '',
+      date: c[ix.date] || '',
+      ts: (ix.ts != null ? (parseInt(c[ix.ts], 10) || 0) : 0),
+      sig: (ix.sig != null ? String(c[ix.sig] || '') : ''),
+      /* CSV 的 pot 列是账号总 ptt（每行重复），留着给顶栏档位用；
+         单曲 ptt 另外用 pot(cc, score) 算，两者不能混。 */
+      accptt: (ix.pot != null ? (parseFloat(c[ix.pot]) || 0) : 0),
+      pot: pot(cc, sc)
+    });
+  }
+  return out;
+}
+
+/* ---------- 渲染 ---------- */
+/* ---------- 数据签名（与 index.html / core.py 完全同一套） ----------
+   CSV 每行末尾有 8 位 FNV-1a 签名，算法跨语言逐位一致：
+   载荷 = id|diff|score|pure|far|lost|date|SIG_SALT 的 UTF-8 字节流。
+   lost=0 必须显式转成 "0"，不能用 `lost || ''`（0 会被吞成空串）。 */
+var SIG_SALT = 'arcaea-st3-v1';
+
+function utf8Bytes(str){
+  var out = [];
+  for (var i = 0; i < str.length; i++){
+    var c = str.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800){ out.push(0xC0 | (c >> 6), 0x80 | (c & 63)); }
+    else if (c >= 0xD800 && c <= 0xDBFF){
+      var c2 = str.charCodeAt(++i);
+      var cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+      out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+    } else out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return out;
+}
+
+function fnv1aText(str){
+  var h = 0x811C9DC5, b = utf8Bytes(str);
+  for (var i = 0; i < b.length; i++){
+    h ^= b[i];
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+
+function rowSigJS(r){
+  function n(v){ return (v === 0 || v) ? String(v) : ''; }
+  return fnv1aText([n(r.id), n(r.diff), n(r.score), n(r.pure),
+                    n(r.far), n(r.lost), n(r.date), SIG_SALT].join('|'));
+}
+
+/* 校验整份 CSV，返回 {total, signed, bad, level, text} */
+function verifyCsv(rows){
+  var total = rows.length, signed = 0, bad = 0;
+  for (var i = 0; i < total; i++){
+    var r = rows[i];
+    if (!r.sig) continue;
+    signed++;
+    if (r.sig.toLowerCase() !== rowSigJS(r)) bad++;
+  }
+  var level, text;
+  if (!total) { level = 'none'; text = '没有成绩数据'; }
+  else if (!signed) { level = 'none'; text = '数据无签名（来自其他网站或旧版 CSV）'; }
+  else if (bad) { level = 'bad'; text = '数据已修改（' + bad + ' 条签名不符）'; }
+  else { level = 'ok'; text = '数据来自本地成绩库 ✓'; }
+  return { total: total, signed: signed, bad: bad, level: level, text: text };
+}
+
+/* 成绩排序：时间新的在前。
+   优先用 ts（真 unix 秒）；没有 ts 的旧 CSV 就从 date 字符串解析，
+   实在解析不出来才退到 pot。以前的写法是「两边都有 ts 才算时间」，
+   只要有一行 ts=0（v3.0.27 及以前的 CSV 全如此）就整盘退化成按 pot 排，
+   于是「最新打歌」显示的是 pot 最高的那首老歌。 */
+function tsOf(r){
+  if (r.ts > 0) return r.ts;
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(String(r.date || ''));
+  if (!m) return 0;
+  var t = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).getTime();
+  return isNaN(t) ? 0 : Math.floor(t / 1000);
+}
+
+/* 排序必须和查分页 index.html 的「最近成绩」完全同一套，
+   否则同一个 CSV 在两页会选出不同的「最新一条」（v3.0.27 踩过）。
+   date 里自带时分，字符串比较就是时间比较；ts 只作同分时的补充。 */
+function byRecent(a, b){
+  var d = String(b.date || '').localeCompare(String(a.date || ''));
+  if (d !== 0) return d;
+  var ta = a.ts || 0, tb = b.ts || 0;
+  if (ta !== tb) return tb - ta;
+  return (b.pot || 0) - (a.pot || 0);
+}
+
+
+/* ---------- 选歌：优先用服务端记录的「最后一次游玩」 ----------
+   CSV 里每曲只留最高分，主人再打一次更低的成绩不会覆盖它，
+   于是按 date 排会一直停在「刷新纪录那次」——看起来像选错了歌。
+   /user/me 的 recent_score[0] 带 time_played（毫秒）与 song_id/difficulty，
+   它是「最后一次游玩」，不管这次有没有破纪录。拿它来选就对上了。 */
+var PICK = null;   // {id, diff, score, time}
+/* clear_type 的数字含义，跟 core.py 的 CLEAR 表对齐 */
+var CLEAR_NAME = ['Track Lost', 'Track Complete', 'Full Recall', 'Pure Memory',
+                  'Easy Clear', 'Hard Clear'];
+/* 接口给的是数字（0-7），页面的 cmOf() 只认文字，必须先翻。
+   拿不到 clear_type 时按判定推：有 LOST=Track Lost，全 PURE=Pure Memory，
+   有 FAR 无 LOST=Full Recall。 */
+function guessClear(pure, far, lost){
+  if ((lost || 0) > 0) return 'Track Lost';
+  if ((far || 0) === 0 && (pure || 0) > 0) return 'Pure Memory';
+  return 'Full Recall';
+}
+function clearNameOf(ct, pure, far, lost){
+  if (ct != null && ct !== '') {
+    if (typeof ct === 'number') return CLEAR_NAME[ct] || 'Track Complete';
+    var s2 = String(ct).trim();
+    if (/^\d+$/.test(s2)) return CLEAR_NAME[parseInt(s2, 10)] || 'Track Complete';
+    return s2;                       /* 已经是文字 */
+  }
+  return guessClear(pure, far, lost);
+}
+
+
+function pickFromRecent(me){
+  var v = (me && (me.value || me)) || null;
+  var rs = (v && v.recent_score) || [];
+  if (!rs.length) return null;
+  var s = rs[0];
+  if (!s || !s.song_id) return null;
+  var tp = parseInt(s.time_played, 10) || 0;
+  return {
+    id: String(s.song_id),
+    diff: s.difficulty,
+    score: parseInt(s.score, 10) || 0,
+    shiny: s.shiny_perfect_count || 0,
+    pure: (s.perfect_count != null ? s.perfect_count : (s.shiny_perfect_count || 0)),
+    far: s.near_count || 0,
+    lost: s.miss_count || 0,
+    clear: clearNameOf(s.clear_type, s.perfect_count, s.near_count, s.miss_count),
+    ts: tp ? Math.floor(tp / 1000) : 0,
+    time: tp ? new Date(tp).toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-') : ''
+  };
+}
+
+/* CSV 行里找 PICK 对应的那条（同曲、难度名对得上）。
+   难度名在 CSV 里是 Future/Beyond 这类字符串，接口里是 0-4 的数字。 */
+var DIFF_NUM = { Past: 0, Present: 1, Future: 2, Beyond: 3, Eternal: 4 };
+
+/* 服务端 recent_score 给的 diff 是数字(0=Past/1=Present/2=Future/3=Beyond/4=Eternal)，
+   CSV 那条是字符串。统一转成显示用的难度名，别把数字直接画到图上。 */
+var DIFF_NAME = { 0: 'PAST', 1: 'PRESENT', 2: 'FUTURE', 3: 'BEYOND', 4: 'ETERNAL' };
+function diffLabel(d){
+  if (d == null || d === '') return '';
+  if (typeof d === 'number' || /^\d+$/.test(String(d))){
+    var n = parseInt(d, 10);
+    return DIFF_NAME[n] || String(d);
+  }
+  return String(d).toUpperCase();
+}
+function rowOfPick(rows, pk){
+  if (!pk) return null;
+  var want = null;
+  for (var k in DIFF_NUM){ if (DIFF_NUM[k] === pk.diff) want = k; }
+  for (var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    if (r.id !== pk.id) continue;
+    if (want == null || String(r.diff).toLowerCase() === want.toLowerCase()) return r;
+  }
+  return null;
+}
+
+/* CSV 那条是「历史最高分」，服务端那条才是「这一次」。拿服务端的数字覆盖，
+   卡片才是主人刚打出来的样子。潜力按本曲定数重算，日期用服务端的游玩时间。 */
+/* CSV 里还没这首（刚打完、还没重新提取）时，直接用服务端那条拼一张卡片。
+   定数从 songmap 里找，找不到就按 0 处理（潜力会偏，但至少能看见）。 */
+function pickToRow(pk, sm){
+  if (!pk) return null;
+  var info = (sm && sm[pk.id]) || (typeof SONG !== 'undefined' && SONG[pk.id]) || {};
+  var d = info.difficulties || {};
+  var cc = d[String(pk.diff)];
+  var ccv = (cc == null) ? 0 : cc;
+  var c = {
+    id: pk.id,
+    song: info.title || pk.id,
+    diff: (pk.diff == null ? '' : String(pk.diff)),
+    cc: (cc == null ? '-' : cc),
+    score: pk.score || 0,
+    shiny: pk.shiny || 0,
+    pure: pk.pure || 0,
+    far: pk.far || 0,
+    lost: pk.lost || 0,
+    clear: (pk.clear != null ? pk.clear : 'Track Complete'),
+    sig: '',
+    ts: pk.ts || 0,
+    date: pk.time || ''
+  };
+  c.pot = pot(ccv, c.score);
+  return c;
+}
+
+function applyPick(row, pk, sm){
+  if (!pk) return row;
+  if (!row) return pickToRow(pk, sm);
+  var c = {
+    id: row.id, song: row.song, diff: row.diff, cc: row.cc,
+    score: pk.score || row.score,
+    shiny: pk.shiny || row.shiny,
+    pure: pk.pure || row.pure,
+    far: pk.far || row.far,
+    lost: pk.lost || row.lost,
+    clear: (pk.clear != null ? pk.clear : row.clear),
+    sig: row.sig, ts: row.ts
+  };
+  c.pot = pot(c.cc, c.score);
+  c.date = pk.time || row.date;
+  return c;
+}
+
+function keyOf(r){ return r.id + '|' + r.diff; }
+
+/* 分数统一 8 位：千万位补 0，不带任何分隔符 */
+function sc8(v){ return String(Math.max(0, Math.round(Number(v) || 0))).padStart(8, '0'); }
+function deltaOf(r){
+  var k = keyOf(r), p = PREV[k];
+  if (p == null) return null;
+  return r.score - p;
+}
+
+function cardHTML(r, i){
+  var cm = cmOf(r.clear);
+  var title = r.song || (SONG[r.id] && SONG[r.id].title) || r.id;
+  var src = recentJacketSrc(r.id);
+  var d = deltaOf(r);
+  var dg;
+  if (d === null) dg = '<span class="dg new">NEW</span>';
+  else if (d > 0) dg = '<span class="dg up">▲ +' + d.toLocaleString() + '</span>';
+  else if (d < 0) dg = '<span class="dg dn">▼ ' + d.toLocaleString() + '</span>';
+  else dg = '<span class="dg new">— 持平</span>';
+
+  return '<div class="rc">'
+    + '<img class="cov" src="' + esc(src) + '" alt="">'
+    + '<div class="body">'
+    +   '<div class="r1"><span class="ttl">' + esc(title) + '</span><span class="no">#' + (i + 1) + '</span></div>'
+    +   '<div class="r2"><span class="cc">[' + (r.cc + CONST_FIX).toFixed(1) + ']</span>'
+    +     '<span class="dif">' + esc(diffLabel(r.diff)) + '</span></div>'
+    +   '<div class="r3"><span class="sc">' + sc8(r.score) + '</span>'
+    +     '<span class="cm ' + cm.k + '">' + esc(cm.t) + '</span>'
+    +     '<span class="pot">' + r.pot.toFixed(3) + '</span></div>'
+    +   '<div class="r4">PURE ' + r.pure + ' <span style="opacity:.6">(+' + r.shiny + ')</span>'
+    +     ' · FAR ' + r.far + (r.lost > 0 ? ' · <span class="fl">LOST ' + r.lost + '</span>' : ' · LOST 0') + '</div>'
+    +   '<div class="r5">' + dg + '<span style="color:#b9b0cc;font-size:11px">' + esc(r.date) + '</span></div>'
+    + '</div></div>';
+}
+
+function render(){
+  var listEl = $('#list'), noteEl = $('#note');
+  if (!ROWS.length){ noteEl.textContent = '请先进行成绩查询喵 —— 回到「成绩查询」页查一次，或者把 scores.csv 粘进上面的框。'; listEl.innerHTML = ''; return; }
+  /* 有服务端「最后一次游玩」就按它选，没有才退回 CSV 按 date 排。 */
+  var sorted = ROWS.slice().sort(byRecent);
+  var pk = applyPick(rowOfPick(sorted, PICK), PICK, SONG);
+  var sel = pk ? [pk] : sorted.slice(0, LIMIT);
+  var fromServer = !!pk;
+  listEl.innerHTML = sel.map(cardHTML).join('');
+  var vf = verifyCsv(ROWS);
+  noteEl.className = 'note sig-' + vf.level;
+  noteEl.textContent = sel.length
+    ? ('最近一条 · 共 ' + ROWS.length + ' 条成绩。'
+       + (fromServer ? '按服务端记录的最后一次游玩（' + (PICK.time || '') + '）选定；' : '')
+       + '▲▼ 是相对上次查询的变化。 · ' + vf.text)
+    : '';
+  // 绑定封面占位。注意两种竞态：
+  //   1) 图片在绑定前就已加载失败 -> error 事件已经发完，绑不上
+  //   2) complete === true 且 naturalWidth > 0 表示早就加载好了，不用管
+  // 所以先查 im.complete，再决定是否绑定。
+  Array.prototype.forEach.call(listEl.querySelectorAll('img.cov'), function(im){
+    function toPh(){
+      var d = document.createElement('div');
+      d.className = 'cov ph'; d.textContent = '♪';
+      if (im.parentNode) im.parentNode.replaceChild(d, im);
+    }
+    if (im.complete){
+      if (!im.naturalWidth) toPh();   // 已失败
+      return;                          // 已成功，无需绑定
+    }
+    im.addEventListener('error', toPh, { once: true });
+  });
+  // 记录本次快照，供下次对比
+  var snap = {};
+  ROWS.forEach(function(r){ snap[keyOf(r)] = r.score; });
+  localStorage.setItem('arcaea_prev', JSON.stringify(snap));
+}
+
+/* ---------- 导出图片（4:3 海报） ---------- */
+function rrPath(c, x, y, w, h, r){
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+function clipText(c, t, x, y, maxW){
+  var s = String(t == null ? '' : t);
+  if (c.measureText(s).width <= maxW){ c.fillText(s, x, y); return; }
+  var lo = 0, hi = s.length;
+  while (lo < hi){
+    var mid = (lo + hi + 1) >> 1;
+    if (c.measureText(s.slice(0, mid) + '…').width <= maxW) lo = mid; else hi = mid - 1;
+  }
+  c.fillText(s.slice(0, lo) + '…', x, y);
+}
+var JK_TIMEOUT_MS = 6000;
+/* 曲绘地址统一走这里：离线（exe 内嵌页）用 /jackets/，网页用 jackets/ */
+function recentJacketSrc(id){
+  if (!id) return '';
+  if (typeof jacketSrc === 'function'){
+    try { var v = jacketSrc(id); if (v) return v; } catch (e) {}
+  }
+  var pre = (typeof JK_PREFIX !== 'undefined' && JK_PREFIX) ? JK_PREFIX : 'jackets/';
+  return pre + id + '.webp';
+}
+
+/* 官方评级贴图：img/grade/*.png，从 APK 抽出后按 alpha bbox 裁好放在 off/ 下 */
+var GRADE_SRC = {
+  'EX+': 'off/grade_explus.png', 'EX': 'off/grade_ex.png', 'AA': 'off/grade_aa.png',
+  'A': 'off/grade_a.png', 'B': 'off/grade_b.png', 'C': 'off/grade_c.png', 'D': 'off/grade_d.png'
+};
+var GRADE_IMG = {};
+/* 官方成绩区整块素材：layouts/1080/results/res_scoresection.png (691x394)
+   含 深色分数板 + POTENTIAL 条 + 评级六边形浅板 */
+var SECTION_IMG = null;
+function loadSectionImg(){
+  var src = 'off/sec/res_scoresection.png';
+  if (window.__OFFLINE__) src = '/' + src;
+  var im = new Image();
+  im.onload = function(){ SECTION_IMG = im; };
+  im.src = src;
+}
+/* 官方通关类型图标：img/clear_type/*.png（APK 抽出，alpha bbox 裁好） */
+var CLEAR_SRC = {
+  pm: 'off/clear_pure.png', fc: 'off/clear_full.png', hc: 'off/clear_hard.png',
+  nc: 'off/clear_normal.png', ec: 'off/clear_easy.png', tl: 'off/clear_fail.png'
+};
+var CLEAR_IMG = {};
+/* 结算页通关大字（839x77 原图，比小图标大得多，用来替代手绘文字） */
+var CLEAR_BIG_SRC = {
+  pm: 'off/clear_pm.png',   /* PURE MEMORY */
+  fc: 'off/clear_fc.png',   /* FULL RECALL */
+  tc: 'off/clear_tc.png',   /* TRACK COMPLETE */
+  nc: 'off/clear_tc.png',   /* NORMAL CLEAR（同一张大字） */
+  tl: 'off/clear_tl.png'    /* TRACK LOST */
+};
+var CLEAR_BIG = {};
+/* 评级背板：官方 back.png（六边形箭头，151x76） */
+var GRADE_HEX = null;
+function loadGradeHex(){
+  var src = 'off/res_grade_hex.png';
+  if (window.__OFFLINE__) src = '/' + src;
+  var im = new Image();
+  im.onload = function(){ GRADE_HEX = im; };
+  im.src = src;
+}
+/* 结算页官方素材（APK assets/img 抽取） */
+var RES_SRC = {
+  banner: 'off/res_banner.webp', bannerFull: 'off/res_banner_full.png', rail: 'off/res_rail.png', score: 'off/res_score.png',
+  hscore: 'off/res_hscore.png', icon: 'off/res_progicon.png', expb: 'off/res_expback.png',
+  expg: 'off/res_expgrad.png', diamond: 'off/res_diamond.png',
+  dotpm: 'off/dot_pm.png', dotfr: 'off/dot_fr.png',
+  char: 'off/char_35.webp'
+};
+var RES_BANNER = null, BANNER_FULL = null, RES_RAIL = null, RES_SCORE = null, RES_HSCORE = null,
+    PROG_ICON = null, EXP_BACK = null, EXP_GRAD = null, DIAMOND = null, CHAR_IMG = null,
+    DOT_PM = null, DOT_FR = null, RATING_IMG = {}, CHAR_ICON = null, CHAR_BORDER = null;
+function _pick(src, cb){
+  if (window.__OFFLINE__) src = '/' + src;
+  var im = new Image();
+  im.onload = function(){ cb(im); };
+  im.src = src;
+}
+function loadResMats(){
+  _pick(RES_SRC.banner, function(im){ RES_BANNER = im; });
+  _pick(RES_SRC.bannerFull, function(im){ BANNER_FULL = im; });
+  _pick(RES_SRC.rail,   function(im){ RES_RAIL = im; });
+  _pick(RES_SRC.score,  function(im){ RES_SCORE = im; });
+  _pick(RES_SRC.hscore, function(im){ RES_HSCORE = im; });
+  _pick(RES_SRC.icon,   function(im){ PROG_ICON = im; });
+  _pick(RES_SRC.expb,   function(im){ EXP_BACK = im; });
+  _pick(RES_SRC.expg,   function(im){ EXP_GRAD = im; });
+  _pick(RES_SRC.diamond,function(im){ DIAMOND = im; });
+  _pick(RES_SRC.dotpm,  function(im){ DOT_PM = im; });
+  _pick(RES_SRC.dotfr,  function(im){ DOT_FR = im; });
+  _pick(RES_SRC.char,   function(im){ CHAR_IMG = im; });
+  _pick('off/char_35_icon.webp', function(im){ CHAR_ICON = im; });
+  _pick('off/char_icon_border.png', function(im){ CHAR_BORDER = im; });
+  for (var k = 0; k <= 6; k++) (function(kk){
+    _pick('off/rating_' + kk + '.png', function(im){ RATING_IMG[String(kk)] = im; });
+  })(k);
+}
+function loadClearImgs(){
+  Object.keys(CLEAR_SRC).forEach(function(k){
+    var src = CLEAR_SRC[k];
+    if (window.__OFFLINE__) src = '/' + src;
+    var im = new Image();
+    im.onload = function(){ CLEAR_IMG[k] = im; };
+    im.src = src;
+  });
+}
+/* 官方难度底板 max-recall-*.png（391x110，左菱形 + 右横条） */
+var DIF_SRC = {
+  0: 'off/sec/max-recall-pst.png',
+  1: 'off/sec/max-recall-prs.png',
+  2: 'off/sec/max-recall-ftr.png',
+  3: 'off/sec/max-recall-byd.png',
+  4: 'off/sec/max-recall-etr.png'
+};
+var DIF_IMG = {};
+function loadDifImgs(){
+  Object.keys(DIF_SRC).forEach(function(k){
+    var src = DIF_SRC[k];
+    if (window.__OFFLINE__) src = '/' + src;
+    var im = new Image();
+    im.onload = function(){ DIF_IMG[k] = im; };
+    im.src = src;
+  });
+}
+function loadClearBig(){
+  Object.keys(CLEAR_BIG_SRC).forEach(function(k){
+    var src = CLEAR_BIG_SRC[k];
+    if (window.__OFFLINE__) src = '/' + src;
+    var im = new Image();
+    im.onload = function(){ CLEAR_BIG[k] = im; };
+    im.src = src;
+  });
+}
+function loadGradeImgs(){
+  Object.keys(GRADE_SRC).forEach(function(k){
+    var src = GRADE_SRC[k];
+    if (window.__OFFLINE__) src = '/' + src;
+    var im = new Image();
+    im.onload = function(){ GRADE_IMG[k] = im; };
+    im.src = src;
+  });
+}
+function loadImg(src){
+  return new Promise(function(res){
+    var done = false;
+    function fin(v){ if (!done){ done = true; res(v); } }
+    var im = new Image();
+    im.onload = function(){ fin(im); };
+    im.onerror = function(){ fin(null); };
+    setTimeout(function(){ fin(null); }, JK_TIMEOUT_MS);   /* 图片卡住也要放行 */
+    im.src = src;
+  });
+}
+var CM_COLOR = {
+  pm: ['#efe4fb', '#7c3aed'], fc: ['#e2f6fa', '#0e90ad'],
+  tc: ['#e8edfb', '#4557b8'], ec: ['#fdf3dd', '#a97a12'],
+  hc: ['#fde8f1', '#b02f74'], tl: ['#f8e6e8', '#c0414b']
+};
+
+/* 难度色板：取自 bsdayo/YukiChan ImageGen/Arcaea/Common.cs
+   顺序 [主色, 暗色, 描边亮, 描边暗, 内亮, 内暗] */
+var DIFF_COLOR = [
+  { light:'#51a9c8', dark:'#4188a1', borderL:'#71c9e8', borderD:'#61a8c1',
+    innerL:'#3189a8', innerD:'#216881' },   /* Past   */
+  { light:'#a8c96b', dark:'#87a256', borderL:'#c8e98b', borderD:'#a7c276',
+    innerL:'#88a94b', innerD:'#678236' },   /* Present*/
+  { light:'#8a4876', dark:'#6f3a5f', borderL:'#aa6896', borderD:'#8f5a7f',
+    innerL:'#6a2856', innerD:'#4f1a3f' },   /* Future */
+  { light:'#bb2b43', dark:'#962336', borderL:'#db4b63', borderD:'#b64356',
+    innerL:'#9b0b23', innerD:'#760316' },   /* Beyond */
+  { light:'#9478bd', dark:'#6e5291', borderL:'#e6d9ef', borderD:'#b39cd6',
+    innerL:'#8168a8', innerD:'#513c6e' }    /* Eternal（采自 max-recall-etr.png 菱形） */
+];
+function diffNum(d){
+  /* diff 可能是数字 3、字符串 "3"，也可能是 "Beyond"/"Eternal" 这种名字，全部归一成 0~4 */
+  if (d === null || d === undefined || d === '') return 0;
+  var sv = String(d).trim();
+  if (/^\d+$/.test(sv)){
+    var n = parseInt(sv, 10);
+    return (n >= 0 && n <= 4) ? n : 0;
+  }
+  var k = sv.toLowerCase(), map = { past: 0, present: 1, future: 2, beyond: 3, eternal: 4 };
+  return (k in map) ? map[k] : 0;
+}
+function diffColor(d){
+  var n = diffNum(d);
+  return DIFF_COLOR[n] || DIFF_COLOR[0];
+}
+/* 单曲 ptt：官方分段线性（10000000→+2.0 / 9900000→+1.5 / 9800000→+1.0 / 9500000→0 / 9200000→-0.5 / 8900000→-1.0 / 更低→-2.0） */
+function songPtt(constant, score){
+  var cc = parseFloat(constant) || 0, sc = parseFloat(score) || 0;
+  var base;
+  if (sc >= 10000000)      base = 2.0;
+  else if (sc >= 9900000)  base = 1.5 + (sc - 9900000) / 1000000 * 0.5;
+  else if (sc >= 9800000)  base = 1.0 + (sc - 9800000) / 1000000 * 0.5;
+  else if (sc >= 9500000)  base = (sc - 9500000) / 3000000;
+  else if (sc >= 9200000)  base = -0.5 + (sc - 9200000) / 3000000 * 0.5;
+  else if (sc >= 8900000)  base = -1.0 + (sc - 8900000) / 3000000 * 0.5;
+  else                     base = -2.0;
+  return cc + base;
+}
+
+// 连续导出时序号依次 +1：_1、_2、_3……；关掉页面就重新从 1 数
+// （浏览器不允许网页读下载目录，所以只能按「本页导出了几次」编号）
+var SEQ_KEY = 'arcaea_recent_seq';
+function nextSeq(){
+  var n = 0;
+  try { n = parseInt(sessionStorage.getItem(SEQ_KEY) || '0', 10) || 0; } catch (e) { n = 0; }
+  n += 1;
+  try { sessionStorage.setItem(SEQ_KEY, String(n)); } catch (e) {}
+  return n;
+}
+function resetSeq(){
+  try { sessionStorage.removeItem(SEQ_KEY); } catch (e) {}
+}
+window.addEventListener('pagehide', resetSeq);
+
+function exportImage(){
+  var allSorted = ROWS.slice().sort(byRecent);
+  var pkRow = applyPick(rowOfPick(allSorted, PICK), PICK, SONG);
+  var sorted = pkRow ? [pkRow] : allSorted.slice(0, LIMIT);
+  if (!sorted.length){ $('#note').textContent = '没有数据可以导出喵。'; return; }
+  var btn = $('#exp'); var old = btn.textContent;
+  btn.disabled = true; btn.textContent = '生成中…';
+
+  var SC = 1.7778;                       /* 1080x702 -> 1920x1248 高清输出 */
+  /* W/H 是逻辑坐标系（1080x702），画布像素尺寸另算，两者不能混用 */
+  var W = 1080, H = 702;
+  var cv = document.createElement('canvas');
+  cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
+  var c = cv.getContext('2d');
+  c.scale(SC, SC);
+  var r = sorted[0];
+
+  function poly(pts){
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath();
+  }
+  function cover(im, x, y, w, h){
+    var sc = Math.max(w / im.width, h / im.height);
+    var dw = im.width * sc, dh = im.height * sc;
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    c.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    c.restore();
+  }
+  function fitImg(im, x, y, w, h){
+    var sc = Math.min(w / im.width, h / im.height);
+    var dw = im.width * sc, dh = im.height * sc;
+    c.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+
+  var TB = 90, BAN = 100;
+  /* Yurisaki 复刻版布局：曲绘 324 方 | 成绩栏 388 | 角色位预留 */
+  var PY = TB + BAN, PH = H - PY;
+  var PX = 0, PW = W;
+  var JCX = 27, JC = 272, JW = 314, JH = 348;   /* 下面会按正方形+不越线重算 */
+  var COL_X = 366, COL_W = 438;
+  var CHAR_W = W - (COL_X + COL_W) - 8;
+
+  loadImg(recentJacketSrc(r.id)).then(function(im){
+    var title = r.song || (SONG[r.id] && SONG[r.id].title) || r.id;
+    var cm = cmOf(r.clear), col = CM_COLOR[cm.k] || CM_COLOR.tc;
+    var hasJ = (typeof r.pure === 'number') && (typeof r.far === 'number')
+               && (typeof r.lost === 'number') && ((r.pure + r.far + r.lost) > 0);
+    if (hasJ && r.lost === 0){
+      cm = (r.far === 0) ? cmOf('Pure Memory') : cmOf('Full Recall');
+      col = (r.far === 0 && r.pure > 0) ? CM_COLOR.pm : CM_COLOR.fc;
+    }
+    /* 难度色板（YukiChan）：统一驱动通关文字、难度标签、三行判定色 */
+    var dc = diffColor(r.diff);
+    var uname = LAST_NAME || 'PLAYER';
+    var urate = LAST_RATE || '—';
+    var dstr = diffLabel(r.diff);
+
+    /* 1. 背景：曲绘放大虚化铺底 */
+    c.fillStyle = '#efeef4'; c.fillRect(0, 0, W, H);
+    if (im){
+      c.save(); c.filter = 'blur(26px) saturate(.72) brightness(1.30)';
+      var bs = Math.max(W / im.width, H / im.height) * 1.18;
+      c.drawImage(im, (W - im.width * bs) / 2, (H - im.height * bs) / 2, im.width * bs, im.height * bs);
+      c.restore();
+      c.fillStyle = 'rgba(244,242,248,.62)'; c.fillRect(0, 0, W, H);
+    }
+    /* 1b. 官方 res_banner.png 整张铺底（顶部深紫纹理 + 下面白色渐变） */
+    if (BANNER_FULL){
+      var bfw = W, bfh = bfw * BANNER_FULL.height / BANNER_FULL.width;
+      c.drawImage(BANNER_FULL, 0, TB, bfw, bfh);
+    }
+
+    /* 2. 顶栏 */
+    c.fillStyle = 'rgba(250,249,252,.93)'; c.fillRect(0, 0, W, TB);
+    var g1 = c.createLinearGradient(0, TB - 12, 0, TB);
+    g1.addColorStop(0, 'rgba(150,145,175,0)');
+    g1.addColorStop(1, 'rgba(150,145,175,.34)');
+    c.fillStyle = g1; c.fillRect(0, TB - 12, W, 12);
+
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillStyle = '#2b2438'; c.font = '600 23px Exo,"Segoe UI",sans-serif';
+    c.fillText('Recent Play', 22, TB / 2);
+    c.textAlign = 'right';
+    c.fillStyle = 'rgba(60,52,78,.60)'; c.font = '500 17px Exo,"Segoe UI",sans-serif';
+    c.fillText('Generated by Arcaea 成绩提取器', W - 22, TB / 2);
+
+    /* 玩家名牌（青→粉渐变斜切） */
+    var nmW = Math.max(126, c.measureText(uname).width + 34), nmH = 34;
+    var nmX = W / 2 - 172, nmY = TB / 2 - nmH / 2;
+    var nmG = c.createLinearGradient(nmX, 0, nmX + nmW, 0);
+    nmG.addColorStop(0, '#4fc3ec'); nmG.addColorStop(1, '#e87fc0');
+    c.fillStyle = nmG;
+    poly([[nmX, nmY + nmH], [nmX, nmY], [nmX + nmW - 16, nmY], [nmX + nmW, nmY + nmH]]);
+    c.fill();
+    c.textAlign = 'center'; c.fillStyle = '#ffffff';
+    c.font = '700 19px Exo,"Segoe UI",sans-serif';
+    c.fillText(uname, nmX + nmW / 2 - 8, nmY + nmH / 2 + 1);
+
+    /* 角色头像（主体）+ 档位菱形（缩小叠在右下角）+ ptt */
+    /* 档位：12.50+ → rating_6，12.00+ → rating_5，11.00+ → rating_4 …（floor(ptt - 6.5)） */
+    var accPtt = (r.accptt > 0) ? r.accptt : (parseFloat(urate) || 0);
+    var rk = Math.max(0, Math.min(6, Math.floor(accPtt - 6.5)));
+    var avR = 28, avX = W / 2 + 34, avY = TB / 2 + 2;     /* 头像半径 28 → 直径 56 */
+    var iconIm = CHAR_ICON || im;
+    /* ① 头像：菱形裁切（外圈用官方 char_icon_border.png 描边） */
+    function diamondPath(cx, cy, r){
+      c.beginPath();
+      c.moveTo(cx, cy - r); c.lineTo(cx + r, cy);
+      c.lineTo(cx, cy + r); c.lineTo(cx - r, cy);
+      c.closePath();
+    }
+    if (iconIm){
+      c.save();
+      diamondPath(avX, avY, avR);
+      c.clip();
+      var sScale = Math.max((avR * 2) / iconIm.width, (avR * 2) / iconIm.height);
+      var sw = (avR * 2) / sScale, sh = (avR * 2) / sScale;
+      c.drawImage(iconIm, (iconIm.width - sw) / 2, (iconIm.height - sh) / 2, sw, sh,
+                  avX - avR, avY - avR, avR * 2, avR * 2);
+      c.restore();
+      /* 官方菱形描边框，比头像略大一点点 */
+      if (CHAR_BORDER){
+        var bs = avR * 2 * 1.20;   /* 素材内部有透明边距，放大才和头像菱形对齐 */
+        c.drawImage(CHAR_BORDER, avX - bs / 2, avY - bs / 2, bs, bs);
+      }
+    }
+    /* ② 档位菱形：缩到 26，叠在头像右下角，微微重叠 */
+    var dz2 = 36, dx2 = avX + avR * 0.70, dy2 = avY + avR * 0.70;
+    var rim = RATING_IMG[String(rk)];
+    if (rim){
+      c.save();
+      c.shadowColor = 'rgba(40,20,60,.35)'; c.shadowBlur = 6;
+      c.drawImage(rim, dx2 - dz2 / 2, dy2 - dz2 / 2, dz2, dz2);
+      c.restore();
+    }
+    /* ③ ptt 数字：写在小菱形（档位）正中 */
+    var rt = (isFinite(accPtt) && accPtt > 0) ? accPtt.toFixed(3) : '—';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 11px ui-monospace,Consolas,monospace';
+    c.lineJoin = 'round';
+    c.lineWidth = 3.2; c.strokeStyle = 'rgba(20,8,34,.96)';
+    c.strokeText(rt, dx2, dy2 + 0.5);
+    c.fillStyle = '#ffffff';
+    c.fillText(rt, dx2, dy2 + 0.5);
+    c.textBaseline = 'alphabetic';
+
+    /* 3. 曲名横幅（在立绘下面） */
+    if (im){ cover(im, 0, TB, W, BAN); }
+    c.fillStyle = 'rgba(56,32,82,.80)'; c.fillRect(0, TB, W, BAN);
+    var vg = c.createLinearGradient(0, TB, 0, TB + BAN);
+    vg.addColorStop(0, 'rgba(20,10,30,.30)');
+    vg.addColorStop(1, 'rgba(20,10,30,.06)');
+    c.fillStyle = vg; c.fillRect(0, TB, W, BAN);
+
+    var CX = W / 2;
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.font = '600 48px Exo,"Segoe UI","Microsoft YaHei",sans-serif';
+    c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 12;
+    var tw = c.measureText(title).width, tmaxW = W * 0.72;
+    c.save(); c.beginPath(); c.rect(CX - tmaxW / 2 - 6, TB, tmaxW + 12, BAN); c.clip();
+    c.fillText(title, CX, TB + BAN * 0.50);
+    c.restore();
+    c.shadowBlur = 0;
+    c.font = '600 22px Exo,"Segoe UI",sans-serif';
+    c.fillStyle = 'rgba(255,255,255,.86)';
+    c.fillText(dstr, CX, TB + BAN * 0.82);
+
+    /* 09. 右侧角色位（搭档立绘，最底层：横幅/白板/成绩全在它上面） */
+    if (CHAR_IMG){
+      var chH = H - PY;
+      var chS = chH / CHAR_IMG.height, chW = CHAR_IMG.width * chS;
+      var chX = W - chW + 10, chY = PY;
+      c.save();
+      c.shadowColor = 'rgba(60,40,90,.30)'; c.shadowBlur = 18;
+      c.drawImage(CHAR_IMG, chX, chY, chW, chH);
+      c.restore();
+    }
+
+    /* 5. 难度底板（官方 max-recall-*.png：左菱形 + 右横条） */
+    var dmX = 54, dmY = PY + 44, dmR = 30;
+    var dIdx = diffNum(r.diff);
+    var mrImg = DIF_IMG[dIdx];
+    if (mrImg){
+      /* 素材 391x110，菱形中心约 (55,55)；把菱形中心对齐 (dmX,dmY)，菱形直径拉到 dmR*2 */
+      var mrk = (dmR * 2) / 110;                 /* 缩放比 = 目标菱形宽 / 原菱形宽 */
+      var mrw = 391 * mrk, mrh = 110 * mrk;
+      c.drawImage(mrImg, dmX - 59 * mrk, dmY - 54.5 * mrk, mrw, mrh);
+    } else {
+      /* 兜底：手绘菱形 */
+      var dPt = [[dmX, dmY - dmR], [dmX + dmR, dmY], [dmX, dmY + dmR], [dmX - dmR, dmY]];
+      var dg = c.createLinearGradient(dmX - dmR, dmY - dmR, dmX + dmR, dmY + dmR);
+      dg.addColorStop(0, dc.light); dg.addColorStop(.55, dc.dark); dg.addColorStop(1, '#8d1226');
+      c.save();
+      poly(dPt); c.clip();
+      c.fillStyle = dg; c.fillRect(dmX - dmR, dmY - dmR, dmR * 2, dmR * 2);
+      c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 1;
+      for (var gi = -dmR * 2; gi < dmR * 2; gi += 5){
+        c.beginPath(); c.moveTo(dmX + gi, dmY - dmR); c.lineTo(dmX + gi + dmR * 2, dmY + dmR); c.stroke();
+      }
+      c.restore();
+      poly(dPt);
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.stroke();
+    }
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    /* 定数：整数时不带小数位；字号按位数自适应 */
+    var dmVal = r.cc + CONST_FIX;
+    var dmTxt = String(Math.floor(dmVal + 1e-6));
+    var dmFz = (dmTxt.length >= 3) ? 24 : 28;
+    c.fillStyle = '#ffffff'; c.font = '600 ' + dmFz + 'px Exo,"Segoe UI",sans-serif';
+    c.fillText(dmTxt, dmX + 8.5, dmY + 1);  /* Exo 字形右侧留白，补 8.5px 才真居中 */
+
+    c.textAlign = 'left';
+    c.fillStyle = dc.dark; c.font = '700 17px Exo,"Segoe UI",sans-serif';
+    c.fillText(dstr, dmX + dmR + 16, dmY - 10);
+    var tpTxt = 'TIME PLAYED  ' + (r.date || '—');
+    c.fillStyle = 'rgba(70,60,90,.78)'; c.font = '600 17px Exo,"Segoe UI",sans-serif';
+    c.fillText(tpTxt, dmX + dmR + 16, dmY + 13);
+
+    /* 6. 曲绘：正方形，底边不超出成绩区底线 */
+    /* 曲绘放大到 y=579（面积铺满左侧区块），正方形 */
+    var JEDGE = 579;
+    JH = JEDGE - JC;                               /* 579 - 272 = 307 */
+    JW = JH;                                       /* 正方形 307x307，右边界 334 */
+    if (im){
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 16; c.shadowOffsetY = 4;
+      c.fillStyle = '#000'; c.fillRect(JCX, JC, JW, JH); c.restore();
+      cover(im, JCX, JC, JW, JH);
+      c.strokeStyle = 'rgba(255,255,255,.82)'; c.lineWidth = 1.4;
+      c.strokeRect(JCX + .7, JC + .7, JW - 1.4, JH - 1.4);
+      var sn = Math.max(0, Math.floor((COL_X - (JCX + JW) - 12) / 7));
+      for (var si = 0; si < sn; si++){
+        c.fillStyle = (si % 2) ? 'rgba(80,70,100,.20)' : 'rgba(80,70,100,.07)';
+        c.fillRect(JCX + JW + 8 + si * 7, JC, 4, JH);
+      }
+    }
+
+    /* 7. 通关名（大字）：在「横幅底 ~ 分数板顶」这块区域的水平+垂直正中 */
+    c.font = '700 44px Exo,"Segoe UI",sans-serif';
+    var cmIcon = CLEAR_IMG[cm.k];
+    var ctmW = c.measureText(cm.t).width;
+
+    /* === 统一中轴：七样元素全部以此为心 === */
+    var CX7 = COL_X + 392 / 2;              /* 成绩栏中轴 = 562（与成绩区同轴） */
+    var clrX = CX7 - ctmW / 2;
+    var clrY = PY + 44;                     /* 190 + 44 = 234，区域正中(228)下 6px */
+    var tcBig = CLEAR_BIG[cm.k];
+    if (tcBig){
+      var tcw = 420, tch = tcw * tcBig.height / tcBig.width;
+      c.drawImage(tcBig, W / 2 - tcw / 2, clrY - tch / 2, tcw, tch);
+    } else {
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = dc.dark;
+      c.fillText(cm.t, W / 2, clrY);
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    }
+
+    /* === 官方成绩区素材，切成三个左侧垂直的直角梯形 ===
+       素材每块右端自带斜切边+白描边，直接贴会露出「多出来的三角」，
+       所以每块只取素材左侧的实心矩形区域，拉伸填满目标梯形。 */
+    var SSE = 392 / 691;
+    /* 横向/纵向统一缩放比：素材取样宽 500 -> 显示宽 392 */
+    var SXY = 392 / 500;
+    var SSX = COL_X, SSY = PY + 76;
+    var SSW = 392;
+    var GAP8 = 8;               /* 判定三行之间 */
+    var YA = SSY,               /* 分数板 顶 */
+        YB = YA + 96  * SXY,    /* 分数板 底 */
+        YC = YB,                /* POTENTIAL 顶：与分数板无缝 */
+        YD = YC + 54  * SXY,    /* POTENTIAL 底 */
+        YE = YD,                /* 评级板 顶：与 POTENTIAL 无缝 */
+        YF = YE + 142 * SXY;    /* 评级板 底 */
+    var SSH = YF - SSY;
+    var LXe = SSX, RXe = SSX + SSW;
+    var RT = RXe - 26,          /* 分数板上底右端（上窄下宽） */
+        RB = RXe - 30;          /* 评级板下底右端（上宽下窄） */
+
+    if (SECTION_IMG){
+      /* ① 分数板：左边直角，右边斜，上窄下宽 */
+      c.save();
+      c.beginPath();
+      c.moveTo(LXe, YA); c.lineTo(RT, YA); c.lineTo(RXe, YB); c.lineTo(LXe, YB);
+      c.closePath(); c.clip();
+      c.drawImage(SECTION_IMG, 0, 46, 500, 90, LXe, YA, SSW, YB - YA);
+      c.restore();
+
+      /* ② POTENTIAL 行：矩形 */
+      c.save();
+      c.beginPath(); c.rect(LXe, YC, RXe - LXe, YD - YC); c.clip();
+      c.drawImage(SECTION_IMG, 0, 154, 500, 54, LXe, YC, SSW, YD - YC);
+      c.restore();
+
+      /* ③ 评级板：倒过来的直角梯形，上宽下窄 */
+      c.save();
+      c.beginPath();
+      c.moveTo(LXe, YE); c.lineTo(RXe, YE); c.lineTo(RB, YF); c.lineTo(LXe, YF);
+      c.closePath(); c.clip();
+      c.drawImage(SECTION_IMG, 0, 226, 190, 130, LXe, YE, SSW, YF - YE);
+      c.restore();
+    }
+
+    /* 分数：在其所在分数板区域正中央，放大 + 深黑投影 */
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '400 50px GeosansLight,Exo,Consolas,monospace';
+    var sRaw = String(r.score || '0');
+    while (sRaw.length < 8) sRaw = '0' + sRaw;      /* 官方 8 位：10'000'000 起，不足补零 */
+    var sFmt = sRaw.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,.88)'; c.shadowBlur = 14; c.shadowOffsetY = 4;
+    c.fillStyle = '#ffffff';
+    c.fillText(sFmt, (LXe + RXe) / 2, (YA + YB) / 2 + 6);
+    c.restore();
+
+    /* 评级背板：官方 back.png（AA 后面的六边形箭头） */
+    if (GRADE_HEX){
+      var hxw = 100, hxh = hxw * GRADE_HEX.height / GRADE_HEX.width * 0.72;  /* 纵向压扁 = 横向拉长观感 */
+      c.save(); c.shadowColor = 'rgba(80,60,110,.16)'; c.shadowBlur = 8;
+      c.drawImage(GRADE_HEX, (LXe + RXe) / 2 - hxw / 2, (YE + YF) / 2 - hxh / 2, hxw, hxh);
+      c.restore();
+    }
+
+    /* 评级：图内六边形中心 (287,290) */
+    var grade = (r.score >= 9900000) ? 'EX+'
+      : (r.score >= 9800000) ? 'EX'
+      : (r.score >= 9500000) ? 'AA'
+      : (r.score >= 9200000) ? 'A'
+      : (r.score >= 8900000) ? 'B'
+      : (r.score >= 8600000) ? 'C' : 'D';
+    var gImg = GRADE_IMG[grade];
+    var gH = 96 * SXY, gW = gImg ? gH * (gImg.width / gImg.height) : 0;
+    if (gImg){
+      c.save(); c.shadowColor = 'rgba(80,60,110,.18)'; c.shadowBlur = 6;
+      c.drawImage(gImg, (LXe + RXe) / 2 - gW / 2, (YE + YF) / 2 - gH / 2, gW, gH);
+      c.restore();
+    } else {
+      c.textAlign = 'center'; c.fillStyle = dc.dark;
+      c.font = '700 ' + (72 * SXY) + 'px Exo,"Segoe UI",sans-serif';
+      c.fillText(grade, (LXe + RXe) / 2, (YE + YF) / 2);
+    }
+
+    /* HIGH SCORE 行：素材图里已印好「HIGH SCORE」，右侧填这首歌打出来的单曲 ptt */
+    var pty = (YC + YD) / 2;
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillStyle = '#ffffff'; c.font = '400 17px GeosansLight,Exo,Consolas,monospace';
+    c.fillText((r.pot != null ? r.pot : 0).toFixed(3), SSX + 250 * SXY, pty);
+
+    /* 判定三行起点：官方素材底边 515 往下 3 */
+    var JY0 = YF + GAP8;
+
+    /* 11. 判定三行（与成绩区同轴居中） */
+    var JW2 = 160, JX0 = (LXe + RXe) / 2 - JW2 / 2;
+    var JH2 = 24, JGAP = 8;
+    var jv = function(v){ return hasJ ? String(v) : '?'; };
+    var jd = [
+      ['PURE', jv(r.pure), 'rgba(126,232,240,1)', 'rgba(168,140,196,.82)'],
+      ['FAR',  jv(r.far),  'rgba(252,176,254,1)', 'rgba(214,168,120,.80)'],
+      ['LOST', jv(r.lost), 'rgba(255,206,212,1)', 'rgba(200,120,130,.78)']
+    ];
+    for (var ji = 0; ji < 3; ji++){
+      var jy = JY0 + ji * (JH2 + JGAP);
+      c.fillStyle = jd[ji][3];
+      poly([[JX0, jy], [JX0 + JW2 - 14, jy], [JX0 + JW2, jy + JH2], [JX0, jy + JH2]]);
+      c.fill();
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillStyle = '#ffffff'; c.font = '600 15px Exo,"Segoe UI",sans-serif';
+      var lx = JX0 + 20;
+      c.beginPath(); c.arc(lx + 6, jy + JH2 / 2, 4.6, 0, Math.PI * 2);
+      c.strokeStyle = jd[ji][2]; c.lineWidth = 2.4; c.stroke();
+      lx += 18;
+      c.fillText(jd[ji][0], lx, jy + JH2 / 2 + 1);
+      c.textAlign = 'right';
+      c.fillStyle = '#3f2b52'; c.font = '400 19px GeosansLight,Exo,Consolas,monospace';
+      c.fillText(jd[ji][1], JX0 + JW2 - 18, jy + JH2 / 2 + 1);
+    }
+
+    /* 13. 底部按钮已按要求取消 */
+
+    /* 14. footer */
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = 'rgba(70,60,90,.45)';
+    c.font = '12px Exo,"Segoe UI",sans-serif';
+    c.textAlign = 'center';
+    c.fillText('定数 +0.4 修正 · 曲绘版权归 lowiro 所有', W / 2, H - 10);
+
+
+    /* 12. footer */
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = 'rgba(255,255,255,.30)';
+    c.font = '11px Exo,"Segoe UI",sans-serif';
+    c.fillText('定数 +0.4 修正 · 曲绘版权归 lowiro 所有', 16, H - 12);
+
+    var dd = new Date();
+    var ymd = '' + dd.getFullYear() + ('0' + (dd.getMonth() + 1)).slice(-2) + ('0' + dd.getDate()).slice(-2);
+    var songName = (r.song || r.title || 'recent').toString().replace(/[\/:*?"<>|]/g, '_').replace(/\s+$/, '');
+    cv.toBlob(function(b){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = songName + '-' + ymd + '_' + nextSeq() + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      btn.disabled = false; btn.textContent = old;
+    }, 'image/png');
+  });
+}
+
+/* ---------- 玩家信息 ---------- */
+var API_BASE = '__API_BASE__';
+function apiBase(){
+  if (window.__OFFLINE__) return '';
+  if (API_BASE && API_BASE !== '__API_BASE__') return API_BASE.replace(/\/+$/, '');
+  return '';
+}
+function loadPlayer(){
+  var tok = (window.__AUTOTOKEN__ || new URLSearchParams(location.search).get('t') || localStorage.getItem('arcaea_token') || '').trim();
+  if (!tok) return;
+  fetch(apiBase() + '/api/user/me', { headers: { 'X-Token': tok } })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var v = j && (j.value || j);
+      if (!v || !v.name) return;
+      LAST_NAME = v.name;
+      LAST_RATE = (v.rating / 1000).toFixed(3);
+      var el = document.getElementById('who');
+      if (el){ el.textContent = LAST_NAME + ' · ' + LAST_RATE; el.classList.remove('hide'); }
+      PICK = pickFromRecent(v);
+      if (ROWS.length) render();
+    })
+    .catch(function(){});
+}
+
+/* ---------- 数据装载 ---------- */
+function loadSongmap(){
+  return fetch('songmap.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; });
+}
+
+function boot(){
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+    return;
+  }
+  if (!$('#parse') || !$('#exp')) return;
+  loadGradeImgs();   // 提前预载评级贴图，导出时才不会缺图
+  loadGradeHex();    // 评级背板（官方 back.png）
+  loadSectionImg();  // 官方成绩区整块素材
+  loadClearImgs();   // 通关类型图标（PURE MEMORY / FULL RECALL …）
+  loadClearBig();    // 通关大字（839x77 原图）
+  loadDifImgs();     // 难度底板（max-recall-*.png）
+  loadResMats();     // 结算页官方素材（横幅 / 白板纹理 / 分数板 / EXP 条…）
+  var qs = new URLSearchParams(location.search);
+  var qc = qs.get('c');
+  $('#parse').addEventListener('click', function(){
+    ROWS = parseCSV($('#csv').value);
+    render();
+  });
+  $('#exp').addEventListener('click', function(){ exportImage(); });
+
+  loadSongmap().then(function(sm){
+    SONG = sm || {};
+    var t = '';
+    if (qc){
+      try { t = decodeURIComponent(escape(atob(qc))); } catch(e){ t = ''; }
+    }
+    // 本地版（exe 里的服务）会把刚提取的 CSV 注入进来，优先级：?c= > 注入 > 上次缓存
+    if (!t && window.__AUTOCSV__) t = window.__AUTOCSV__;
+    if (!t) t = localStorage.getItem('arcaea_csv') || '';
+    // 注入的是刚提取的最新数据，顺手存一份，下次直接刷新也能读到
+    if (window.__AUTOCSV__ && window.__AUTOCSV__ !== (localStorage.getItem('arcaea_csv') || '')){
+      try { localStorage.setItem('arcaea_csv', window.__AUTOCSV__); } catch(e){}
+    }
+    if (t){
+      $('#csv').value = t;
+      ROWS = parseCSV(t);
+    }
+    render();
+    loadPlayer();
+  });
+}
+boot();
+
+/* 明暗切换：挂到 window 上，用 document 级委托兜底。
+   以前是直接写 document.getElementById('themeBtn').onclick，
+   一旦上面的 boot() 里抛了异常，这行就永远执行不到，按钮就成了死的。 */
+function arcaeaToggleTheme(){
+  var t = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
+  try { localStorage.setItem('arcaea_theme', t); } catch(e){}
+  paintTheme();
+}
+function arcaeaWireTheme(){
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    while (el && el !== document){
+      if (el.id === 'themeBtn' || (el.className && String(el.className).indexOf('tgBtn') >= 0)){
+        e.preventDefault();
+        arcaeaToggleTheme();
+        return;
+      }
+      el = el.parentNode;
+    }
+  }, false);
+  paintTheme();
+}
+window.arcaeaToggleTheme = arcaeaToggleTheme;
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', arcaeaWireTheme);
+} else {
+  arcaeaWireTheme();
+}
+</script>
+<div class="pgfoot">v3.0.27<span class="sep">·</span><a href="about.html">成绩查询</a><span class="sep">·</span><a href="rank.html">难度排行</a><span class="sep">·</span><a href="index.html">介绍</a><span class="sep">·</span><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div></div>
+<script>
+<button type="button" class="tgBtn" id="themeBtn" aria-label="切换明暗">☾</button>
+<div class="tgTip" id="themeTip">切到暗色</div>
+</body>
+</html>

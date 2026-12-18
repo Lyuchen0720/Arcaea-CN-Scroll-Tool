@@ -1,0 +1,857 @@
+{
+ "anchors": [
+  [
+   25796,
+   640.0,
+   495.0
+  ],
+  [
+   26308,
+   640.0,
+   278.55
+  ],
+  [
+   26808,
+   230.0,
+   478.0
+  ],
+  [
+   27316,
+   680.0,
+   112.0
+  ],
+  [
+   27828,
+   680.0,
+   149.0
+  ],
+  [
+   28328,
+   680.0,
+   186.0
+  ],
+  [
+   28836,
+   865.73,
+   345.93
+  ],
+  [
+   29360,
+   742.63,
+   345.93
+  ],
+  [
+   29860,
+   31.34,
+   451.93
+  ],
+  [
+   30440,
+   0.0,
+   0.0
+  ]
+ ],
+ "nodes": [
+  {
+   "name": "SAVED",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 516,
+   "pos_off": 25796
+  },
+  {
+   "name": "notsaved_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 612,
+   "pos_off": 25796
+  },
+  {
+   "name": "notsaved_back",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 960,
+   "pos_off": 25796
+  },
+  {
+   "name": "Continue",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 1208,
+   "pos_off": 25796
+  },
+  {
+   "name": "beyond_next_button_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 1308,
+   "pos_off": 25796
+  },
+  {
+   "name": "AAF",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 1517,
+   "pos_off": 25796
+  },
+  {
+   "name": "beyond_next_button",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 1936,
+   "pos_off": 25796
+  },
+  {
+   "name": "Retry",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 2212,
+   "pos_off": 25796
+  },
+  {
+   "name": "retryText",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 2308,
+   "pos_off": 25796
+  },
+  {
+   "name": "retryButton",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 2848,
+   "pos_off": 25796
+  },
+  {
+   "name": "L200",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 3117,
+   "pos_off": 25796
+  },
+  {
+   "name": "lateEarlyCountLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 3212,
+   "pos_off": 25796
+  },
+  {
+   "name": "additionalInfoButton",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 3716,
+   "pos_off": 25796
+  },
+  {
+   "name": "shiningPerfectCountLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 4128,
+   "pos_off": 25796
+  },
+  {
+   "name": "clearTypeImage",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 4448,
+   "pos_off": 25796
+  },
+  {
+   "name": "gradeImage",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 4736,
+   "pos_off": 25796
+  },
+  {
+   "name": "Share",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 4968,
+   "pos_off": 25796
+  },
+  {
+   "name": "shareText",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 5064,
+   "pos_off": 25796
+  },
+  {
+   "name": "shareButton",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 5616,
+   "pos_off": 25796
+  },
+  {
+   "name": "sticker_button",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 6268,
+   "pos_off": 25796
+  },
+  {
+   "name": "Back",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 6564,
+   "pos_off": 25796
+  },
+  {
+   "name": "nextText",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 6660,
+   "pos_off": 25796
+  },
+  {
+   "name": "nextButton",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 7292,
+   "pos_off": 25796
+  },
+  {
+   "name": "maxComboCountLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 7648,
+   "pos_off": 25796
+  },
+  {
+   "name": "RECALL",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 7960,
+   "pos_off": 25796
+  },
+  {
+   "name": "maxrecallLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 8052,
+   "pos_off": 25796
+  },
+  {
+   "name": "FUTURE",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 8360,
+   "pos_off": 25796
+  },
+  {
+   "name": "oRp",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 8417,
+   "pos_off": 25796
+  },
+  {
+   "name": "difficultyNameLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 8452,
+   "pos_off": 25796
+  },
+  {
+   "name": "difficultyPlusLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 8856,
+   "pos_off": 25796
+  },
+  {
+   "name": "difficultyLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 9264,
+   "pos_off": 25796
+  },
+  {
+   "name": "difficultyBacking",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 9612,
+   "pos_off": 25796
+  },
+  {
+   "name": "missCountLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 9972,
+   "pos_off": 25796
+  },
+  {
+   "name": "nearCountLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 10328,
+   "pos_off": 25796
+  },
+  {
+   "name": "perfectCountLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 10688,
+   "pos_off": 25796
+  },
+  {
+   "name": "LOST",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 10956,
+   "pos_off": 25796
+  },
+  {
+   "name": "lostLabel-fullnolocalize",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 11048,
+   "pos_off": 25796
+  },
+  {
+   "name": "FAR",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 11324,
+   "pos_off": 25796
+  },
+  {
+   "name": "farLabel-fullnolocalize",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 11412,
+   "pos_off": 25796
+  },
+  {
+   "name": "PURE",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 11728,
+   "pos_off": 25796
+  },
+  {
+   "name": "pureLabel-fullnolocalize",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 11820,
+   "pos_off": 25796
+  },
+  {
+   "name": "lostBacking",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 12148,
+   "pos_off": 25796
+  },
+  {
+   "name": "farBacking",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 12444,
+   "pos_off": 25796
+  },
+  {
+   "name": "pureBacking",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 12740,
+   "pos_off": 25796
+  },
+  {
+   "name": "scoreDiffLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 13120,
+   "pos_off": 25796
+  },
+  {
+   "name": "pastScoreLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 13520,
+   "pos_off": 25796
+  },
+  {
+   "name": "scoreLabel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 13880,
+   "pos_off": 25796
+  },
+  {
+   "name": "songImage",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 14296,
+   "pos_off": 25796
+  },
+  {
+   "name": "hpNode",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 14544,
+   "pos_off": 25796
+  },
+  {
+   "name": "scoreSectionHigh",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 14888,
+   "pos_off": 25796
+  },
+  {
+   "name": "scoreSection",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 15200,
+   "pos_off": 25796
+  },
+  {
+   "name": "TOTAL",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 15612,
+   "pos_off": 25796
+  },
+  {
+   "name": "total_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 15704,
+   "pos_off": 25796
+  },
+  {
+   "name": "BEYOND",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 15944,
+   "pos_off": 25796
+  },
+  {
+   "name": "beyond_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 16036,
+   "pos_off": 25796
+  },
+  {
+   "name": "beyond_total_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 16248,
+   "pos_off": 25796
+  },
+  {
+   "name": "beyond_total_amount",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 16560,
+   "pos_off": 25796
+  },
+  {
+   "name": "LAW",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 16874,
+   "pos_off": 25796
+  },
+  {
+   "name": "breached_disable_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 16964,
+   "pos_off": 25796
+  },
+  {
+   "name": "breached_disable_partner",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 17280,
+   "pos_off": 25796
+  },
+  {
+   "name": "fragboost_amount",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 17628,
+   "pos_off": 25796
+  },
+  {
+   "name": "affinity_amount",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 17968,
+   "pos_off": 25796
+  },
+  {
+   "name": "partner_amount",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 18304,
+   "pos_off": 25796
+  },
+  {
+   "name": "performance_amount",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 18684,
+   "pos_off": 25796
+  },
+  {
+   "name": "Boost",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 18941,
+   "pos_off": 25796
+  },
+  {
+   "name": "fragboost_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 19032,
+   "pos_off": 25796
+  },
+  {
+   "name": "Affinity",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 19280,
+   "pos_off": 25796
+  },
+  {
+   "name": "affinity_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 19376,
+   "pos_off": 25796
+  },
+  {
+   "name": "Partner",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 19624,
+   "pos_off": 25796
+  },
+  {
+   "name": "partner_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 19716,
+   "pos_off": 25796
+  },
+  {
+   "name": "Performance",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 20008,
+   "pos_off": 25796
+  },
+  {
+   "name": "performance_text",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 20104,
+   "pos_off": 25796
+  },
+  {
+   "name": "percentage_back",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 20408,
+   "pos_off": 25796
+  },
+  {
+   "name": "scaled_and_rotated_pixel",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 20672,
+   "pos_off": 25796
+  },
+  {
+   "name": "beyond_cool_line",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 20972,
+   "pos_off": 25796
+  },
+  {
+   "name": "res_scoresection_beyond_4",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 21268,
+   "pos_off": 25796
+  },
+  {
+   "name": "beyond_result_node",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 21488,
+   "pos_off": 25796
+  },
+  {
+   "name": "character_decoration",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 21700,
+   "pos_off": 25796
+  },
+  {
+   "name": "character",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 22020,
+   "pos_off": 25796
+  },
+  {
+   "name": "character_decoration_behind",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 22288,
+   "pos_off": 25796
+  },
+  {
+   "name": "spine_container",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 22556,
+   "pos_off": 25796
+  },
+  {
+   "name": "Hatsukoi",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 22869,
+   "pos_off": 25796
+  },
+  {
+   "name": "songNameLabel-fullnolocalize",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 22964,
+   "pos_off": 25796
+  },
+  {
+   "name": "REDSHiFT",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 23284,
+   "pos_off": 25796
+  },
+  {
+   "name": "songArtistLabel-fullnolocalize",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 23380,
+   "pos_off": 25796
+  },
+  {
+   "name": "back_bar_2",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 23700,
+   "pos_off": 25796
+  },
+  {
+   "name": "back_bar",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 24040,
+   "pos_off": 25796
+  },
+  {
+   "name": "back_2",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 24428,
+   "pos_off": 25796
+  },
+  {
+   "name": "back",
+   "pos": [
+    640.0,
+    495.0
+   ],
+   "name_off": 24816,
+   "pos_off": 25796
+  }
+ ]
+}

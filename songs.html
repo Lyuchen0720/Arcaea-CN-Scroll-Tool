@@ -248,11 +248,15 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.4.4</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.4.7</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
-<script src="export-engine.js?v=7f137c175fb9"></script>
+<script src="_chartjs/aff-parser.js"></script>
+<script src="_chartjs/chart-overview.js"></script>
+<script src="_chartjs/chart-zoom.js?v=2"></script>
+<script src="_chartjs/chart-online.js?v=2"></script>
+<script src="export-engine.js?v=7dc630bbba43"></script>
 <script>
 (function(){
   var $ = function(f, n){ return (n || document).querySelector(f); };
@@ -317,7 +321,7 @@
       Object.keys(s.diffs).forEach(function(k){
         var r=s.diffs[k], designer=(s.designer||{})[k]||'';
         if(r==null || (tier!=='all' && (isIns(s,k)?'ins':k)!==tier) || (level!=='all' && String(r)!==level))return;
-        if(Q && !s.search.includes(Q) && !key(designer).includes(Q))return;
+        if(Q && !key(ArcPTT.chartTitle(s.id,k,'')).includes(Q) && !s.search.includes(Q) && !key(designer).includes(Q))return;
         rows.push({s:s,k:k,r:r,designer:designer,value:weight(r)});
       });
       if(rows.length>before)songs++;
@@ -334,11 +338,12 @@
         html+='<div class="packHead">'+esc(p.label)+'</div>';
         last=s.set;num=0;
       }
+      var cover=ArcPTT.bydArt(s.id,k)||'jackets/'+s.id+'.webp';
       var badge=isIns(s,k)?'ins':DIFF_CLS[k];
       var selected=CUR===s && DIFF===Number(k);
       html+='<button type="button" class="song'+(selected?' on':'')+'" data-id="'+esc(s.id)+'" data-d="'+k+'">'+
-        '<span class="position">'+(++num)+'</span><img class="jk" loading="lazy" src="jackets/'+esc(s.id)+'.webp" alt="">'+
-        '<span class="meta"><span class="tt">'+esc(s.title)+'</span><span class="ar">'+esc([s.artist,p.label,row.designer].filter(Boolean).join(' · '))+'</span></span>'+
+        '<span class="position">'+(++num)+'</span><img class="jk" loading="lazy" src="'+esc(cover)+'" alt="">'+
+        '<span class="meta"><span class="tt">'+esc(ArcPTT.chartTitle(s.id,k,s.title))+'</span><span class="ar">'+esc([s.artist,p.label,row.designer].filter(Boolean).join(' · '))+'</span></span>'+
         '<span class="db '+(ok?badge:'off')+'">'+badge.toUpperCase()+' '+esc(row.r)+(ok?'':' · 尝试加载')+'</span></button>';
     });
     $('#songs').innerHTML=html||'<div class="note">没有匹配的谱面，请更换筛选条件。</div>';
@@ -387,7 +392,7 @@
       if (v === null) return;
       ChartOnline.setProxy(v.trim());
       alert(v.trim() ? '已保存：' + v.trim() : '已清空，将直连 GitHub 源站');
-      if (CUR && DIFF >= 0) doRender();
+      if (CUR && DIFF >= 0) pick(CUR.id, DIFF);
     });
     if (dl) dl.addEventListener('click', function(){
       var cv = $('#stage') && $('#stage').querySelector('canvas.cvchart');
@@ -417,19 +422,12 @@
         return;
       }
       if (!IMG_URL) return;
-      var btn = this, old = btn.textContent;
-      btn.disabled = true; btn.textContent = '准备中…';
-      fetch(IMG_URL).then(function(r){
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.blob();
-      }).then(function(b){
-        saveBlob(b, safeName(IMG_NAME));
-        btn.textContent = '已保存';
-        setTimeout(function(){ btn.textContent = old; btn.disabled = false; }, 1400);
-      }).catch(function(e){
-        btn.textContent = '失败：' + (e.message || e);
-        setTimeout(function(){ btn.textContent = old; btn.disabled = false; }, 2200);
-      });
+      var link = document.createElement('a');
+      link.href = IMG_URL;
+      link.download = safeName(IMG_NAME);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
     });
     if (op) op.addEventListener('click', function(){
       if (IMG_URL){ window.open(IMG_URL, '_blank'); return; }
@@ -463,12 +461,12 @@
     if (typeof refreshGo === 'function') refreshGo();
   }
 
-  var RENDER_ERR = '';
+  var pendingChart;
   function doRender(){
     if (!CUR || DIFF < 0 || BUSY) return;
-    var s = CUR, d = DIFF;
+    var d = DIFF, s = {...CUR,title:ArcPTT.chartTitle(CUR.id,d,CUR.title)};
     var MY_SEQ = ++REQ_SEQ;
-    RENDER_ERR = '';
+    var RENDER_ERR = '';
     function stale(){ return MY_SEQ !== REQ_SEQ; }
     stage({ title: s.title, sub: difficultyName(s,d) + ' · 渲染中' },
       '<div class="ph"><div class="spin"></div>正在渲染谱面…<br><span style="font-size:11.5px">首次可能需要几秒</span></div>');
@@ -476,12 +474,15 @@
     var url = '/api/chartimg?song=' + encodeURIComponent(s.id) + '&diff=' + d;
     var img = new Image();
     img.onload = function(){
-      if (stale()) return;
+      if (stale()) { URL.revokeObjectURL(img.src); return; }
       setBusy(false);
       setHead({ title: s.title, sub: difficultyName(s,d) + ' ' + (s.diffs[d] ?? '') });
       img.alt = s.title+' '+difficultyName(s,d);
-      ZOOM_INST = ChartZoom.mount($('#stage'), img, img.naturalWidth, img.naturalHeight, { dark: false });
-      IMG_URL = url;
+      if (!window.ChartZoom) {
+        $('#stage').replaceChildren(img);
+        img.className='thumb';
+      } else ZOOM_INST = ChartZoom.mount($('#stage'), img, img.naturalWidth, img.naturalHeight, { dark: false });
+      IMG_URL = img.src;
       IMG_NAME = (s.title || s.id) + ' - ' + difficultyName(s,d) + '.png';
       $('#dlBtn').disabled = false;
       $('#openBtn').disabled = false;
@@ -493,29 +494,22 @@
         + '<span>' + img.naturalWidth + ' × ' + img.naturalHeight + '</span>';
     };
     img.onerror = function(){
+      URL.revokeObjectURL(img.src);
       if (stale()) return;
-      // 先问一下服务端到底哪儿出错（源站没谱面 / 网络不通 / 解析异常）
-      // /api/chartimg 的 404 正文里带着具体原因，X-Chart-Err:1 表示「源站没有」
-      if (isLocal()){
-        fetch('/api/chartimg?song=' + encodeURIComponent(s.id) + '&diff=' + d, { cache: 'no-store' })
-          .then(function(r){ return r.text().then(function(t){ return { r: r, t: t }; }); })
-          .then(function(o){ RENDER_ERR = (o.t || '').trim().slice(0, 160) || ('HTTP ' + o.r.status); })
-          .catch(function(){})
-          .then(finishFail);
-        return;
-      }
+      RENDER_ERR = '谱面图片无法解码，请重新加载。';
       finishFail();
     };
     function finishFail(){
       // 本地接口不可用：在线版改用浏览器端 JS 实时渲染
       if (!isLocal() && window.ChartOnline) {
-        ChartOnline.drawTo($('#stage'), s, d, function(err){
-          if (stale()) return;
+        ChartOnline.drawTo($('#stage'), s, d, function(err, viewer){
+          if (stale()) { if (viewer) viewer.destroy(); return; }
+          ZOOM_INST = viewer;
           if (err) {
             setBusy(false);
             stage({ title: s.title, sub: '' },
-              '<div class="ph"><b>谱面暂时拉不到喵</b>' + esc(err) +
-              '<br><span style="font-size:11.5px">可能是谱面源站访问受限，稍后再试</span></div>');
+              '<div class="ph"><b>谱面加载失败</b>' + esc(err) +
+              '<br><span style="font-size:11.5px">可切换难度或点击「重新加载」重试</span></div>');
             return;
           }
           setBusy(false);
@@ -544,11 +538,11 @@
             + '换个难度试试，或者等谱面源更新后重试。<br>'
             + '<span style="font-size:11.5px;opacity:.7">曲目 ' + esc(s.id) + ' · 难度 ' + d + '</span>';
       } else if (RENDER_ERR.indexOf('连不上') >= 0 || RENDER_ERR.indexOf('网络') >= 0){
-        msg = '<b>谱面源连不上</b>按源顺序试过 GitHub 直连、jsDelivr、ghproxy、statically，全都没回。<br>'
+        msg = '<b>谱面源连不上</b>没有获取到有效的谱面文件。<br>'
             + '检查一下网络 / 代理，稍后再点「重新加载」。<br>'
             + '<span style="font-size:11.5px;opacity:.7">' + esc(RENDER_ERR) + '</span>';
       } else {
-        msg = '<b>渲染失败了喵</b>' + esc(RENDER_ERR || '渲染器报错') + '<br>'
+        msg = '<b>渲染失败</b>' + esc(RENDER_ERR || '渲染器报错') + '<br>'
             + '<span style="font-size:11.5px">如果是谱面解析出错，可以到「提取工具」页看看有没有报错</span>';
       }
       stage({ title: s.title, sub: '' }, '<div class="ph">' + msg + '</div>');
@@ -557,8 +551,30 @@
       $('#dlBtn').disabled = true;
       $('#openBtn').disabled = true;
     }
-    if (!isLocal() && window.ChartOnline) finishFail();
-    else img.src = url;
+    if (!isLocal()) { finishFail(); return; }
+    // 同一请求读取图片或错误信息，避免失败后再次触发下载与渲染。
+    var ctrl = pendingChart = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 45000);
+    fetch(url, {signal:ctrl.signal, cache:'no-store'})
+      .then(async function(r){
+        if (!r.ok) {
+          var detail = r.status === 404 ? (await r.text()).trim().slice(0,160) : '';
+          throw new Error(detail || '本地渲染服务返回 HTTP ' + r.status);
+        }
+        return r.blob();
+      })
+      .then(function(blob){
+        if (!stale()) img.src = URL.createObjectURL(blob);
+      })
+      .catch(function(e){
+        if (stale()) return;
+        RENDER_ERR = ctrl.signal.aborted ? '等待本地渲染超时，请重新加载。' : e.message;
+        finishFail();
+      })
+      .finally(function(){
+        clearTimeout(timer);
+        if (pendingChart === ctrl) pendingChart = null;
+      });
   }
 
   function refreshGo(){
@@ -571,6 +587,8 @@
     if(song.diffs[d]==null)return;
     if(CUR===song && DIFF===d && BUSY)return;
     ++REQ_SEQ;
+    if(pendingChart) pendingChart.abort();
+    if(IMG_URL) URL.revokeObjectURL(IMG_URL);
     if(ZOOM_INST && ZOOM_INST.destroy) ZOOM_INST.destroy();
     ZOOM_INST=null;
     // Isolate any pending online renderer from the next result.
@@ -587,6 +605,11 @@
     doRender();
     $('#viewerCard').scrollIntoView({block:'start'});
   }
+  $('#songs').addEventListener('error',function(e){
+    var image=e.target;
+    if(image.matches('img.jk') && image.getAttribute('src').startsWith('off/byd/'))
+      image.src='jackets/'+image.closest('.song').dataset.id+'.webp';
+  },true);
   $('#songs').addEventListener('click',function(e){
     var row=e.target.closest('.song');
     if(row)pick(row.dataset.id,row.dataset.d);
@@ -706,9 +729,5 @@
   wireActs();
 })();
 </script>
-<script src="_chartjs/aff-parser.js"></script>
-<script src="_chartjs/chart-overview.js"></script>
-<script src="_chartjs/chart-zoom.js"></script>
-<script src="_chartjs/chart-online.js"></script>
 </body>
 </html>

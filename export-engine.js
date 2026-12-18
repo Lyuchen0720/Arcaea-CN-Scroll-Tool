@@ -596,12 +596,21 @@ var ArcPTT = (function(){
     if(!Number.isFinite(n) || n<=0) return {diff:label, cc:0, source:'missing'};
     return {diff:label, cc:Number.isInteger(n)?n+0.4:n, source:'fallback'};
   }
+  // 国服 songlist 的 jacketOverride 与难度专属标题。保留歌曲 ID 供签名和定数查询。
+  const bydCovers = new Set(["lostcivilization", "goodtek", "fairytale", "shadesoflight", "vexaria", "qualia", "pragmatism", "lumia", "dement", "infinityheaven", "partyvinyl", "kanagawa", "ignotus", "moonheart", "trappola", "axiumcrisis", "redandblue", "singularity", "nexttoyou", "bethere", "cyberneciacatharsis", "inkarusi", "bookmaker", "dropdead", "nhelv", "purgatorium", "libertas", "antithese", "viciousheroism", "heavensdoor", "freefall", "heavenlycaress", "laqryma", "einherjar", "oblivia", "tempestissimo", "purpleverse", "eccentrictale", "kyogenkigo", "smallcloud", "last", "saintorsinner"]);
+  const bydTitles = {"pragmatism": "PRAGMATISM -RESURRECTION-", "ignotus": "Ignotus Afterburn", "axiumcrisis": "Axium Divergence", "redandblue": "Red and Blue and Green", "singularity": "Singularity VVVIP", "dropdead": "overdead.", "viciousheroism": "Vicious [ANTi] Heroism", "last": "Last | Moment"};
+  function bydArt(id,diff){
+    return bydCovers.has(id) && /^(3|BYD|Beyond)$/i.test(String(diff).trim()) ? 'off/byd/'+id+'.jpg' : '';
+  }
+  function chartTitle(id,diff,base){
+    return bydArt(id,diff) && bydTitles[id] || base;
+  }
   function row(r){
     const info=chart(r.id,r.diff,r.cc), s=Number(r.score)||0;
     const bonus=s>=10000000?2:s>=9800000?1+(s-9800000)/200000:(s-9500000)/300000;
     const passed=/^(?:[1-5]|TC|FR|PM|EC|HC|Track Complete|Full Recall|Pure Memory|Easy Clear|Hard Clear)$/i.test(String(r.clear).trim());
     const pot=info.cc && s>0 ? Math.max(0,info.cc+bonus)+(passed?0.2:0) : 0;
-    return {...r,...info,rawDiff:r.rawDiff??r.diff,pot};
+    return {...r,...info,song:chartTitle(r.id,info.diff,r.song),rawDiff:r.rawDiff??r.diff,pot};
   }
   function best(rows,n=50){
     const byChart=new Map();
@@ -625,7 +634,7 @@ var ArcPTT = (function(){
   function estimate(p){
     return p.b50.length ? (Math.floor(p.est*1000+1e-8)/1000).toFixed(3) : '—';
   }
-  return {chart,row,best,summary,account,estimate};
+  return {chart,row,best,summary,account,estimate,bydArt,chartTitle};
 })();
 /* ===== export-engine.js · 导出模板引擎（查分页和预览页共用） =====
    纯 Canvas 绘制，不依赖任何第三方库。
@@ -832,7 +841,7 @@ function f_drawBlock(G, x, y, w, list, cols, rowH, sm, imgs, opt){
   var colW = (w - gap * (cols - 1)) / cols;
   for (var i = 0; i < list.length; i++){
     var col = i % cols, row = Math.floor(i / cols);
-    f_drawSongRow(G, x + col * (colW + gap), y + row * rowH, colW, list[i], i + 1, imgs[list[i].id], sm, { rowH: rowH, judgeBar: !(opt && opt.judgeBar === false) });
+    f_drawSongRow(G, x + col * (colW + gap), y + row * rowH, colW, list[i], i + 1, imgs[coverKey(list[i])], sm, { rowH: rowH, judgeBar: !(opt && opt.judgeBar === false) });
   }
 }
 
@@ -1589,11 +1598,12 @@ function TjacketUrls(id){
   return out;
 }
 
+function coverKey(r){return ArcPTT.bydArt(r.id,r.diff)||r.id;}
 function jacketNeeds(d){
   var need = {};
   [d.b50, d.b30, d.r10, d.recent].forEach(function(list){
     if (!list) return;
-    list.forEach(function(r){ if (r.id && !need[r.id]) need[r.id] = TjacketUrl(r.id); });
+    list.forEach(function(r){ if (r.id) need[coverKey(r)] = r.id; });
   });
   return need;
 }
@@ -1666,7 +1676,8 @@ function loadJacketImages(need){
   var imgs = {};
   var loader = (typeof imgLoad === 'function') ? imgLoad : defaultImgLoad;
   return Promise.all(Object.keys(need).map(function(id){
-    var urls = TjacketUrls(id), i = 0;
+    var urls = TjacketUrls(need[id]), i = 0;
+    if (id !== need[id]) urls.unshift(id);
     function step(){
       if (i >= urls.length) return Promise.resolve(null);
       return loader(urls[i++]).then(function(im){
@@ -1822,7 +1833,7 @@ async function buildScoreImage(opt={}){
     const w=Math.round(tw),ix=left+4,iy=y+4,right=left+w-4;
     c.save();c.shadowColor='#37235422';c.shadowBlur=10;c.shadowOffsetY=4;
     rect(left,y,w,th,paper);c.restore();
-    const art=covers[row.id];
+    const art=covers[coverKey(row)];
     if(art){
       const scale=Math.min(ph/art.width,ph/art.height);
       const aw=art.width*scale,ah=art.height*scale;

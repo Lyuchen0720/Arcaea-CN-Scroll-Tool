@@ -246,12 +246,6 @@
        color:var(--dim);margin-left:6px;font-weight:600}
   .tag.ok{color:#1a9c63;border-color:rgba(26,156,99,.35);background:rgba(26,156,99,.06)}
   .tag.bad{color:#d5284a;border-color:rgba(213,40,74,.3);background:rgba(213,40,74,.05)}
-.pgfoot{margin:22px 0 6px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:11.5px;color:#a9a4b6;line-height:1.8}
-.pgfoot a{color:var(--purple);text-decoration:none;font-weight:600}
-.pgfoot a:hover{text-decoration:underline}
-.pgfoot .sep{opacity:.4;margin:0 7px}
-.pgfoot .fa{margin-top:4px;opacity:.85;font-size:11px}
-.pgfoot .fa b{color:#3d2a52;font-weight:700}
 .bgwrap,.bgphoto{display:none}
 
 /* ---------- 官方渠道卡片 ---------- */
@@ -499,8 +493,31 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .desktop #controls.exporting{max-width:620px;margin-inline:auto}
   .desktop.starting #controls,.desktop #controls[hidden],.desktop #resultBar[hidden],#desktopSource[hidden]{display:none!important}
   .desktop #controls[aria-busy=true]{opacity:.7}
-  .desktop .pgfoot button{font-size:12px}
+
   html.desktop:not(.ready) :is(#profile,#recent,#b30){display:none!important}
+</style>
+<style>
+#sideDock{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1000;color:var(--txt);filter:drop-shadow(0 8px 20px #32145e1c)}
+#sideDock [hidden]{display:none}
+#sideDock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#sideOpen,#sideClose{display:flex;align-items:center;justify-content:center;color:var(--purple);padding:0}
+#sideOpen{flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-left:0;border-radius:0 12px 12px 0;width:40px;height:76px;font-size:12px}
+#sidePanel{margin-left:18px;width:min(232px,calc(100vw - 36px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+.sideHead,.sideGroup,#sidePanel a{display:flex;align-items:center}
+.sideHead{gap:10px;padding:0 0 12px 6px;border-bottom:1px solid var(--line);font-size:16px;letter-spacing:.06em}
+.sideHead:before{content:'';width:9px;height:9px;border:2px solid var(--purple);transform:rotate(45deg)}
+#sideClose{margin-left:auto;background:var(--line2);border-radius:8px;width:32px;height:32px}
+#sidePanel nav{padding:8px 0}
+#sidePanel a{gap:12px;padding:11px 8px;line-height:22px;color:var(--txt);font-size:14px;text-decoration:none;border-radius:8px;font-weight:600}
+#sidePanel a svg,.sideGroup b{color:var(--purple)}
+#sidePanel a span{margin-left:auto;color:var(--dim)}
+#sidePanel a:is(:hover,:focus-visible){background:var(--line2);color:var(--purple)}
+.sideGroup{justify-content:space-between;padding:14px 4px;border-top:1px solid var(--line);font-size:13px}
+.sideGroup b{user-select:all;font-size:14px;letter-spacing:.04em}
+#sidePanel #webUpdate{width:100%;font-size:14px;padding:11px 0;border-radius:9px}
+.sideCredit{font-size:11px;color:color-mix(in srgb,var(--txt) 36%,var(--dim));line-height:1.75;margin-top:12px;padding:0 3px}
+.sideCredit b{color:var(--txt)}
+@media(max-width:1150px){#sideOpen{width:32px;height:64px}#sideDock{top:auto;bottom:22px;transform:none}#sidePanel{max-height:calc(100dvh - 44px)}}
 </style>
 </head>
 <body>
@@ -609,7 +626,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <button id="expImg">预览并导出</button>
       <span id="tplState" hidden></span>
     </div>
-    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.4.4</small>
+    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.4.7</small>
   </div>
   <div id="profile" class="card hide">
     <div class="hero">
@@ -852,15 +869,16 @@ function verifyCsv(rows){
   return { total: total, signed: signed, bad: bad, level: level, text: text };
 }
 </script>
-<script src="export-engine.js?v=7f137c175fb9"></script>
+<script src="export-engine.js?v=7dc630bbba43"></script>
 <script>
 var JACKETS = {};   // id -> dataURL
 
 var LOCAL = {};          // 本地路径映射：模拟器导出的曲绘目录（file:// 或 绝对路径）
-function jacketImg(id){
+function jacketImg(id,diff){
   if (!id) return '<div class="jk ph">&#9835;</div>';
   // 1) 本地目录优先  2) 用户导入的 zip  3) 仓库内置 WebP
   var src = JACKETS[id] || (LOCAL.__base ? LOCAL.__base + '/' + id + '.jpg' : '') || (JK_PREFIX + id + '.webp');
+  src = ArcPTT.bydArt(id,diff) || src;
   return '<img class="jk" loading="lazy" src="' + src + '" alt="" data-jk="' + id + '">';
 }
 
@@ -869,6 +887,10 @@ var JK_TRIES = {}, JK_MAX = 3, JK_DELAY = [400, 1200];
 
 function jkFail(im){
   var id = im.getAttribute('data-jk') || '';
+  if ((im.getAttribute('src')||'').startsWith('off/byd/')) {
+    im.src = jacketSrc(id);
+    return;
+  }
   var n = (JK_TRIES[id] = (JK_TRIES[id] || 0) + 1);
   if (n <= JK_MAX){
     var src = im.getAttribute('src') || '';
@@ -942,7 +964,7 @@ function scoreRow(rank,title,diff,cc,score,p,id,clear){
   const grade=gradeFor(score);
   const gradeArt=scoreBadge('grade_'+(grade==='EX+'?'explus':grade.toLowerCase()),grade);
   return '<div class="song"><div class="rank">'+String(rank).padStart(2,'0')+'</div>'
-    + jacketImg(key)+'<div class="ttl">'+safeText(title)+'<span class="artist">'+safeText(artists.get(key)||'')+'</span></div>'
+    + jacketImg(key,diff)+'<div class="ttl">'+safeText(title)+'<span class="artist">'+safeText(artists.get(key)||'')+'</span></div>'
     + '<div class="difficulty" title="计算定数 '+Number(cc).toFixed(1)+'"><span class="tierTag">'+badge+'</span>'+safeText(level)+'</div>'
     + '<span class="clearMark">'+clearIcon(clear)+'</span>'
     + '<span class="grade">'+gradeArt+'</span>'
@@ -1078,7 +1100,7 @@ function drawLatest(){
   const detail=(label,n)=>'<div>'+label+'<b>'+safeText(n??'—')+'</b></div>';
   const diff=r.delta?' · 较上次查询 '+(r.delta>0?'+':'')+r.delta.toLocaleString('en-US'):'';
   const source=r.server?'最近游玩':playTime(r)?'CSV 最近记录':'CSV 首条记录 · 无游玩时间';
-  const cover=/^[\w-]+$/.test(r.id)?jacketImg(r.id):jacketImg('');
+  const cover=/^[\w-]+$/.test(r.id)?jacketImg(r.id,r.diff):jacketImg('');
   const status=clear?clearIcon(r.clear)+clear[2].toUpperCase():'';
   $('#recentBody').innerHTML='<article class="play">'+cover+'<div class="playInfo">'+
     '<div class="playTitle">'+safeText(title)+'</div><div class="byline">'+safeText(meta.artist||'')+'</div>'+
@@ -1222,7 +1244,10 @@ $('#exportPlay').onclick=async function(){
     const [bg,banner,section,pure,far,lost,back,mid,vignette,partner,avatar,jacket,level,medal,badge,topBar,recentButton,cloud,frame,rating,nameplate]=await Promise.all([
       ...['results_bg','res_banner','res_scoresection','pure-count','far-count','lost-count','back','mid_button','vignette'].map(skin),
       asset('off/chars/24.webp'),asset('off/char_24_mini.webp'),
-      !online && r.id==='arcahv' ? asset('off/recent/arcahv.jpg').then(img=>img||loadImg(jacketSrc(/^[\w-]+$/.test(r.id)?r.id:''))) : loadImg(jacketSrc(/^[\w-]+$/.test(r.id)?r.id:'')),
+      (async ()=>{
+        const special=ArcPTT.bydArt(r.id,r.diff)||(!online && r.id==='arcahv'?'off/recent/arcahv.jpg':'');
+        return (special && await asset(special)) || loadImg(jacketSrc(/^[\w-]+$/.test(r.id)?r.id:''));
+      })(),
       asset(DIF_SRC[diff]),asset(GRADE_SRC[grade]),asset(CLEAR_BIG_SRC[cm.k]),
       skin('top_bar_bg'),skin('top_button_special'),skin('cloud_sync'),asset('off/char_icon_border.png'),
       ptt?asset('off/rating_'+tier+'.png'):null,
@@ -2065,7 +2090,7 @@ function setupDesktop(){
     update.className='plain';
     update.textContent='检查界面更新';
     update.onclick=()=>run('webupdate');
-    $('.pgfoot')?.append(update);
+    $('#sideUpdate')?.append(update);
   });
   const save=document.createElement('button');
   save.className='plain';
@@ -2165,11 +2190,38 @@ function loadJackets(){
     </div>
   </div>
 </div>
-  <div class="pgfoot">
-    <div><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener">视频教程</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest" target="_blank" rel="noopener">下载提取工具</a><span class="sep">·</span><a href="https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/" target="_blank" rel="noopener">在线版</a></div>
-    <div style="color:var(--purple);font-size:13px"><span style="white-space:nowrap;user-select:all">QQ 交流群 1138099885</span></div>
-    <div class="fa">作者 <b>Lyuchen0720</b> · 曲绘版权归 lowiro 所有，仅用于曲目识别</div>
-  </div>
+<div id="sideDock">
+<button type="button" id="sideOpen" aria-controls="sidePanel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>工具</button>
+<aside id="sidePanel" aria-label="快捷工具" hidden>
+  <div class="sideHead"><strong>快捷工具</strong><button type="button" id="sideClose" aria-label="收起侧边栏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <nav aria-label="工具链接"><a href="https://www.bilibili.com/video/BV1vGykzgEL1/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM10 8l6 4-6 4Z"/></svg>视频教程<span aria-hidden="true">↗</span></a>
+<a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>GitHub 仓库<span aria-hidden="true">↗</span></a>
+<a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载提取工具<span aria-hidden="true">↗</span></a>
+<a href="https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2"/></svg>在线版<span aria-hidden="true">↗</span></a></nav>
+  <div class="sideGroup"><span>QQ 交流群</span><b>1138099885</b></div>
+  <div id="sideUpdate"></div>
+  <div class="sideCredit">作者　<b>Lyuchen0720</b><br>曲绘 © lowiro · 仅用于曲目识别</div>
+</aside>
+</div>
+<script>
+(()=>{
+  const dock=document.getElementById('sideDock'),panel=document.getElementById('sidePanel');
+  const openBtn=document.getElementById('sideOpen'),closeBtn=document.getElementById('sideClose');
+  const wide=matchMedia('(min-width:1610px) and (min-height:650px)');
+  function show(open,focus=false){
+    panel.hidden=!open;
+    openBtn.hidden=open;
+    openBtn.setAttribute('aria-expanded',String(open));
+    if(focus)(open?closeBtn:openBtn).focus({preventScroll:true});
+  }
+  show(wide.matches);
+  wide.addEventListener('change',()=>show(wide.matches));
+  openBtn.onclick=()=>show(true,true);
+  closeBtn.onclick=()=>show(false,true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)show(false,true)});
+  document.addEventListener('pointerdown',e=>{if(!wide.matches&&!dock.contains(e.target))show(false)});
+})();
+</script>
 <button type="button" class="tgBtn" id="themeBtn" aria-label="切换明暗">☾</button>
 <div class="tgTip" id="themeTip">切到暗色</div>
 </body>
