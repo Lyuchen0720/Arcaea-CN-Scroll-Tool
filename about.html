@@ -608,7 +608,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <button id="expImg">预览并导出</button>
       <span id="tplState" hidden></span>
     </div>
-    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.2.0</small>
+    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.4.4</small>
   </div>
   <div id="profile" class="card hide">
     <div class="hero">
@@ -851,7 +851,7 @@ function verifyCsv(rows){
   return { total: total, signed: signed, bad: bad, level: level, text: text };
 }
 </script>
-<script src="export-engine.js"></script>
+<script src="export-engine.js?v=ab9843811432"></script>
 <script>
 var JACKETS = {};   // id -> dataURL
 
@@ -942,7 +942,7 @@ function scoreRow(rank,title,diff,cc,score,p,id,clear){
   const gradeArt=scoreBadge('grade_'+(grade==='EX+'?'explus':grade.toLowerCase()),grade);
   return '<div class="song"><div class="rank">'+String(rank).padStart(2,'0')+'</div>'
     + jacketImg(key)+'<div class="ttl">'+safeText(title)+'<span class="artist">'+safeText(artists.get(key)||'')+'</span></div>'
-    + '<div class="difficulty"><span class="tierTag">'+badge+'</span>'+safeText(level)+'</div>'
+    + '<div class="difficulty" title="计算定数 '+Number(cc).toFixed(1)+'"><span class="tierTag">'+badge+'</span>'+safeText(level)+'</div>'
     + '<span class="clearMark">'+clearIcon(clear)+'</span>'
     + '<span class="grade">'+gradeArt+'</span>'
     + '<div class="sc">'+fmt(score).replace(/(\d)(?=(\d{3})+$)/g,'$1,')+'</div>'
