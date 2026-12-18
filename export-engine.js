@@ -582,11 +582,15 @@ var ArcPTT = (function(){
     const key = String(diff).trim().toUpperCase();
     let i = tags.findIndex((t,j)=>key===t || key===String(j) || key===names[j].toUpperCase());
     const local = verified[id] || {}, ref = reference[id] || {};
-    // 旧 CSV 把难度 4 也写成 Beyond。只有唯一对应时才纠正。
-    if(i===3 && !(local.BYD || ref.BYD) && (local.ETR || ref.ETR)) i=4;
+    // 国服把 INS 谱面放在难度 3。保留 Beyond 显示与原始签名字段，定数优先匹配真实 BYD。
+    const hasIns=local.INS || ref.INS;
+    if(hasIns && key==='INS') i=3;
+    // 旧 CSV 把难度 4 也写成 Beyond，仅在没有 BYD 或 INS 时纠正。
+    if(i===3 && !(local.BYD || ref.BYD || hasIns) && (local.ETR || ref.ETR)) i=4;
     const tag=tags[i], label=names[i] || diff;
-    if(local[tag]) return {diff:label, cc:local[tag], source:'cn'};
-    if(ref[tag]) return {diff:label, cc:ref[tag], source:'reference'};
+    const lookup=i===3 && hasIns && (key==='INS' || !(local.BYD || ref.BYD)) ? 'INS' : tag;
+    if(local[lookup]) return {diff:label, cc:local[lookup], source:'cn'};
+    if(ref[lookup]) return {diff:label, cc:ref[lookup], source:'reference'};
     const n=parseFloat(fallback);
     if(!Number.isFinite(n) || n<=0) return {diff:label, cc:0, source:'missing'};
     return {diff:label, cc:Number.isInteger(n)?n+0.4:n, source:'fallback'};
