@@ -153,6 +153,93 @@ DATA.push({g:'3.2',from:'2026-12-17',to:'2026-12-17',count:1,items:[{
   tag:'v3.2.0',at:'2026-12-17',title:'网页版 · 统一潜力值计算和成绩导出',
   lines:['最近游玩合并至查分页，只显示最后一首，优先采用服务端记录，支持单曲成绩图下载。桌面自动提取不再回填密码框。成绩列表新增曲师、通关图标，放大 FR、PM 与 EX，移除成绩分布模块。桌面网页入口改用本地 /site 合并查分页。','查分、最近成绩、历史记录和导出共用同一套计算。定数参考 ArcHelper 7.3.1，可能与国服不同。','旧 CSV 中标为 Beyond 的成绩，在曲目只有 ETR 而没有 BYD 时自动纠正，保留原始难度用于签名校验。','导出优先显示服务器返回的账号 PTT，缺失时以 EST. PTT 标明本地估算。此次仅更新网页，Windows 下载版本保持不变。']
 }]});
+var RELEASE_LOG = [
+  {
+    "tag": "v3.2.1",
+    "at": "2026-12-17",
+    "title": "桌面端统一查分入口",
+    "lines": [
+      "启动工具后直接进入合并查分页，可在同一页面提取和查看成绩。",
+      "移除旧提取入口和成绩分布卡片。"
+    ]
+  },
+  {
+    "tag": "v3.2.2",
+    "at": "2026-12-17",
+    "title": "调整提取面板布局",
+    "lines": [
+      "简化按钮样式，增加提示文字行距和操作区留白。"
+    ]
+  },
+  {
+    "tag": "v3.3.0",
+    "at": "2026-12-17",
+    "title": "最近成绩支持单曲结算图",
+    "lines": [
+      "在查分页查看最近一首成绩并导出结算图。",
+      "移除 R10 和密码输入框，保留 BEST 50 排序与导出。"
+    ]
+  },
+  {
+    "tag": "v3.3.1",
+    "at": "2026-12-18",
+    "title": "网页支持独立热更新",
+    "lines": [
+      "网页和 EXE 分别记录版本，优先比对更新包摘要，避免漏掉网页更新。",
+      "调整提取面板的按钮、说明和状态提示间距。"
+    ]
+  },
+  {
+    "tag": "v3.3.2",
+    "at": "2026-12-18",
+    "title": "模拟器设备选择与 BEST 50 搭档构图",
+    "lines": [
+      "启动时自动检测 ADB，分开「打开模拟器」和「提取成绩」。连接多台设备时可选择目标设备。",
+      "横版 BEST 50 调整为 2200 × 1713，顶部横幅高 300 像素，按搭档立绘调整大小和位置。"
+    ]
+  },
+  {
+    "tag": "v3.3.3",
+    "at": "2026-12-18",
+    "title": "最近成绩导出样式更新",
+    "lines": [
+      "调整用户名、主分数和最高分字体，放大难度菱形，优化 MAX RECALL 排版。",
+      "更新顶部名牌、头像框和最近按钮，在头像右下角显示账号 PTT 和星级徽章。"
+    ]
+  },
+  {
+    "tag": "v3.4.0",
+    "at": "2026-12-18",
+    "title": "精简桌面程序，修复变速谱面渲染",
+    "lines": [
+      "单文件版从 102.09 MiB 减至 67.48 MiB，便携版解压后从 153.08 MiB 减至 96.56 MiB。",
+      "移除预生成谱面缓存和冗余依赖，保留内置谱面、曲绘、搭档立绘和原始画质。",
+      "修复部分变速谱面无法解析 BPM 的问题。请下载新版 EXE 或便携版以获得这些改进。"
+    ]
+  },
+  {
+    "tag": "v3.4.1",
+    "at": "2026-12-18",
+    "title": "补齐更新日志并同步版本统计",
+    "lines": [
+      "补齐 v3.2.1 至 v3.4.0 的 7 条历史记录。",
+      "更新日志可按 v3.3 和 v3.4 筛选，版本统计与当前版本同步更新。"
+    ]
+  }
+];
+RELEASE_LOG.forEach(function(entry){
+  var key = entry.tag.slice(1).split('.').slice(0,2).join('.');
+  var group = DATA.find(function(g){ return g.g === key; });
+  if (!group) {
+    group = {g:key,from:entry.at,to:entry.at,items:[]};
+    DATA.push(group);
+  }
+  group.items = group.items.filter(function(v){return v.tag !== entry.tag;});
+  group.items.unshift(entry);
+  group.count = group.items.length;
+  if (entry.at < group.from) group.from = entry.at;
+  if (entry.at > group.to) group.to = entry.at;
+});
 var ALL = [];
 DATA.forEach(function(g){ g.items.forEach(function(v){ ALL.push(v); }); });
 
