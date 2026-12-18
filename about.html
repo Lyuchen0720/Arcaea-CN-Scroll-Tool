@@ -292,7 +292,12 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #controls h2{margin:0}
   #controls h2:before,.wrap :is(#recent,#b30) h2:before{content:"";width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--brand);flex:none}
   #controls h3,#controls label,.dataPanel p{font-size:14px;color:var(--soft);margin:0}
-  #controls .tag,#sortBest,#exportPlay{margin-left:auto}
+  #controls .tag,#sortBest,.playActions{margin-left:auto}
+  .playActions{display:inline-flex;align-items:center;gap:4px}
+  #refreshPlay{display:inline-flex;align-items:center;gap:5px}
+  #refreshPlay:hover{background:var(--tint)}
+  #refreshPlay:disabled{opacity:.65;cursor:wait}
+  #singleStatus:not(:empty){margin-top:9px}
   #controls .tag{color:var(--brand);border:1px solid var(--edge);padding:2px 8px}
   .exportPanel{grid-column:2;grid-row:1/3}
   .copyright{grid-column:1/-1;text-align:center;color:var(--soft)}
@@ -450,7 +455,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     #tok,#csv{font-size:16px}
     #resultBar{padding:12px}
     #resultBar button{letter-spacing:0}
-    #exportPlay{font-size:12px;padding:5px}
+    #exportPlay,#refreshPlay{font-size:12px;padding:5px}
   }
 </style>
 <link rel="stylesheet" href="off/web-fonts.css">
@@ -461,7 +466,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #desktopSource h2{color:var(--brand);font-size:clamp(18px,3vw,22px);margin:0}
   #desktopSource>p{margin:12px 0 18px}
   #desktopSource>#deviceStatus{margin:14px 0 18px}
-  #desktopSource p,#deviceName{font-size:14px;line-height:1.85;color:var(--soft);overflow-wrap:anywhere}
+  #desktopSource p,#deviceName,#singleDevice{font-size:14px;line-height:1.85;color:var(--soft);overflow-wrap:anywhere}
   #desktopSource .sourceActions>button:not(.plain){min-height:44px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);border-radius:0}
   #launchMumu{flex:1 1 140px}
   #scrape{flex:2 1 160px}
@@ -481,6 +486,8 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #deviceOptions button{color:var(--brand);font-weight:600;clip-path:none}
   #deviceOptions button:hover{border-color:var(--brand)}
   .deviceTools{display:flex;gap:8px}
+  #deviceOptions [hidden]{display:none}
+  #singleDevice{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
   #connection{font-size:13px;color:var(--soft);margin:12px 0;overflow-wrap:anywhere}
   #connection:before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--soft)}
   #connection[data-ready=true]:before{background:#23ab83}
@@ -541,7 +548,10 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <div class="deviceGrid">
         <label for="adbPath">ADB 路径</label><input id="adbPath" autocomplete="off" placeholder="自动检测或输入 adb.exe 路径">
         <div class="deviceTools"><button id="findAdb">浏览</button><button id="detectDevice">重新检测</button></div>
-        <label for="deviceName">目标设备</label><select id="deviceName" disabled><option value="">正在检测…</option></select>
+        <label for="deviceName">目标设备</label>
+        <select id="deviceName" disabled hidden></select>
+        <span id="singleDevice">正在检测…</span>
+        <button id="confirmDevice" hidden></button>
         <button id="checkDevice">检查状态</button>
       </div>
     </details>
@@ -636,13 +646,21 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   </div>
 
   <div id="recent" class="card hide">
-    <h2>最近成绩 <span class="subtitle">LAST PLAY</span><button class="plain" id="exportPlay">导出单曲成绩图</button></h2>
-    <div id="singleStatus" role="status"></div>
+    <h2>最近成绩 <span class="subtitle">LAST PLAY</span>
+      <span class="playActions">
+        <button type="button" class="plain" id="refreshPlay" aria-label="刷新最近成绩" title="查询账号最新游玩记录">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg>
+          <span>刷新</span>
+        </button>
+        <button class="plain" id="exportPlay">导出单曲成绩图</button>
+      </span>
+    </h2>
     <dialog id="playPreview" aria-label="单曲成绩图预览">
       <form method="dialog"><a id="savePlay" download>下载 PNG</a><button class="plain">关闭预览</button></form>
       <img id="playPng" alt="最近一次游玩的结算图">
     </dialog>
     <div id="recentBody"></div>
+    <div id="singleStatus" role="status"></div>
     <span id="recentSig" class="sig"></span>
   </div>
 
@@ -693,10 +711,10 @@ function apiBase(){
   return '';
 }
 
-function api(path, tok){
+function api(path, tok, signal){
   var base = apiBase();
   var url = (base ? base : '') + '/api' + path;
-  return fetch(url, { headers: { 'X-Token': tok || '' } })
+  return fetch(url, { signal, cache:'no-store', headers: { 'X-Token': tok || '' } })
     .then(function(r){ return r.text().then(function(t){ return { status: r.status, text: t }; }); })
     .then(function(o){
       try { return JSON.parse(o.text); }
@@ -964,14 +982,13 @@ function latestPlay(rows,me,sm){
   const best=rows.find(r=>r.id===id&&r.diff===diff);
   const ts=playTime({ts:s.time_played});
   return ArcPTT.row({
-    server:true,id,diff,song:best?.song||info.title,cc:best?.cc??info.difficulties?.[s.difficulty],
+    server:true,ts,id,diff,song:best?.song||info.title,cc:best?.cc??info.difficulties?.[s.difficulty],
     score:Number(s.score),high_score:Number(s.high_score)||Math.max(best?.score||0,Number(s.score)),
     clear:s.clear_type,max_recall:s.max_recall,shiny:s.shiny_perfect_count,pure:s.perfect_count,
     far:s.near_count,lost:s.miss_count,date:ts?new Date(ts).toLocaleString('zh-CN',{hour12:false}):''
   });
 }
-function showLatest(rows,me,sm){
-  const r=latestPlay(rows,me,sm);
+function showLatest(rows,me,sm,r=latestPlay(rows,me,sm)){
   currentPlay=r;
   $('#recent').classList.toggle('hide',!r);
   $('#recentBody').replaceChildren();
@@ -993,6 +1010,55 @@ function showLatest(rows,me,sm){
   }catch(e){ /* 禁用存储时仍可查询和导出 */ }
   drawLatest();
 }
+// 只刷新最近一次游玩，保留 CSV、BEST 50 排序和页面位置。
+$('#refreshPlay').onclick=async function(){
+  const button=this, caption=button.querySelector('span'), status=$('#singleStatus');
+  const previous=currentPlay, account=LAST.me, exportButton=$('#exportPlay');
+  if(!previous||button.disabled||$('#go').disabled||exportButton.disabled)return;
+  const token=cleanToken($('#tok').value||desktopToken);
+  if(!account||!token){
+    status.textContent='仅凭 CSV 无法获取新游玩记录，请先查询账号或重新提取成绩。';
+    return;
+  }
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  const isCurrent=()=>currentPlay===previous&&LAST.me===account&&!$('#go').disabled&&
+    token===cleanToken($('#tok').value||desktopToken);
+  button.disabled=exportButton.disabled=true;
+  caption.textContent='刷新中';
+  status.textContent='';
+  try{
+    const response=await api('/user/me',token,controller.signal);
+    if(!isCurrent())return;
+    const me=response?.value;
+    if(!response?.success||!me){
+      status.textContent='刷新失败，请检查登录状态和网络后重试。';
+      return;
+    }
+    if(['user_id','user_code'].some(k=>account[k]!=null&&me[k]!=null&&String(account[k])!==String(me[k]))){
+      status.textContent='账号已变化，请重新查询账号。';
+      return;
+    }
+    const rows=LAST.rows||[], sm=LAST.sm||{};
+    const next=latestPlay(rows,me,sm);
+    if(!next?.server||(previous.server&&previous.ts&&next.ts<previous.ts)){
+      status.textContent='暂未获取到新记录，已保留当前成绩。';
+      return;
+    }
+    if(previous.server&&['id','diff','ts','score','high_score','pure','shiny','far','lost','clear','max_recall'].every(k=>next[k]===previous[k])){
+      status.textContent='暂无新成绩，刚打完可稍后再刷新。';
+      return;
+    }
+    showLatest(rows,me,sm,next);
+    status.textContent='最近成绩已更新。';
+  }catch(error){
+    if(isCurrent())status.textContent=error.name==='AbortError'?'刷新超时，请稍后重试。':'刷新失败，请检查网络后重试。';
+  }finally{
+    clearTimeout(timer);
+    button.disabled=exportButton.disabled=false;
+    caption.textContent='刷新';
+  }
+};
 function playClear(r){
   const k=String(r.clear??'').trim().toLowerCase();
   return clearIcons.find((item,i)=>String(i)===k||item.slice(1).some(s=>s.toLowerCase()===k));
@@ -1379,7 +1445,7 @@ function load(){
       if(rows.length){
         renderStats(rows,sm,v);
       }else{
-        LAST.rows=null;
+        LAST.rows=null; LAST.sm=sm||{};
         $('#recentSig').textContent='';
         $('#b30').classList.add('hide');
         showLatest([],v,sm);
@@ -1871,27 +1937,55 @@ function setupDesktop(){
   }
   let active=false,adb='';
   const selector=$('#deviceName'), pathField=$('#adbPath'), connection=$('#connection');
-  let selected='', selectable=false, generation=0, timer;
+  const single=$('#singleDevice'), confirmDevice=$('#confirmDevice');
+  let selected='', bootKey='', deviceInfo={}, selectable=false, generation=0, timer;
+  function deviceLabel(serial){
+    return [deviceInfo[serial]?.label,serial].filter(Boolean).join(' · ');
+  }
   function showSelection(){
     connection.dataset.ready=String(!!selector.value);
-    connection.textContent=selector.value?'已连接 · '+selector.value:
-      selected?'所选设备已断开，请重新选择':selector.options.length>1?'检测到多台设备，请选择目标设备':'未连接模拟器';
+    connection.textContent=selector.value?(deviceInfo[selector.value]?.label||selector.value)+' · 已连接':
+      selected?'原设备连接已变化，请重新确认':selector.options.length>1?'检测到多台设备，请选择目标设备':'未连接模拟器';
   }
-  selector.onchange=()=>{selected=selector.value;showSelection();deviceMessage('');};
+  selector.onchange=()=>{
+    selected=selector.value;
+    bootKey=deviceInfo[selected]?.bootKey||'';
+    showSelection();
+    deviceMessage('');
+  };
+  confirmDevice.onclick=()=>{
+    selector.value=confirmDevice.dataset.serial;
+    selector.onchange();
+    confirmDevice.hidden=true;
+    single.hidden=false;
+  };
   function renderDevices(r){
     if(!r.devices)return;
     adb=r.adb||'';
     selectable=!!r.selectable;
     if(document.activeElement!==pathField)pathField.value=adb;
+    deviceInfo=r.deviceInfo||{};
     const devices=[...new Set(r.devices)];
-    if(!selected&&devices.length===1)selected=devices[0];
-    selector.replaceChildren(...devices.map(d=>new Option(d,d)));
-    if(!devices.includes(selected)){
+    const only=devices.length===1?devices[0]:'';
+    const match=bootKey?devices.find(d=>deviceInfo[d]?.bootKey===bootKey):
+      (selected?devices.find(d=>d===selected):only);
+    if(match){
+      selected=match;
+      bootKey=deviceInfo[match]?.bootKey||'';
+    }
+    selector.replaceChildren(...devices.map(d=>new Option(deviceLabel(d),d)));
+    if(!match){
       selector.prepend(new Option(devices.length?'请选择目标设备':'未发现已连接设备',''));
       if(devices.length)$('#deviceOptions').open=true;
     }
-    selector.value=devices.includes(selected)?selected:'';
+    selector.value=match||'';
     selector.disabled=!devices.length;
+    selector.hidden=devices.length<2;
+    single.textContent=only?deviceLabel(only):'未发现已连接设备';
+    confirmDevice.hidden=!only||!!match;
+    confirmDevice.dataset.serial=only;
+    confirmDevice.textContent=only?'使用 '+deviceLabel(only):'';
+    single.hidden=!selector.hidden||!confirmDevice.hidden;
     showSelection();
     if(!r.ok)connection.textContent=r.message;
   }
@@ -1933,7 +2027,7 @@ function setupDesktop(){
         throw Error(selector.disabled?'请启动模拟器并重新检测设备':'请选择目标设备');
       }
       if(target&&!selectable&&selector.options.length>1)throw Error('请更新提取器 EXE 以支持设备选择');
-      let result=await request(action,target?{serial:selector.value}:action==='webupdate'?{force:true}:{});
+      let result=await request(action,target?{serial:selector.value,bootKey}:action==='webupdate'?{force:true}:{});
       if(action==='browse'&&result.ok&&result.path){
         result=await request('set_adb',{path:result.path});
       }
