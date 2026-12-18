@@ -47,7 +47,7 @@
     row.appendChild(btnOut); row.appendChild(lv); row.appendChild(btnIn); row.appendChild(btnFit);
     bar.appendChild(row);
 
-    var hintText = opt.hint || 'Ctrl+滚轮缩放 · 按住拖动 · 双击还原';
+    var hintText = opt.hint || '滚轮缩放 · 按住拖动 · 双击还原';
 
     el.style.maxWidth = 'none';
     el.style.display = 'block';
@@ -126,13 +126,13 @@
       zoomAt(zoom >= 0.99 ? MINZ : 1, r.left + wrap.clientWidth / 2, r.top + wrap.clientHeight / 2);
     });
 
-    // 滚轮默认交给浏览器滚动（上下/左右查看谱面），
-    // 按住 Ctrl 才是缩放 —— 这是地图/图片查看器的通用约定，
-    // 不然想滚着看谱面会变成一路放大
+    // 仅在谱面区域内接管纵向滚轮，缩放中心跟随鼠标。
     function onWheel(e) {
-      if (!(e.ctrlKey || e.metaKey)) return;   // 放行，让原生滚动生效
+      if (!e.deltaY) return;
       e.preventDefault();
-      zoomAt(zoom * (e.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP), e.clientX, e.clientY);
+      var unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 100 : 1;
+      var ticks = Math.max(-1, Math.min(1, e.deltaY * unit / 100));
+      zoomAt(zoom * Math.pow(WHEEL_STEP, -ticks), e.clientX, e.clientY);
     }
     wrap.addEventListener('wheel', onWheel, { passive: false });
 
@@ -196,13 +196,16 @@
       if (zoom < MINZ) zoom = MINZ;
       apply();
     }
+    var observer;
     if (root.ResizeObserver) {
-      try { new root.ResizeObserver(refit).observe(host); } catch (e) {}
+      try { observer = new root.ResizeObserver(refit); observer.observe(host); } catch (e) {}
     } else {
       root.addEventListener('resize', refit);
     }
 
     function destroy() {
+      if (observer) observer.disconnect();
+      root.removeEventListener('resize', refit);
       wrap.removeEventListener('wheel', onWheel);
       wrap.removeEventListener('pointermove', onMove);
       wrap.removeEventListener('pointerup', onUp);

@@ -2,7 +2,7 @@
    在线谱面渲染入口：拉 .aff → 解析 → 渲染成 canvas 放进页面
    - 优先走 Cloudflare Worker 代理（/aff/<song>/<song>_<diff>.aff）
    - 代理没配/失败就直连 raw.githubusercontent
-   - 结果缓存到内存 + sessionStorage，切来切去不用重拉
+   - 结果缓存到内存，切来切去不用重拉
    ============================================================ */
 (function (root) {
   'use strict';
@@ -33,40 +33,28 @@
     // 镜像优先（国内直连可达），raw 兜底
     urls.push(JSD + rel, JSD2 + rel, JSD3 + rel, RAW + rel);
 
-    var i = 0;
+    var i = 0, missing = 0;
     function next() {
       if (i >= urls.length) {
-        var e2 = new Error('谱面源都拉不到（' + rel + '）');
-        e2.notFound = true;
-        return Promise.reject(e2);
+        var message = missing === urls.length ? '各谱面源均未收录该难度' : '无法获取有效谱面，请检查网络或更换谱面源后重新加载';
+        return Promise.reject(new Error(message + '（' + rel + '）'));
       }
       var u = urls[i++];
-      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
-      return fetch(u, { mode: 'cors', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
-        .then(function (r) { if (timer) clearTimeout(timer); return r; }, function (e) { if (timer) clearTimeout(timer); throw e; })
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 5500);
+      return fetch(u, { mode: 'cors', credentials: 'omit', signal: ctrl.signal, cache: 'no-cache' })
         .then(function (r) {
-          if (!r.ok) {
-            var e3 = new Error('HTTP ' + r.status);
-            e3.http = r.status;
-            throw e3;
-          }
+          if (r.status === 404) missing++;
+          if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.text();
         })
         .then(function (txt) {
-          if (!txt || txt.length < 40) throw new Error('谱面内容为空');
+          if (!/^\s*AudioOffset\s*:/i.test(txt) || !/^\s*timing\s*\(/mi.test(txt)) throw new Error('无效谱面');
           MEM[ck] = txt;
           return txt;
         })
-        .catch(function (e) {
-          // 镜像之间是同一份仓库，404/403 说明源站就没有，没必要再试
-          if (e && (e.http === 404 || e.http === 403)) {
-            var e4 = new Error('源站没有这首的谱面（' + rel + '）');
-            e4.notFound = true;
-            return Promise.reject(e4);
-          }
-          return next();
-        });
+        .finally(function () { clearTimeout(timer); })
+        .catch(next);
     }
     return next();
   }
@@ -82,6 +70,7 @@
     var id = (song.id || song.song_id || '').toLowerCase();
     host.innerHTML = '<div class="ph"><div class="spin"></div>正在获取谱面…</div>';
     fetchAff(id, diff).then(function (txt) {
+      if (!host.isConnected) return;
       var chart = root.AffParser.parseAff(txt);
       // 固定暗色配色；版式对齐本地 ArcaeaChartRender：
       // scale=1(380px 轨道) / 按整小节自动分栏 / 250px 每秒
@@ -106,7 +95,7 @@
         cv.style.height = 'auto';
         cv.style.display = 'block';
         cv.style.maxWidth = 'none';
-        root.ChartZoom.mount(host, cv, cv.width, cv.height);
+        var viewer = root.ChartZoom.mount(host, cv, cv.width, cv.height);
       } else {
         // 兜底：模块没加载时退回最朴素的滚动查看
         cv.style.width = cv.width + 'px';
@@ -119,8 +108,9 @@
         wrap.appendChild(cv);
         host.appendChild(wrap);
       }
-      cb && cb(null);
+      cb && cb(null, viewer);
     }).catch(function (e) {
+      delete MEM[id + "|" + diff];
       cb && cb(String(e && e.message ? e.message : e));
     });
   }
