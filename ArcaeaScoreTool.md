@@ -1,4 +1,4 @@
-# Arcaea 国服 · 成绩提取器 v3.4.8
+# Arcaea 国服 · 成绩提取器 v3.5.0
 
 > 国内下载走镜像更快：<https://ghfast.top/https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe>
 
@@ -96,13 +96,19 @@ $('#tok').value = qt || (window.__AUTOTOKEN__ || savedTok);
 
 ## 更新记录
 
+<!-- versions -->
+
 | 版本 | 主要变化 |
-|---|---|
-| **v3.4.8** | 防呆修复：没登录时不再把旧数据当新的返回；a_t 为空 / 0 条成绩会标黄提示；多开 MuMu 自动挑已开机实例；曲绘加载加 6 秒超时 |
-| v3.4.8 | 单实例 + 关页即退（关掉网页 15 秒后自动退出） |
-| v3.4.8 | 模拟器检测增强（注册表 + 扫盘） |
-| v3.4.8 | 数据目录归位到 `%LOCALAPPDATA%\ArcaeaScoreTool\` |
-| v3.4.8 | 曲绘懒加载，体积 31 MB → 27 MB |
+| --- | --- |
+| v3.5.0 | 托盘快捷面板与后台成绩提取 |
+| v3.4.8 | 单曲成绩轨迹与历史记录导入 |
+| v3.4.7 | BYD 独立曲绘与专属曲名、谱面缩放及桌面更新修复 |
+| v3.4.6 | 修复新版桌面端仍显示旧界面的问题 |
+| v3.4.5 | 谱面滚轮缩放与加载修复、快捷工具侧边栏 |
+| v3.4.4 | 介绍页改版、INS 标签与成绩计算缓存修复 |
+<!-- /versions -->
+
+[完整更新日志](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/CHANGELOG.html)
 
 ## 出问题了先看这里
 
