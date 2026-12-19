@@ -1,4 +1,4 @@
-# Arcaea 国服 · 成绩提取器 v3.5.0
+# Arcaea 国服 · 成绩提取器 v3.5.1
 
 > 国内下载走镜像更快：<https://ghfast.top/https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe>
 
@@ -100,12 +100,12 @@ $('#tok').value = qt || (window.__AUTOTOKEN__ || savedTok);
 
 | 版本 | 主要变化 |
 | --- | --- |
+| v3.5.1 | 桌面版瘦身与轻量更新 |
 | v3.5.0 | 托盘快捷面板与后台成绩提取 |
 | v3.4.8 | 单曲成绩轨迹与历史记录导入 |
 | v3.4.7 | BYD 独立曲绘与专属曲名、谱面缩放及桌面更新修复 |
 | v3.4.6 | 修复新版桌面端仍显示旧界面的问题 |
 | v3.4.5 | 谱面滚轮缩放与加载修复、快捷工具侧边栏 |
-| v3.4.4 | 介绍页改版、INS 标签与成绩计算缓存修复 |
 <!-- /versions -->
 
 [完整更新日志](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/CHANGELOG.html)
