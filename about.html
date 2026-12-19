@@ -473,8 +473,21 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     #desktopSource>p,#desktopSource>#deviceStatus{margin:10px 0 14px}
     #deviceOptions{padding-top:14px}
   }
-  #deviceOptions .deviceGrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 16px;align-items:center;margin-top:14px;padding:18px;background:var(--tint);border:1px solid var(--edge);border-radius:12px}
-  .deviceGrid label{color:var(--soft);font-weight:600}
+  .deviceBox{margin-top:16px;padding:20px 22px 12px;background:var(--tint);border:1px solid var(--edge);border-radius:14px}
+  .deviceTop,#advancedAdb,.deviceTarget{display:grid;align-items:center;gap:16px}
+  .deviceTop{grid-template-columns:1fr 1fr auto}
+  .deviceTop small,.deviceBox label{color:var(--soft);font-size:13px}
+  .deviceTop strong{display:block;margin-top:5px;font-size:16px}
+  .deviceTop strong[data-ok=true]:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#27b18a;margin-right:8px}
+  .deviceTarget,#advancedAdb{grid-template-columns:auto minmax(0,1fr) auto;padding:16px 0;border-top:1px solid var(--edge);margin-top:16px}
+  .deviceFoot{display:flex;justify-content:space-between;border-top:1px solid var(--edge);padding-top:6px}
+  #deviceOptions .deviceFoot button{padding:0;background:transparent;border:none;font-size:13px}
+  #deviceOptions :is(#checkDevice,#applyAdb,#repairAdb){color:white;background:#7141ac;border-color:transparent}
+  #diagnosis{padding:12px;margin-bottom:12px;background:var(--panel);border-radius:8px;color:var(--soft);overflow-wrap:anywhere}
+  #deviceOptions #repairAdb{margin-bottom:12px}
+  #deviceOptions #advancedAdb{margin-top:6px}
+  @media(max-width:660px){body:has(#deviceOptions[open]) .tgBtn{bottom:auto;top:8px;right:8px;width:36px;height:36px}}
+  .deviceBox label{color:var(--soft);font-weight:600}
   #deviceOptions :is(input,select,button){box-sizing:border-box;height:40px;min-width:0;border:1px solid var(--edge);border-radius:8px;background:var(--panel);color:inherit;padding:0 12px;font:inherit}
   #deviceOptions :is(input,select){width:100%;text-overflow:ellipsis}
   #deviceOptions :is(input,select):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
@@ -486,7 +499,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #connection{font-size:13px;color:var(--soft);margin:12px 0;overflow-wrap:anywhere}
   #connection:before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--soft)}
   #connection[data-ready=true]:before{background:#23ab83}
-  @media(max-width:660px){#deviceOptions .deviceGrid{grid-template-columns:minmax(0,1fr);padding:14px;gap:9px}.deviceTools button{flex:1}}
+  @media(max-width:660px){.deviceBox{padding:14px}.deviceTop{grid-template-columns:1fr 1fr}.deviceTop .deviceTools{grid-column:1/-1}.deviceTarget,#advancedAdb{grid-template-columns:minmax(0,1fr);gap:8px}.deviceTools button{flex:1}}
   .desktop #controls .exportPanel{grid-area:auto;grid-column:1/-1}
   .desktop #controls:not(.exporting) .exportPanel,.desktop #controls.exporting :is(.account,.dataPanel),.desktop #controls :is(.copyright,#calc,.tag),.desktop #gameLinks{display:none}
   .desktop #controls .dataPanel{order:-1}
@@ -518,6 +531,42 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 .sideCredit{font-size:11px;color:color-mix(in srgb,var(--txt) 36%,var(--dim));line-height:1.75;margin-top:12px;padding:0 3px}
 .sideCredit b{color:var(--txt)}
 @media(max-width:1150px){#sideOpen{width:32px;height:64px}#sideDock{top:auto;bottom:22px;transform:none}#sidePanel{max-height:calc(100dvh - 44px)}}
+</style>
+<style>
+#b30Body .song,#recentBody .play{cursor:pointer}
+#b30Body .song:focus-visible,#recentBody .play:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+#recentBody .play:hover .playTitle{color:var(--brand)}
+#trackDialog{width:min(620px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;border:1px solid var(--edge);border-radius:18px;background:var(--panel);color:var(--txt);box-shadow:0 28px 90px #13082944;text-align:left;font-size:14px}
+#trackDialog::backdrop{background:#17102d80;backdrop-filter:blur(5px)}
+#trackDialog header,#trackSong,.trackMetrics,#trackDialog summary{display:flex;align-items:center;gap:12px}
+#trackDialog header{position:sticky;top:0;z-index:1;background:var(--panel);padding:14px 22px;border-bottom:1px solid var(--edge)}
+#trackDialog header b{font-size:17px;letter-spacing:.06em}
+#trackDialog header small{color:var(--soft);letter-spacing:.15em;font-size:10px}
+#trackDialog button{background:var(--tint);color:var(--brand);border-radius:8px;padding:7px 12px;clip-path:none}
+#trackDialog #trackClose{margin-left:auto;font:20px/1 sans-serif;padding:6px 10px}
+.trackPad{padding:20px 24px}
+#trackSong .jk{width:76px;height:76px;opacity:1;object-fit:cover;border-radius:6px;flex:none}
+#trackSong strong{display:block;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+#trackSong small,#trackCaption,#trackTip,.trackMetrics small,#trackDialog th{color:var(--soft);font-size:12px}
+#trackSong small{display:block;margin-top:6px}
+#trackImport{border-top:1px solid var(--edge);margin-top:16px;padding-top:12px;font-size:13px;color:var(--soft);line-height:1.7}
+#trackImport button{margin:8px 6px 0 0;font-size:13px}
+#trackImport .primaryImport{background:var(--brand);color:var(--panel)}
+#trackImport button:disabled{opacity:.45}
+.historyChoices{max-height:24dvh;overflow:auto;margin:6px 0}
+.historyChoices label{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px;color:var(--txt)}
+.historyChoices input{width:16px;height:16px;accent-color:var(--brand)}
+#trackDialog .rise{color:var(--brand)}
+#trackPlot{background:var(--tint);border-radius:12px;overflow:hidden}
+#trackPlot svg{display:block;width:100%;color:var(--brand)}
+#trackPlot p{padding:20px;text-align:center;color:var(--soft)}
+#trackTip{min-height:20px;text-align:center;margin:8px 0 14px}
+#trackDialog table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#trackDialog :is(th,td){padding:10px 0;border-top:1px solid var(--edge)}
+#trackDialog :is(th,td):first-child{text-align:left}
+#trackDialog tr.active{background:var(--tint)}
+#trackDialog [hidden]{display:none}
+@media(max-width:540px){.trackPad{padding:14px}#trackDialog header{padding:10px 14px}#trackDialog header small{display:none}#trackDialog table{font-size:12px}#trackSong .jk{width:62px;height:62px}#trackDialog td time{display:block;font-size:11px}}
 </style>
 </head>
 <body>
@@ -563,14 +612,26 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     <div id="connection" role="status">正在检测 ADB 和模拟器…</div>
     <p id="deviceStatus" role="status"></p>
     <details id="deviceOptions"><summary>设备设置</summary>
-      <div class="deviceGrid">
-        <label for="adbPath">ADB 路径</label><input id="adbPath" autocomplete="off" placeholder="自动检测或输入 adb.exe 路径">
-        <div class="deviceTools"><button id="findAdb">浏览</button><button id="detectDevice">重新检测</button></div>
-        <label for="deviceName">目标设备</label>
-        <select id="deviceName" disabled hidden></select>
-        <span id="singleDevice">正在检测…</span>
-        <button id="confirmDevice" hidden></button>
-        <button id="checkDevice">检查状态</button>
+      <div class="deviceBox">
+        <div class="deviceTop">
+          <div><small>ADB 状态</small><strong id="adbState">检测中…</strong></div>
+          <div><small>连接状态</small><strong id="linkState">等待检测</strong></div>
+          <div class="deviceTools"><button id="detectDevice">重新检测</button><button id="checkDevice">连接诊断</button></div>
+        </div>
+        <div class="deviceTarget">
+          <label for="deviceName">目标设备</label>
+          <select id="deviceName" disabled hidden></select>
+          <span id="singleDevice">正在检测…</span>
+          <button id="confirmDevice" hidden></button>
+        </div>
+        <div id="diagnosis" hidden role="status"></div>
+        <button id="repairAdb" hidden>自动修复</button>
+        <div class="deviceFoot"><button id="advancedBtn" aria-expanded="false" aria-controls="advancedAdb">高级设置 ⌄</button><button id="copyDiag">复制诊断信息</button></div>
+        <div id="advancedAdb" hidden>
+          <label for="adbPath">ADB 路径</label>
+          <input id="adbPath" autocomplete="off" placeholder="选择 adb.exe 或粘贴完整路径">
+          <div class="deviceTools"><button id="findAdb">浏览</button><button id="applyAdb">验证并使用</button></div>
+        </div>
       </div>
     </details>
   </section>
@@ -626,7 +687,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <button id="expImg">预览并导出</button>
       <span id="tplState" hidden></span>
     </div>
-    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.4.7</small>
+    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.4.8</small>
   </div>
   <div id="profile" class="card hide">
     <div class="hero">
@@ -663,6 +724,15 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     </div>
   </div>
 
+<dialog id="trackDialog" aria-labelledby="trackHeading">
+<header><b id="trackHeading">◇ 单曲成绩轨迹</b><small>SCORE HISTORY</small><button id="trackClose" type="button" aria-label="关闭轨迹">×</button></header>
+<div class="trackPad">
+<div id="trackSong"></div>
+
+<div id="trackCaption"></div>
+<div id="trackData" aria-live="polite"></div>
+<div id="trackImport" aria-live="polite" hidden></div>
+</div></dialog>
   <div id="recent" class="card hide">
     <h2>最近成绩 <span class="subtitle">LAST PLAY</span>
       <span class="playActions">
@@ -690,7 +760,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     <div class="scoreHead"><span>曲目</span><span>难度</span><span>通关</span><span>评级</span><span>分数</span><span>潜力值</span></div>
     <div id="b30Body"></div>
     <div class="note">
-      <strong id="localPtt"></strong> 单曲优先使用已核实的国服定数，其次参考 ArcHelper 7.3.1，未收录的整数等级按 +0.4 估算。<br>
+      <strong id="localPtt"></strong> 点击曲目查看成绩轨迹。单曲优先使用已核实的国服定数，其次参考 ArcHelper 7.3.1，未收录的整数等级按 +0.4 估算。<br>
       本地估算为（前 10 张与前 50 张谱面潜力值之和）÷ 60，通关加成计入单曲。账号 PTT 以服务器为准。
     </div>
   </div>
@@ -955,6 +1025,243 @@ function clearIcon(value){
   const item=playClear({clear:value});
   return item?scoreBadge('clear_'+item[0],item[1]):'—';
 }
+// 单曲轨迹只存分数和观察时间。浏览器按账号、曲目和难度分区。
+const trackHistory=(()=>{
+  const dialog=$('#trackDialog'), content=$('#trackData');
+  let db, pending=Promise.resolve(), requestId=0, selected, bestRows=[];
+  function openDb(){
+    if(!db)db=new Promise((resolve,reject)=>{
+      const req=indexedDB.open('arcaea-chart-history',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('series');
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    return db;
+  }
+  function account(me){return me?.user_id ? 'id:'+me.user_id : me?.user_code ? 'code:'+me.user_code : '';}
+  function key(me,r){return [account(me),r.id,r.diff];}
+  function save(me,rows,recent){
+    if(!account(me))return;
+    const list=rows.filter(r=>r.id && r.score>0);
+    if(recent?.server)list.push({...recent,score:Math.max(recent.score,recent.high_score||0)});
+    if(!list.length)return;
+    const at=Date.now();
+    pending=pending.catch(()=>{}).then(async()=>{
+      const data=await openDb();
+      await new Promise((resolve,reject)=>{
+        const tx=data.transaction('series','readwrite'), store=tx.objectStore('series');
+        tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+        const highest=new Map();
+        for(const row of list){
+          const id=JSON.stringify(key(me,row));
+          if(row.score>(highest.get(id)?.score||0))highest.set(id,row);
+        }
+        for(const r of highest.values()){
+          const k=key(me,r), get=store.get(k);
+          get.onsuccess=()=>{
+            const seq=get.result||[];
+            if(!seq.length||r.score>seq[seq.length-1].score){
+              seq.push({at,score:r.score});
+              store.put(seq.slice(-400),k);
+            }
+          };
+        }
+      });
+    });
+    pending.catch(()=>{});
+  }
+  async function browserPoints(me,r){
+    if(!account(me))return [];
+    await pending;
+    const data=await openDb();
+    return new Promise((resolve,reject)=>{
+      const read=data.transaction('series').objectStore('series').get(key(me,r));
+      read.onsuccess=()=>resolve(read.result||[]);
+      read.onerror=()=>reject(read.error);
+    });
+  }
+  const score=n=>Number(n).toLocaleString('en-US');
+  const date=t=>new Date(t).toLocaleDateString('sv-SE');
+  const clock=t=>new Date(t).toTimeString().slice(0,5);
+  function draw(points,notes){
+    const seq=[];
+    for(const p of points.sort((a,b)=>a.at-b.at||b.score-a.score)){
+      if(p.at>0 && Number.isFinite(p.score) && p.score>(seq.at(-1)?.score||0))seq.push(p);
+    }
+    $('#trackCaption').textContent=('按记录时间展示最高分变化，不含未破纪录的游玩。')+notes.join(' ');
+    if(!seq.length){
+      content.textContent='暂无可归属到当前账号的历史。登录并查询后开始记录。';
+      return;
+    }
+    const first=seq[0],last=seq.at(-1),gain=last.score-first.score;
+    content.innerHTML='<div class="trackMetrics">'+
+      '<div><small>记录最高分</small><b>'+score(last.score)+'</b></div>'+
+      '<div><small>累计提升</small><b class="rise">'+(gain?'+'+score(gain):'—')+'</b></div>'+
+      '<div><small>提升次数</small><b>'+(seq.length-1)+'</b></div></div>'+
+      '<div id="trackPlot"></div><div id="trackTip"></div>'+
+      '<table><thead><tr><th>记录时间</th><th>最高分</th><th>评级</th><th>较上次</th></tr></thead><tbody>'+
+      seq.map((p,i)=>'<tr data-i="'+i+'"><td>'+date(p.at)+' <time>'+clock(p.at)+'</time></td><td>'+score(p.score)+'</td><td>'+gradeFor(p.score)+'</td><td class="rise">'+(i?'+'+score(p.score-seq[i-1].score):'—')+'</td></tr>').reverse().join('')+'</tbody></table>';
+    const plot=$('#trackPlot');
+    if(!gain){plot.innerHTML='<p>已记录首个分数。下次记录到更高分时显示曲线。</p>';return;}
+    const coords=seq.map((p,i)=>[100+426*i/(seq.length-1),142-116*(p.score-first.score)/gain]);
+    const path='M'+coords.map(pt=>pt.join(',')).join(' L');
+    plot.innerHTML='<svg viewBox="0 0 554 184" role="img" aria-label="按提升顺序排列的最高分曲线">'+
+      '<defs><linearGradient id="trackFill" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".26"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs>'+
+      [0,.5,1].map(v=>'<g transform="translate(0 '+(142-116*v)+')"><path d="M100 0H526" stroke="currentColor" opacity=".2" stroke-dasharray="4 4"/><text x="90" y="5" fill="currentColor" text-anchor="end" font-size="14">'+score(Math.round(first.score+gain*v))+'</text></g>').join('')+
+      '<path d="'+path+' V154 H100Z" fill="url(#trackFill)"/><path d="'+path+'" stroke="currentColor" stroke-width="3" fill="none"/>'+
+      (seq.length<=35?coords.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3" fill="currentColor"/>').join(''):'')+
+      '<circle id="trackDot" r="6" fill="currentColor" stroke="var(--panel)" stroke-width="2"/>'+
+      '<g font-size="14" fill="currentColor"><text x="100" y="174">'+date(first.at)+'</text><text x="526" text-anchor="end" y="174">'+date(last.at)+'</text></g></svg>';
+    let active;
+    function highlight(i){
+      const p=seq[i],dot=$('#trackDot');
+      dot.setAttribute('cx',coords[i][0]);dot.setAttribute('cy',coords[i][1]);
+      $('#trackTip').textContent=date(p.at)+' '+clock(p.at)+'　'+score(p.score)+'　'+gradeFor(p.score);
+      active?.classList.remove('active');
+      active=content.querySelector('tr[data-i="'+i+'"]');
+      active.classList.add('active');
+    }
+    plot.onpointermove=plot.onpointerdown=e=>{
+      const rect=plot.getBoundingClientRect();
+      highlight(Math.round(Math.max(0,Math.min(1,((e.clientX-rect.left)*554/rect.width-100)/426))*(seq.length-1)));
+    };
+    content.querySelector('tbody').onpointerover=e=>{const row=e.target.closest('tr');if(row)highlight(+row.dataset.i);};
+    highlight(seq.length-1);
+  }
+  function importPanel(data,me){
+    const panel=$('#trackImport'), files=data.available||[], imported=data.imported||[];
+    if(!me?.user_id||(!files.length&&!imported.length))return;
+    const uid=String(me.user_id), key='ignored-history:'+uid;
+    const identity=[me.display_name||me.name,me.user_code||uid].filter(Boolean).join(' · ');
+    const stamp=x=>x.at.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)..$/,'$1-$2-$3 $4:$5');
+    const names=files.map(x=>x.file);
+    let ignored=false;
+    try{ignored=localStorage.getItem(key)===JSON.stringify(names);}catch{}
+    panel.hidden=false;
+    function reset(message){
+      panel.replaceChildren();
+      if(message){const el=document.createElement('div');el.textContent=message;panel.append(el);}
+    }
+    function button(label,fn,primary=false){
+      const b=document.createElement('button');
+      b.type='button';b.textContent=label;b.onclick=fn;
+      if(primary)b.className='primaryImport';
+      panel.append(b);
+    }
+    function home(){
+      reset(files.length&&!ignored?'发现 '+files.length+' 份旧版历史记录 · '+stamp(files[0]).slice(0,10)+' 至 '+stamp(files.at(-1)).slice(0,10):'');
+      if(files.length){
+        if(!ignored)button('导入历史记录',()=>confirmFiles(names),true);
+        button(ignored?'管理历史记录':'选择记录',choose);
+        if(!ignored)button('忽略',()=>{
+          ignored=true;
+          try{localStorage.setItem(key,JSON.stringify(names));}catch{}
+          home();
+        });
+      }
+      if(imported.length)button('撤销导入',()=>confirmFiles(imported,true));
+    }
+    function choose(){
+      reset('按提取时间选择属于 '+identity+' 的记录');
+      const list=document.createElement('div');
+      list.className='historyChoices';
+      for(const x of [...files].reverse()){
+        const label=document.createElement('label'),box=document.createElement('input');
+        box.type='checkbox';box.value=x.file;
+        label.append(box,stamp(x)+(x.rows?' · '+x.rows+' 条成绩':''));
+        list.append(label);
+      }
+      panel.append(list);
+      button('取消',home);
+      const checked=()=>Array.from(list.querySelectorAll(':checked'),x=>x.value);
+      button('下一步',()=>confirmFiles(checked()),true);
+      const next=panel.lastChild;
+      next.disabled=true;
+      list.onchange=()=>{next.disabled=!checked().length;};
+      panel.scrollIntoView({block:'nearest'});
+    }
+    function confirmFiles(selection,undo=false){
+      reset(undo?'撤销 '+identity+' 已导入的全部 '+selection.length+' 份记录？原始文件和正常提取的成绩将保留。':
+        '将 '+selection.length+' 份记录中的全部歌曲合并至 '+identity+'。曲线只显示历次最高分的提升。请确认这些记录都属于该账号。');
+      button('取消',home);
+      button(undo?'确认撤销':'确认导入',async()=>{
+        if(String(LAST.me?.user_id)!==uid){dialog.close();return;}
+        const token=requestId;
+        reset('正在处理…');
+        try{
+          const result=await fetch('/api/history',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({uid,action:undo?'undo':'import',files:selection})}).then(r=>r.json());
+          if(!result.ok||result.count!==selection.length)throw Error();
+          if(token!==requestId)return;
+          if(String(LAST.me?.user_id)!==uid){dialog.close();return;}
+          await refresh();
+          if(token+1===requestId){
+            dialog.scrollTop=0;
+            $('#trackCaption').prepend((undo?'已撤销导入':'已导入')+result.count+' 份记录。');
+          }
+        }catch{
+          if(token!==requestId)return;
+          reset('操作未完成，请检查存档是否可读，再刷新记录。');
+          button('刷新记录',()=>refresh());
+        }
+      },true);
+    }
+    home();
+  }
+  async function refresh(){
+    const seq=++requestId,r=selected,me=LAST.me,notes=[],points=[];
+    content.textContent='正在读取记录…';
+    $('#trackCaption').textContent='';
+    $('#trackImport').hidden=true;
+      try{points.push(...await browserPoints(me,r));}catch{notes.push('浏览器存储不可用。');}
+      if(!account(me)){
+        const row=bestRows.find(x=>x.id===r.id&&x.diff===r.diff)||r;
+        points.push({score:row.score,at:playTime(row)||Date.now()});
+        notes.push('未登录，仅显示当前导入的记录。');
+      }
+    if(seq!==requestId)return;
+    if(OFFLINE){
+      try{
+        const q=new URLSearchParams({song:r.id,uid:String(me?.user_id||'')});
+        const data=await fetch('/api/history?'+q,{cache:'no-store'}).then(resp=>resp.json());
+        if(seq!==requestId)return;
+        if(!Array.isArray(data.points))throw Error();
+        importPanel(data,me);
+        points.push(...data.points.filter(x=>ArcPTT.chart(r.id,x.diff).diff===r.diff));
+        if(data.skipped)notes.push('已跳过 '+data.skipped+' 份不可读存档。');
+      }catch{notes.push('本地存档不可用，请检查桌面端版本。');}
+    }
+    if(seq===requestId)draw(points,notes);
+  }
+  function open(r){
+    if(!r)return;
+    selected=r;
+    const i=r.diff==='INS'?3:['Past','Present','Future','Beyond','Eternal'].indexOf(r.diff);
+    const label=r.diff==='INS'?'INS':tiers[i]||r.diff;
+    const name=r.song||songInfo.get(r.id)?.title||r.id;
+    $('#trackSong').innerHTML=jacketImg(/^[\w-]+$/.test(r.id)?r.id:'',r.diff)+'<div><strong>'+safeText(name)+'</strong><small>'+safeText(label+' '+(levels.get(r.id)?.[i]||''))+'　'+(r.server?'本次游玩':'所选成绩')+' '+score(r.score)+'　'+gradeFor(r.score)+'</small></div>';
+    bindJacketFallback(dialog);
+    $('#trackImport').hidden=true;
+    dialog.showModal();dialog.scrollTop=0;
+    refresh();
+  }
+  $('#trackClose').onclick=()=>dialog.close();
+
+  dialog.onclose=()=>{if(!dialog.open)requestId++;};
+  dialog.onclick=e=>{const box=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))dialog.close();};
+  for(const root of [$('#recentBody'),$('#b30Body')]){
+    function activate(e){
+      const row=e.target.closest('.song,.play');
+      if(!row)return;
+      e.preventDefault();
+      open(root.id==='recentBody'?currentPlay:bestRows[+row.dataset.index]);
+    }
+    root.addEventListener('click',activate);
+    root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')activate(e);});
+  }
+  return {save,setRows(rows){bestRows=rows;}};
+})();
+
 function scoreRow(rank,title,diff,cc,score,p,id,clear){
   const type=String(diff).toUpperCase();
   const label=type==='INS'?'INS':tiers[type]||({PAST:'PST',PRESENT:'PRS',FUTURE:'FTR',BEYOND:'BYD',ETERNAL:'ETR'})[type]|| (tiers.includes(type)?type:'—');
@@ -963,7 +1270,7 @@ function scoreRow(rank,title,diff,cc,score,p,id,clear){
   const badge=label==='INS'?'<span class="insBadge">INS</span>':tierArt[label]?scoreBadge('tag-difficulty-'+tierArt[label],label):'—';
   const grade=gradeFor(score);
   const gradeArt=scoreBadge('grade_'+(grade==='EX+'?'explus':grade.toLowerCase()),grade);
-  return '<div class="song"><div class="rank">'+String(rank).padStart(2,'0')+'</div>'
+  return '<div class="song" role="button" tabindex="0" aria-haspopup="dialog" title="查看单曲成绩轨迹" data-index="'+(rank-1)+'"><div class="rank">'+String(rank).padStart(2,'0')+'</div>'
     + jacketImg(key,diff)+'<div class="ttl">'+safeText(title)+'<span class="artist">'+safeText(artists.get(key)||'')+'</span></div>'
     + '<div class="difficulty" title="计算定数 '+Number(cc).toFixed(1)+'"><span class="tierTag">'+badge+'</span>'+safeText(level)+'</div>'
     + '<span class="clearMark">'+clearIcon(clear)+'</span>'
@@ -977,6 +1284,7 @@ function paintBest(){
   const by=$('#sortBest').value;
   if(by==='score')best.sort((a,b)=>b.score-a.score);
   if(by==='level')best.sort((a,b)=>b.cc-a.cc||b.pot-a.pot);
+  trackHistory.setRows(best);
   $('#b30Body').innerHTML=best.map((r,i)=>scoreRow(i+1,r.song||LAST.sm[r.id]?.title||r.id,r.diff,r.cc,r.score,r.pot,r.id,r.clear)).join('');
   bindJacketFallback($('#b30Body'));
 }
@@ -1017,6 +1325,7 @@ function showLatest(rows,me,sm,r=latestPlay(rows,me,sm)){
   $('#recentBody').replaceChildren();
   $('#singleStatus').textContent='';
   if(!r)return;
+  trackHistory.save(me,rows,r);
   r.accountPtt=ArcPTT.account(me);
   r.player=me?.display_name||me?.name||'';
   const account=me?.user_code||me?.user_id||r.player;
@@ -1102,7 +1411,7 @@ function drawLatest(){
   const source=r.server?'最近游玩':playTime(r)?'CSV 最近记录':'CSV 首条记录 · 无游玩时间';
   const cover=/^[\w-]+$/.test(r.id)?jacketImg(r.id,r.diff):jacketImg('');
   const status=clear?clearIcon(r.clear)+clear[2].toUpperCase():'';
-  $('#recentBody').innerHTML='<article class="play">'+cover+'<div class="playInfo">'+
+  $('#recentBody').innerHTML='<article class="play" role="button" tabindex="0" aria-haspopup="dialog" title="查看单曲成绩轨迹">'+cover+'<div class="playInfo">'+
     '<div class="playTitle">'+safeText(title)+'</div><div class="byline">'+safeText(meta.artist||'')+'</div>'+
     '<div class="playTier">'+badge+' '+safeText(level)+(r.cc?'　参考定数 '+r.cc.toFixed(1):'')+'</div>'+
     '<div class="playScore">'+score(r.score)+gradeImg+'</div>'+
@@ -1965,15 +2274,40 @@ function setupDesktop(){
   const selector=$('#deviceName'), pathField=$('#adbPath'), connection=$('#connection');
   const single=$('#singleDevice'), confirmDevice=$('#confirmDevice');
   let selected='', bootKey='', deviceInfo={}, selectable=false, generation=0, timer;
+  const diagnosis=$('#diagnosis'),repair=$('#repairAdb'),advanced=$('#advancedAdb');
+  let report='尚未运行连接诊断';
+  function showReport(text,fix=false){
+    diagnosis.hidden=!text;
+    diagnosis.textContent=text;
+    repair.hidden=!fix;
+    report=text||'尚未运行连接诊断';
+  }
+  function setAdvanced(open){
+    advanced.hidden=!open;
+    $('#advancedBtn').setAttribute('aria-expanded',String(open));
+    $('#advancedBtn').textContent=open?'高级设置 ⌃':'高级设置 ⌄';
+  }
+  $('#advancedBtn').onclick=()=>setAdvanced(advanced.hidden);
+  $('#copyDiag').onclick=async()=>{
+    const version=$('#adbState').textContent;
+    const safeReport=/^(设备在线|未找到 ADB|未发现在线设备|设备离线|设备未授权|MuMu 已启动|MuMu 尚未|当前路径不可用|设备未连接|没有权限访问|ADB 服务|ADB 无法运行|找不到指定|请选择本机|请选择 adb.exe|无法读取设备状态|尚未运行|已切换)/.test(report) && !/[\\/:@]/.test(report) && !/\d{5}/.test(report);
+    const text=['ADB '+version,'设备数 '+Object.keys(deviceInfo).length,'连接 '+$('#linkState').textContent,
+      '诊断 '+(safeReport?report:'请重新运行连接诊断')].join('\n');
+    try{await navigator.clipboard.writeText(text);deviceMessage('已复制诊断信息，不包含路径和设备编号。');}
+    catch{window.prompt('请复制以下诊断信息',text);}
+  };
   function deviceLabel(serial){
     return [deviceInfo[serial]?.label,serial].filter(Boolean).join(' · ');
   }
   function showSelection(){
+    $('#linkState').textContent=selector.value?'已连接':selector.options.length>1?'待选择':'未连接';
+    $('#linkState').dataset.ok=String(!!selector.value);
     connection.dataset.ready=String(!!selector.value);
     connection.textContent=selector.value?(deviceInfo[selector.value]?.label||selector.value)+' · 已连接':
       selected?'原设备连接已变化，请重新确认':selector.options.length>1?'检测到多台设备，请选择目标设备':'未连接模拟器';
   }
   selector.onchange=()=>{
+    showReport('');
     selected=selector.value;
     bootKey=deviceInfo[selected]?.bootKey||'';
     showSelection();
@@ -1989,7 +2323,11 @@ function setupDesktop(){
     if(!r.devices)return;
     adb=r.adb||'';
     selectable=!!r.selectable;
-    if(document.activeElement!==pathField)pathField.value=adb;
+    $('#adbState').textContent=adb?(r.adbVersion||'已检测'):'不可用';
+    $('#adbState').dataset.ok=String(!!adb);
+    showReport(!r.devices.length?r.message:r.recovered?'已切换到可用的 ADB，原路径已失效。':'',!!r.repair);
+    if(!adb||r.recovered)$('#deviceOptions').open=true;
+    if(document.activeElement!==pathField && (adb||!r.repair))pathField.value=adb;
     deviceInfo=r.deviceInfo||{};
     const devices=[...new Set(r.devices)];
     const only=devices.length===1?devices[0]:'';
@@ -2013,7 +2351,7 @@ function setupDesktop(){
     confirmDevice.textContent=only?'使用 '+deviceLabel(only):'';
     single.hidden=!selector.hidden||!confirmDevice.hidden;
     showSelection();
-    if(!r.ok)connection.textContent=r.message;
+    if(!r.devices.length)connection.textContent=r.message||'未连接模拟器';
   }
   async function scan(initial=false,until=0){
     const id=++generation;
@@ -2029,6 +2367,7 @@ function setupDesktop(){
       }
     }catch{if(id===generation)connection.textContent='检测失败，请重新检测';}
   }
+  pathField.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#applyAdb').click();}};
   const initialScan=scan(true);
   async function run(action){
     if(active||$('#go').disabled)return;
@@ -2042,12 +2381,15 @@ function setupDesktop(){
       generation++;
       const path=pathField.value.trim();
       const target=extracting||action==='check';
-      if(target&&path&&path!==adb){
+      if(action==='apply'||(target&&path&&path!==adb)){
+        if(!path){showReport('请选择本机 adb.exe',true);deviceMessage('');return;}
         const set=await request('set_adb',{path});
-        if(!set.ok)throw Error(set.message);
+        if(!set.ok){$('#deviceOptions').open=true;showReport(set.message,true);setAdvanced(true);deviceMessage('');return;}
         renderDevices(set);
+        if(action==='apply'){deviceMessage('ADB 验证通过');return;}
       }
       if(target&&!selector.value&&!selector.options[1])await scan();
+      if(action==='check'&&!selector.value&&!selector.options[1]){deviceMessage('');return;}
       if(target&&!selector.value){
         $('#deviceOptions').open=true;
         throw Error(selector.disabled?'请启动模拟器并重新检测设备':'请选择目标设备');
@@ -2058,6 +2400,8 @@ function setupDesktop(){
         result=await request('set_adb',{path:result.path});
       }
       if(result.devices)renderDevices(result);
+      if(result.repair){showReport(result.message,true);setAdvanced(true);}
+      if(action==='check'){if(!result.ok)await scan();showReport(result.message,!result.ok);deviceMessage('');return;}
       if(action==='mumu'&&result.ok)scan(false,Date.now()+90000);
       if(!result.ok)throw Error(result.message||'操作未完成，请检查设备设置。');
       if(!extracting){
@@ -2080,7 +2424,7 @@ function setupDesktop(){
       desktopBusy(false);
     }
   }
-  for(const [id,action] of Object.entries({scrape:'scrape',detectDevice:'detect',findAdb:'browse',checkDevice:'check',launchMumu:'mumu'})){
+  for(const [id,action] of Object.entries({applyAdb:'apply',repairAdb:'detect',scrape:'scrape',detectDevice:'detect',findAdb:'browse',checkDevice:'check',launchMumu:'mumu'})){
     $('#'+id).onclick=()=>run(action);
   }
 
@@ -2218,7 +2562,7 @@ function loadJackets(){
   wide.addEventListener('change',()=>show(wide.matches));
   openBtn.onclick=()=>show(true,true);
   closeBtn.onclick=()=>show(false,true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)show(false,true)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]'))show(false,true)});
   document.addEventListener('pointerdown',e=>{if(!wide.matches&&!dock.contains(e.target))show(false)});
 })();
 </script>
