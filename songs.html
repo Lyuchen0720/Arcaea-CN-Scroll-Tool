@@ -248,15 +248,15 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.5.1</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.5.2</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
 <script src="_chartjs/aff-parser.js"></script>
 <script src="_chartjs/chart-overview.js"></script>
 <script src="_chartjs/chart-zoom.js?v=2"></script>
-<script src="_chartjs/chart-online.js?v=2"></script>
-<script src="export-engine.js?v=7dc630bbba43"></script>
+<script src="_chartjs/chart-online.js?v=3"></script>
+<script src="export-engine.js?v=d0ab474fcad9"></script>
 <script>
 (function(){
   var $ = function(f, n){ return (n || document).querySelector(f); };
@@ -338,7 +338,7 @@
         html+='<div class="packHead">'+esc(p.label)+'</div>';
         last=s.set;num=0;
       }
-      var cover=ArcPTT.bydArt(s.id,k)||'jackets/'+s.id+'.webp';
+      var cover=ArcPTT.chartArt(s.id,k)||'jackets/'+s.id+'.webp';
       var badge=isIns(s,k)?'ins':DIFF_CLS[k];
       var selected=CUR===s && DIFF===Number(k);
       html+='<button type="button" class="song'+(selected?' on':'')+'" data-id="'+esc(s.id)+'" data-d="'+k+'">'+
@@ -607,7 +607,7 @@
   }
   $('#songs').addEventListener('error',function(e){
     var image=e.target;
-    if(image.matches('img.jk') && image.getAttribute('src').startsWith('off/byd/'))
+    if(image.matches('img.jk') && /^off\/(?:byd|difficulty)\//.test(image.getAttribute('src')))
       image.src='jackets/'+image.closest('.song').dataset.id+'.webp';
   },true);
   $('#songs').addEventListener('click',function(e){
@@ -660,6 +660,7 @@
     ALL.forEach(function(s){
       // 曲库仅记录文件时保留预览入口，未知等级排在最后。
       Object.keys(s.files||{}).forEach(function(k){
+        if(s.diffs[k]!=null && Number(s.diffs[k])===0){delete s.diffs[k];return;}
         if(s.files[k] && s.diffs[k]==null)s.diffs[k]='?';
       });
       if(!PACKS[s.set]){
@@ -679,17 +680,19 @@
   }
 
   // 完整曲库不可用时再读取精简索引
-  // 把紧凑数组 [id,title,artist,set,[d0..d4]] 转成完整对象
+  // 把紧凑数组 [id,title,artist,set,[d0..d4],文件位掩码] 转成完整对象
   function fromCompact(a){
     var out = [];
     for (var i = 0; i < a.length; i++){
       var g = a[i], dl = g[4] || [], diffs = {}, cc = {}, files = {};
       for (var k = 0; k < 5; k++){
+        if (g[5] == null ? dl[k] != null : (g[5] & (1 << k))) files[k] = true;
         if (dl[k] == null) continue;
-        diffs[k] = dl[k]; cc[k] = dl[k]; files[k] = true;
+        diffs[k] = dl[k];
+        cc[k] = parseFloat(dl[k]);
       }
       out.push({ id: g[0], title: g[1], artist: g[2], set: g[3],
-                 diffs: diffs, cc: cc, files: files, has: true });
+                 diffs: diffs, cc: cc, files: files, has: Object.keys(files).length > 0 });
     }
     return out;
   }

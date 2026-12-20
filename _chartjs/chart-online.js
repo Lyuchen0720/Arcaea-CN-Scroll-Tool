@@ -27,6 +27,7 @@
     if (MEM[ck]) return Promise.resolve(MEM[ck]);
 
     var rel = songId + '/' + songId + '_' + diff + '.aff';
+    var shortRel = songId + '/' + diff + '.aff';
     var urls = [];
     var pb = proxyBase();
     if (pb) urls.push(pb + '/aff/' + rel);
@@ -44,7 +45,11 @@
       var timer = setTimeout(function () { ctrl.abort(); }, 5500);
       return fetch(u, { mode: 'cors', credentials: 'omit', signal: ctrl.signal, cache: 'no-cache' })
         .then(function (r) {
-          if (r.status === 404) missing++;
+          if (r.status === 404) {
+            missing++;
+            // Some charts use <id>/<diff>.aff on the same source.
+            if (u.endsWith('/' + rel)) urls.splice(i, 0, u.slice(0, -rel.length) + shortRel);
+          }
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.text();
         })
@@ -77,12 +82,14 @@
       var opts = {};
       if (song && song.title) {
         var DL = ['PAST', 'PRESENT', 'FUTURE', 'BEYOND', 'ETERNAL'];
+        var rating = song.cc && song.cc[diff];
+        var chartInfo = root.ArcPTT && root.ArcPTT.chart(song.id, diff, rating);
         opts.info = {
           title: song.title,
           artist: song.artist || '',
           bpm: song.bpm || '',
-          diffLabel: DL[diff] || '',
-          constant: (song.cc && song.cc[diff] != null) ? song.cc[diff] : ''
+          diffLabel: chartInfo && chartInfo.diff === 'INS' ? 'INS' : DL[diff] || '',
+          constant: chartInfo ? chartInfo.cc || '' : rating || ''
         };
       }
       var cv = root.ChartOverview.render(chart, opts);

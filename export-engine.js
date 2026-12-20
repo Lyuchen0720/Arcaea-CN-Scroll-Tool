@@ -602,6 +602,49 @@ var ArcPTT = (function(){
   function bydArt(id,diff){
     return bydCovers.has(id) && /^(3|BYD|Beyond)$/i.test(String(diff).trim()) ? 'off/byd/'+id+'.jpg' : '';
   }
+  // Per-chart jacket overrides. Identical source files share a single asset.
+  const extraJackets = {
+    "stager": {
+      "0": "stager-0.jpg",
+      "1": "stager-1.jpg"
+    },
+    "avril": {
+      "0": "avril-0.jpg",
+      "1": "avril-1.jpg"
+    },
+    "prism": {
+      "0": "prism-0.jpg",
+      "1": "prism-1.jpg"
+    },
+    "protoflicker": {
+      "0": "protoflicker-0.jpg",
+      "1": "protoflicker-0.jpg"
+    },
+    "stasis": {
+      "0": "stasis-0.jpg",
+      "1": "stasis-1.jpg"
+    },
+    "lucidtraveler": {
+      "2": "lucidtraveler-2.jpg"
+    },
+    "ii": {
+      "0": "ii-0.jpg",
+      "1": "ii-1.jpg"
+    },
+    "tothefurthestdream": {
+      "0": "tothefurthestdream-0.jpg",
+      "1": "tothefurthestdream-1.jpg"
+    }
+  };
+  function chartArt(id,diff){
+    const entry=extraJackets[id];
+    if(entry){
+      const k=String(diff).trim().toUpperCase();
+      const index=tags.findIndex((tag,i)=>k===tag || k===String(i) || k===names[i].toUpperCase());
+      if(entry[index]) return 'off/difficulty/'+entry[index];
+    }
+    return bydArt(id,diff);
+  }
   function chartTitle(id,diff,base){
     return bydArt(id,diff) && bydTitles[id] || base;
   }
@@ -634,7 +677,7 @@ var ArcPTT = (function(){
   function estimate(p){
     return p.b50.length ? (Math.floor(p.est*1000+1e-8)/1000).toFixed(3) : '—';
   }
-  return {chart,row,best,summary,account,estimate,bydArt,chartTitle};
+  return {chart,row,best,summary,account,estimate,bydArt,chartArt,chartTitle};
 })();
 /* ===== export-engine.js · 导出模板引擎（查分页和预览页共用） =====
    纯 Canvas 绘制，不依赖任何第三方库。
@@ -1598,7 +1641,7 @@ function TjacketUrls(id){
   return out;
 }
 
-function coverKey(r){return ArcPTT.bydArt(r.id,r.diff)||r.id;}
+function coverKey(r){return ArcPTT.chartArt(r.id,r.diff)||r.id;}
 function jacketNeeds(d){
   var need = {};
   [d.b50, d.b30, d.r10, d.recent].forEach(function(list){

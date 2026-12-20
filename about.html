@@ -687,7 +687,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <button id="expImg">预览并导出</button>
       <span id="tplState" hidden></span>
     </div>
-    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.5.1</small>
+    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.5.2</small>
   </div>
   <div id="profile" class="card hide">
     <div class="hero">
@@ -939,7 +939,7 @@ function verifyCsv(rows){
   return { total: total, signed: signed, bad: bad, level: level, text: text };
 }
 </script>
-<script src="export-engine.js?v=7dc630bbba43"></script>
+<script src="export-engine.js?v=d0ab474fcad9"></script>
 <script>
 var JACKETS = {};   // id -> dataURL
 
@@ -948,7 +948,7 @@ function jacketImg(id,diff){
   if (!id) return '<div class="jk ph">&#9835;</div>';
   // 1) 本地目录优先  2) 用户导入的 zip  3) 仓库内置 WebP
   var src = JACKETS[id] || (LOCAL.__base ? LOCAL.__base + '/' + id + '.jpg' : '') || (JK_PREFIX + id + '.webp');
-  src = ArcPTT.bydArt(id,diff) || src;
+  src = ArcPTT.chartArt(id,diff) || src;
   return '<img class="jk" loading="lazy" src="' + src + '" alt="" data-jk="' + id + '">';
 }
 
@@ -957,7 +957,7 @@ var JK_TRIES = {}, JK_MAX = 3, JK_DELAY = [400, 1200];
 
 function jkFail(im){
   var id = im.getAttribute('data-jk') || '';
-  if ((im.getAttribute('src')||'').startsWith('off/byd/')) {
+  if (/^off\/(?:byd|difficulty)\//.test(im.getAttribute('src')||'')) {
     im.src = jacketSrc(id);
     return;
   }
@@ -1554,7 +1554,7 @@ $('#exportPlay').onclick=async function(){
       ...['results_bg','res_banner','res_scoresection','pure-count','far-count','lost-count','back','mid_button','vignette'].map(skin),
       asset('off/chars/24.webp'),asset('off/char_24_mini.webp'),
       (async ()=>{
-        const special=ArcPTT.bydArt(r.id,r.diff)||(!online && r.id==='arcahv'?'off/recent/arcahv.jpg':'');
+        const special=ArcPTT.chartArt(r.id,r.diff)||(!online && r.id==='arcahv'?'off/recent/arcahv.jpg':'');
         return (special && await asset(special)) || loadImg(jacketSrc(/^[\w-]+$/.test(r.id)?r.id:''));
       })(),
       asset(DIF_SRC[diff]),asset(GRADE_SRC[grade]),asset(CLEAR_BIG_SRC[cm.k]),
