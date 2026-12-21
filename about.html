@@ -533,6 +533,28 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 @media(max-width:1150px){#sideOpen{width:32px;height:64px}#sideDock{top:auto;bottom:22px;transform:none}#sidePanel{max-height:calc(100dvh - 44px)}}
 </style>
 <style>
+
+#goals{margin:12px 0 18px;border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+#goals summary{cursor:pointer;padding:15px 16px;background:var(--tint);font-weight:700;color:var(--brand)}
+#goalHint{font-size:13px;font-weight:500;margin-left:12px}
+.goalTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 12px}
+.goalTools select{width:auto;background:var(--tint);color:var(--txt);border:1px solid var(--edge);border-radius:8px;padding:8px;font:inherit}
+#goalRows{max-height:420px;overflow:auto;scrollbar-width:thin}
+#goals .goalLine{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(2,minmax(105px,16%));gap:12px;align-items:center;text-align:left;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--edge);background:none;color:var(--txt);font:inherit;font-variant-numeric:tabular-nums;border-radius:0;box-shadow:none;clip-path:none}
+#goals .goalLine:hover{background:var(--tint)}
+.goalLine .jk{height:44px;width:44px;object-fit:cover}
+.goalLine strong,.goalLine small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goalLine small,#goalInfo{font-size:12px;color:var(--dim);margin-top:4px}
+.goalLine b{font-size:17px;color:var(--brand)}
+#goalInfo{padding:10px 14px;line-height:1.7}
+@media(max-width:650px){
+ #goals .goalLine{grid-template-columns:36px minmax(0,1fr) 102px;gap:7px;padding:9px}
+ .goalLine .jk{width:36px;height:36px}
+ .goalLine span:last-child{grid-column:2/-1;font-size:13px}
+ .goalLine span:last-child small{display:inline;margin-left:8px}
+ #goalHint{display:block;margin:5px 0 0}
+ .goalTools{font-size:13px}
+}
 #b30Body .song,#recentBody .play{cursor:pointer}
 #b30Body .song:focus-visible,#recentBody .play:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 #recentBody .play:hover .playTitle{color:var(--brand)}
@@ -687,7 +709,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <button id="expImg">预览并导出</button>
       <span id="tplState" hidden></span>
     </div>
-    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.5.2</small>
+    <small class="copyright">曲绘版权归 lowiro 所有，仅用于曲目识别　·　v3.5.3</small>
   </div>
   <div id="profile" class="card hide">
     <div class="hero">
@@ -757,6 +779,16 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <select id="sortBest" aria-label="BEST 50 排序">
         <option value="pot">按潜力值排序</option><option value="score">按分数排序</option><option value="level">按定数排序</option>
       </select></h2>
+    <details id="goals">
+      <summary>PTT 提分推荐<span id="goalHint"></span></summary>
+      <div class="goalTools">
+        <select id="goalScope" aria-label="推荐范围"><option value="all">当前与历史 B50</option><option value="now">当前 B50</option><option value="past">曾入榜，现已掉出</option></select>
+        <select id="goalStep" aria-label="目标涨幅"><option value="1">PTT +0.001</option><option value="5">PTT +0.005</option><option value="10">PTT +0.010</option></select>
+        <select id="goalSort" aria-label="推荐排序"><option value="gap">最少加分优先</option><option value="target">最低目标分优先</option></select>
+      </div>
+      <div id="goalRows"></div>
+      <div id="goalInfo" role="status"></div>
+    </details>
     <div class="scoreHead"><span>曲目</span><span>难度</span><span>通关</span><span>评级</span><span>分数</span><span>潜力值</span></div>
     <div id="b30Body"></div>
     <div class="note">
@@ -1259,7 +1291,120 @@ const trackHistory=(()=>{
     root.addEventListener('click',activate);
     root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')activate(e);});
   }
-  return {save,setRows(rows){bestRows=rows;}};
+  return {save,open,account,openDb,setRows(rows){bestRows=rows;}};
+})();
+
+
+// PTT targets: always compare the displayed three-decimal estimate.
+const targetMath=(()=>{
+  const key=r=>JSON.stringify([r.id||r.song,r.diff]);
+  function plan(rows,past,step){
+    const all=ArcPTT.best(rows,Infinity), top=all.slice(0,50);
+    const base=ArcPTT.estimate(ArcPTT.summary(top)), picks=[];
+    const goal=Math.round(Number(base)*1000)+step;
+    for(const [i,r] of all.entries()){
+      if(i>=50&&!past.has(key(r)))continue;
+      if(r.score>=10000000)continue;
+      const others=top.filter(x=>x!==r);
+      function evaluate(score){
+        const next=ArcPTT.row({...r,score,clear:'TC'});
+        const sorted=[...others,next].sort((a,b)=>b.pot-a.pot||b.score-a.score);
+        const value=ArcPTT.estimate(ArcPTT.summary(sorted));
+        return {ok:Math.round(Number(value)*1000)>=goal,value,rank:sorted.indexOf(next)+1};
+      }
+      let lo=r.score+1,hi=10000000;
+      if(!evaluate(hi).ok)continue;
+      while(lo<hi){
+        const mid=Math.floor((lo+hi)/2);
+        if(evaluate(mid).ok)hi=mid;else lo=mid+1;
+      }
+      picks.push({r,previous:i+1,target:lo,gap:lo-r.score,...evaluate(lo)});
+    }
+    return {base,picks};
+  }
+  return {key,plan};
+})();
+
+const recommendations=(()=>{
+  let rows=[],past=new Set(),inferred=new Set(),seq=0,note='';
+  const fmt=n=>n.toLocaleString('en-US');
+  function paint(){
+    const scope=$('#goalScope').value,step=Number($('#goalStep').value);
+    const {base,picks}=targetMath.plan(rows,past,step);
+    const list=picks.filter(x=>scope==='all'||(scope==='now')===(x.previous<=50));
+    const by=$('#goalSort').value;
+    list.sort((a,b)=>a[by]-b[by]||a.gap-b.gap);
+    const box=$('#goalRows');
+    box.replaceChildren();
+    const first=list[0];
+    $('#goalHint').textContent=first?'本地 '+base+' → '+first.value+'　'+(first.r.song||first.r.id)+'　再加 '+fmt(first.gap)+' 分':'暂无符合目标的谱面';
+    for(const item of list){
+      const {r,previous,target,gap,rank,value}=item;
+      const line=document.createElement('button');
+      line.type='button';line.className='goalLine';
+      const source=previous<=50?'#'+previous:inferred.has(targetMath.key(r))?'推算曾入榜':'历史 B50';
+      line.innerHTML=jacketImg(/^[\w-]+$/.test(r.id)?r.id:'',r.diff)+
+        '<span><strong>'+safeText(r.song||r.id)+'</strong><small>'+safeText(r.diff)+' '+r.cc+' · '+source+' · '+fmt(r.score)+'</small></span>'+
+        '<span><b>'+fmt(target)+'</b><small>目标分 · +'+fmt(gap)+'</small></span>'+
+        '<span>PTT '+value+'<small>预计排名 #'+rank+'</small></span>';
+      line.onclick=()=>trackHistory.open(r);
+      box.append(line);
+    }
+    bindJacketFallback(box);
+    $('#goalInfo').textContent=(first?'共 '+list.length+' 张。':scope==='past'&&!past.size?'暂无可用的历史入榜记录。':'没有可通过单次刷新最高分达标的谱面。')+
+      '按通关且超过当前最高分估算，目标是理论整数下限，实际判定可能跳分。点击查看轨迹。账号 PTT 以服务器为准。'+note;
+  }
+  async function update(input,me){
+    const ticket=++seq;
+    rows=input;past=new Set();inferred=new Set();note='';
+    const account=trackHistory.account(me);
+    const current=computeBest(rows),now=new Set(current.map(targetMath.key));
+    if(!account){note=' 未识别账号，仅使用当前 B50。';paint();return;}
+    const storageKey='arc:b50:v1:'+account;
+    let cutoff=Date.now();
+    try{
+      const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+      if(saved){
+        cutoff=saved.since;
+        past=new Set(saved.keys.filter(k=>!now.has(k)));
+      }
+      if(current.length)localStorage.setItem(storageKey,JSON.stringify({since:cutoff,keys:[...past,...now]}));
+    }catch{note=' 浏览器无法保存入榜记录。';}
+    paint();
+    if(current.length<50)return;
+    try{
+      const db=await trackHistory.openDb();
+      if(ticket!==seq)return;
+      const events=[];
+      const data=ArcPTT.best(rows,Infinity);
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction('series');
+        tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+        for(const r of data){
+          const req=tx.objectStore('series').get([account,r.id,r.diff]);
+          req.onsuccess=()=>{
+            for(const pt of req.result||[])if(pt.at<cutoff)events.push({r,...pt});
+          };
+        }
+      });
+      if(ticket!==seq)return;
+      const latest=new Map();
+      events.sort((a,b)=>a.at-b.at);
+      for(let i=0;i<events.length;i++){
+        const {r,score,at}=events[i];
+        latest.set(targetMath.key(r),ArcPTT.row({...r,score}));
+        if(events[i+1]?.at===at||latest.size<50)continue;
+        const best=[...latest.values()].sort((a,b)=>b.pot-a.pot||b.score-a.score).slice(0,50);
+        for(const old of best){
+          const k=targetMath.key(old);
+          if(!now.has(k)&&!past.has(k)){past.add(k);inferred.add(k);}
+        }
+      }
+      if(inferred.size){note+=' 旧轨迹按当前定数和通关状态推算，可能有偏差。';paint();}
+    }catch{if(ticket===seq){note+=' 旧轨迹读取失败。';paint();}}
+  }
+  for(const id of ['#goalScope','#goalStep','#goalSort'])$(id).onchange=paint;
+  return {update};
 })();
 
 function scoreRow(rank,title,diff,cc,score,p,id,clear){
@@ -1724,6 +1869,7 @@ function renderStats(rows, sm, me=null){
     return;
   }
   LAST.rows = rows; LAST.sm = sm || {};
+  recommendations.update(rows,me);
   var b30 = computeBest(rows);
   $('#localPtt').textContent='本地估算 PTT '+ArcPTT.estimate(ArcPTT.summary(b30))+' · ';
   $('#b30avg').textContent = 'AVG ' + avgOf(b30).toFixed(3);
