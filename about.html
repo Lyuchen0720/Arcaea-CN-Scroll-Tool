@@ -372,11 +372,11 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
     .judges{margin-top:4px;font-size:10px;gap:4px}
     #recent .judges b{font-size:18px}
   }
-  #playPreview{width:min(96vw,1120px);padding:14px;border:1px solid var(--edge);background:var(--surface);color:var(--txt)}
+  #playPreview{margin:auto;width:min(96vw,1120px);padding:14px;border:1px solid var(--edge);background:var(--surface);color:var(--txt)}
   #playPreview::backdrop{background:#171028a8}
   #playPreview form{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   #playPng{display:block;max-width:100%;max-height:75vh;margin:auto}
-  #savePlay{color:var(--brand)}
+  #playPreview form{justify-content:flex-start;gap:14px;flex-wrap:wrap} #playPreview form button:last-child{margin-left:auto} #savePlay{color:var(--brand)}
   #recentSig{display:block;margin-top:10px;font-size:12px;color:var(--soft)}
   #recentSig:empty{display:none}
   #recentSig.sig-bad{color:#d9534f}
@@ -613,7 +613,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 
   <div class="arc-bar">
     <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
-    <ul class="arc-tabs"><li class="on" aria-current="page">成绩查询</li><li><a href="songs.html">谱面排行</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+    <ul class="arc-tabs"><li class="on" aria-current="page">成绩查询</li><li><a href="songs.html">歌曲概览</a></li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
   </div>
   <div class="hex"><b>成绩查询</b><small>SCORE VIEWER</small></div>
 </div>
@@ -766,7 +766,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       </span>
     </h2>
     <dialog id="playPreview" aria-label="单曲成绩图预览">
-      <form method="dialog"><a id="savePlay" download>下载 PNG</a><button class="plain">关闭预览</button></form>
+      <form method="dialog"><a id="savePlay" download>下载 PNG</a><button type="button" class="plain" id="copyPlay" aria-live="polite">复制原图</button><button class="plain">关闭预览</button></form>
       <img id="playPng" alt="最近一次游玩的结算图">
     </dialog>
     <div id="recentBody"></div>
@@ -1638,7 +1638,30 @@ function nextSeq(){
 }
 
 const dialog=$('#playPreview');
+let playBlob=null;
+const copyPlay=$('#copyPlay');
+copyPlay.onclick=async()=>{
+  const image=playBlob;
+  if(!image || copyPlay.disabled)return;
+  copyPlay.disabled=true;
+  copyPlay.textContent='复制中…';
+  try{
+    await navigator.clipboard.write([new ClipboardItem({'image/png':image})]);
+    if(playBlob===image)copyPlay.textContent='已复制原图';
+  }catch{
+    if(playBlob===image)copyPlay.textContent='复制失败，请下载 PNG';
+  }finally{if(playBlob===image)copyPlay.disabled=false;}
+};
+document.addEventListener('keydown',e=>{
+  if(dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'&&!window.getSelection().toString()){
+    e.preventDefault();
+    if(!e.repeat)copyPlay.click();
+  }
+});
 dialog.onclose=()=>{
+  playBlob=null;
+  copyPlay.disabled=false;
+  copyPlay.textContent='复制原图';
   URL.revokeObjectURL($('#playPng').src);
   $('#playPng').removeAttribute('src');
   $('#savePlay').removeAttribute('href');
@@ -1853,6 +1876,7 @@ $('#exportPlay').onclick=async function(){
     if(!blob)throw Error('PNG');
     if(currentPlay!==r)return;
     const url=URL.createObjectURL(blob);
+    playBlob=blob;
     $('#playPng').src=url;
     $('#savePlay').href=url;
     $('#savePlay').download=String(r.song||song.title||r.id||'recent').replace(/[\\/:*?"<>|]/g,'_')+'-'+nextSeq()+'.png';

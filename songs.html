@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preload" as="image" href="off/tower.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ArcaeaCN查分站 · 谱面排行</title>
+<title>ArcaeaCN查分站 · 歌曲概览</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="alternate icon" href="favicon.ico">
 <style>
@@ -186,6 +186,84 @@
   .position{font:600 12px monospace;text-align:center;color:var(--purple)}
   #songs .db{font-size:12px;padding:4px 8px;text-align:center;min-width:72px}
   .packHead{position:sticky;top:0;background:var(--panel);color:var(--purple);padding:8px;z-index:1;font-weight:700}
+
+  /* ---------- 歌曲概览：左列表 / 右详情 ---------- */
+  .discover{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:14px;align-items:start}
+  .dlist{display:flex;flex-direction:column;gap:7px;max-height:560px;overflow:auto;padding-right:2px}
+  .dlist::-webkit-scrollbar{width:8px}
+  .dlist::-webkit-scrollbar-thumb{background:#e0daea;border-radius:4px}
+  .srow{display:flex;gap:9px;align-items:center;padding:6px 8px;border:1px solid var(--line);
+        border-radius:11px;background:#fff;cursor:pointer;width:100%;text-align:left;font:inherit;color:var(--txt)}
+  .srow:hover{border-color:rgba(139,92,246,.45);background:#faf7ff}
+  .srow.on{border-color:var(--purple);background:#f6efff;box-shadow:0 0 0 2px rgba(139,92,246,.16)}
+  .srow .jk{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none;background:#eee}
+  .srow .meta{min-width:0;flex:1}
+  .srow .tt{display:block;font-size:12.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .srow .ar{display:block;font-size:10.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .srow .dbrow{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+  .srow .dbrow .db{font-size:8.5px;font-weight:700;padding:1px 4px;border-radius:4px;color:#fff}
+  .srow .dbrow .db.off{background:#726b81}
+  .srow .dbrow .db.dim{opacity:.38}
+  .db.lk{background:#8a6d1f}
+  .db.lk.bydl{background:#b03a2e}
+  .db.lk.world{background:#8a6d1f}
+  .db.lk.pack{background:#4f6d8f}
+  .db.lk.story{background:#6b4fa8}
+  .dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .dhead h2{font-size:15px;margin:0}
+  .dhead .dcnt{font-size:11px;color:var(--dim);font-weight:400}
+  .dempty{border:1px dashed var(--line);border-radius:12px;padding:34px 16px;text-align:center;color:var(--dim);font-size:12.5px}
+  .dwrap{min-width:0}
+  .dcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+  .dtop{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .dart{width:132px;height:132px;border-radius:12px;object-fit:cover;flex:none;background:#eee}
+  .dinfo{min-width:0;flex:1}
+  .dinfo h3{font-size:18px;line-height:1.25;margin:0 0 2px;word-break:break-word}
+  .dinfo .dartist{font-size:12px;color:var(--dim);margin-bottom:6px}
+  .kunlocks{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+  .kunlock{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;border:1px solid transparent}
+  .kunlock.world{background:#f6efd8;color:#7a5c12;border-color:#e6d7a8}
+  .kunlock.bydl{background:#fbe9e6;color:#a33a2b;border-color:#efc4bc}
+  .kunlock.pack{background:#e8eef6;color:#45607f;border-color:#c8d6e8}
+  .kunlock.story{background:#efe9fa;color:#5b3f9c;border-color:#d5c8f2}
+  .dsrc{font-size:10px;color:var(--dim);margin-top:5px}
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px 12px;margin-top:12px;font-size:12px}
+  .dgrid .k{color:var(--dim);font-size:10.5px;display:block}
+  .dgrid .v{font-weight:600;word-break:break-word}
+  .dconst{margin-top:12px}
+  .dconst h4,.dsec h4{font-size:12px;color:var(--purple);margin:0 0 6px;letter-spacing:.02em}
+  .dconst .crow{display:flex;gap:7px;flex-wrap:wrap}
+  .cbtn{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:6px 12px;border-radius:9px;
+        border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:var(--txt);min-width:86px}
+  .cbtn .cn{font-size:10.5px;font-weight:700;color:var(--dim)}
+  .cbtn .cl{font-size:13px;font-weight:700}
+  .cbtn .cc{font-size:10px;color:var(--dim)}
+  .cbtn:hover{border-color:var(--purple)}
+  .cbtn.on{border-color:var(--purple);background:#f6efff;box-shadow:0 0 0 2px rgba(139,92,246,.14)}
+  .cbtn.ins .cn{color:#982559}
+  .cbtn.byd .cn{color:#d5284a}
+  .cbtn.etr .cn{color:#0e90ad}
+  .cbtn.ftr .cn{color:#d3459a}
+  .cbtn.prs .cn{color:#4d9de0}
+  .cbtn.pst .cn{color:#8c6bb1}
+  .dsec{margin-top:12px}
+  .dunlock{font-size:12px;line-height:2}
+  .dunlock .u{display:flex;gap:6px;align-items:center}
+  .dunlock .u i{width:7px;height:7px;border-radius:50%;background:#c9c2d6;flex:none;display:inline-block}
+  .dunlock .u.hit i{background:var(--pink)}
+  .dunlock .hint{font-size:10px;color:var(--dim)}
+  html[data-theme=dark] .srow,html[data-theme=dark] .dcard,html[data-theme=dark] .cbtn{background:var(--panel);color:var(--txt)}
+  html[data-theme=dark] .srow.on{background:var(--line2)}
+  html[data-theme=dark] .srow:hover{background:var(--line2)}
+  html[data-theme=dark] .kunlock.world{background:#3a3320;color:#e8d59a}
+  html[data-theme=dark] .kunlock.bydl{background:#3d2420;color:#f3b8ae}
+  html[data-theme=dark] .kunlock.pack{background:#22303f;color:#b6cde6}
+  html[data-theme=dark] .kunlock.story{background:#2e2642;color:#cdbdf5}
+  @media(max-width:860px){
+    .discover{grid-template-columns:1fr}
+    .dlist{max-height:300px}
+  }
+
   html[data-theme=dark]{--panel:#1b1727;--txt:#ece8f6;--dim:#b9b3c8;--line:#403654;--line2:#302940;--purple:#c4afff}
   html[data-theme=dark] :is(.card,.filters select,#q,.ghost,.diffbtn:not(.on),#songs .song){background:var(--panel);color:var(--txt)}
   html[data-theme=dark] #songs .song:is(.on,:hover){background:var(--line2)}
@@ -205,16 +283,16 @@
   
   <div class="arc-bar">
     <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
-    <ul class="arc-tabs"><li><a href="about.html">成绩查询</a></li><li class="on" aria-current="page">谱面排行</li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
+    <ul class="arc-tabs"><li><a href="about.html">成绩查询</a></li><li class="on" aria-current="page">歌曲概览</li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
   </div>
-  <div class="hex"><b>谱面排行</b><small>CHART RANKING</small></div>
+  <div class="hex"><b>歌曲概览</b><small>SONG OVERVIEW</small></div>
 </div>
 
 <div class="wrap">
-  <h1><span class="en">Chart<span class="dot">◆</span></span><span class="cn">谱面排行</span></h1>
-  <div class="sub">按显示等级排列，点击谱面预览，未缓存的谱面需联网。搜索后按回车打开首个可用结果。</div>
+  <h1><span class="en">Song<span class="dot">◆</span></span><span class="cn">歌曲概览</span></h1>
+  <div class="sub">左侧浏览歌曲，右侧查看曲目详情、定数与解锁方式；点击难度进入谱面查看，未缓存的谱面需联网。</div>
 
-  <div class="card">
+  <div class="card" id="discoverCard">
     <div class="filters">
       <input id="q" type="search" aria-label="搜索曲目" placeholder="搜曲名、曲师、谱师、曲包或 ID" autocomplete="off">
       <select id="packSelect" aria-label="选择曲包"><option value="all">全部曲包</option></select>
@@ -224,9 +302,16 @@
       <select id="direction" aria-label="难度排序"><option value="desc">从难到易</option><option value="asc">从易到难</option></select>
       <button class="ghost" id="resetFilters">重置</button>
     </div>
-    <div class="sec"><h2>排行 <span class="cnt" id="songCnt"></span></h2>
-      <span class="note" style="margin:0">灰色可尝试在线加载</span></div>
-    <div class="songs" id="songs"><div class="note">正在加载曲库…</div></div>
+    <div class="discover">
+      <div class="dwrap">
+        <div class="dhead"><h2>歌曲</h2><span class="dcnt" id="songCnt"></span></div>
+        <div class="dlist" id="songs"><div class="note">正在加载曲库…</div></div>
+      </div>
+      <div class="dwrap">
+        <div class="dhead"><h2>曲目详情</h2><span class="dcnt" id="detailCnt"></span></div>
+        <div id="detail"><div class="dempty">从左侧选择一首歌曲，查看基本信息、定数与解锁方式</div></div>
+      </div>
+    </div>
   </div>
 
   <div class="card" id="viewerCard">
@@ -238,7 +323,7 @@
     <div class="cap">
       <div class="meta-row" id="metaRow"></div>
       <div class="acts">
-        <button class="ghost" id="backList">返回排行</button>
+        <button class="ghost" id="backList">返回歌曲列表</button>
         <button id="dlBtn" disabled>导出图片</button>
         <button id="openBtn" class="ghost" disabled>新窗口打开</button>
         <button id="goBtn" class="go" disabled>重新加载</button>
@@ -314,40 +399,63 @@
   function renderSongs(){
     var grouped=$('#order').value==='pack', tier=$('#tier').value, level=$('#level').value;
     var sign=$('#direction').value==='asc'?1:-1;
-    var rows=[], songs=0;
+    var rows=[];
     ALL.forEach(function(s){
       if(PACK!=='all' && PACK!==s.set)return;
-      var before=rows.length;
-      Object.keys(s.diffs).forEach(function(k){
+      var hit=false, matched={}, best=null, bestW=-1;
+      Object.keys(s.diffs).sort(function(a,b){return Number(a)-Number(b);}).forEach(function(k){
         var r=s.diffs[k], designer=(s.designer||{})[k]||'';
-        if(r==null || (tier!=='all' && (isIns(s,k)?'ins':k)!==tier) || (level!=='all' && String(r)!==level))return;
-        if(Q && !key(ArcPTT.chartTitle(s.id,k,'')).includes(Q) && !s.search.includes(Q) && !key(designer).includes(Q))return;
-        rows.push({s:s,k:k,r:r,designer:designer,value:weight(r)});
+        if(r==null)return;
+        var t=isIns(s,k)?'ins':String(k);
+        var ok=(tier==='all'||tier===t);
+        if(level!=='all' && String(r)!==level)ok=false;
+        if(Q && !key(ArcPTT.chartTitle(s.id,k,'')).includes(Q) && !s.search.includes(Q) && !key(designer).includes(Q))ok=false;
+        if(!ok)return;
+        hit=true; matched[k]=true;
+        var w=weight(r);
+        if(w>=bestW){bestW=w;best=k;}
       });
-      if(rows.length>before)songs++;
+      if(hit)rows.push({s:s,matched:matched,best:best,value:bestW});
     });
     rows.sort(function(a,b){
       return (grouped && PACKS[a.s.set].order-PACKS[b.s.set].order) ||
-        Number(isNaN(a.value))-Number(isNaN(b.value)) || sign*(a.value-b.value) || a.s.title.localeCompare(b.s.title) || a.k-b.k;
+        Number(isNaN(a.value))-Number(isNaN(b.value)) || sign*(a.value-b.value) ||
+        a.s.title.localeCompare(b.s.title);
     });
-    $('#songCnt').textContent=songs+' 首 · '+rows.length+' 张谱面';
-    var last=null,num=0,html='';
+    $('#songCnt').textContent=rows.length+' 首';
+    var last=null,html='';
     rows.forEach(function(row){
-      var s=row.s,k=row.k,p=PACKS[s.set],ok=s.has && s.files[k];
+      var s=row.s,p=PACKS[s.set];
       if(grouped && last!==s.set){
         html+='<div class="packHead">'+esc(p.label)+'</div>';
-        last=s.set;num=0;
+        last=s.set;
       }
-      var cover=ArcPTT.chartArt(s.id,k)||'jackets/'+s.id+'.webp';
-      var badge=isIns(s,k)?'ins':DIFF_CLS[k];
-      var selected=CUR===s && DIFF===Number(k);
-      html+='<button type="button" class="song'+(selected?' on':'')+'" data-id="'+esc(s.id)+'" data-d="'+k+'">'+
-        '<span class="position">'+(++num)+'</span><img class="jk" loading="lazy" src="'+esc(cover)+'" alt="">'+
-        '<span class="meta"><span class="tt">'+esc(ArcPTT.chartTitle(s.id,k,s.title))+'</span><span class="ar">'+esc([s.artist,p.label,row.designer].filter(Boolean).join(' · '))+'</span></span>'+
-        '<span class="db '+(ok?badge:'off')+'">'+badge.toUpperCase()+' '+esc(row.r)+(ok?'':' · 尝试加载')+'</span></button>';
+      var cover=ArcPTT.chartArt(s.id,row.best==null?0:row.best)||('jackets/'+s.id+'.webp');
+      var lock=unlockChip(s);
+      var db='';
+      ['0','1','2','3','4'].forEach(function(k){
+        var r=s.diffs[k]; if(r==null)return;
+        var ism=!!row.matched[k];
+        var badge=isIns(s,k)?'ins':DIFF_CLS[k];
+        db+='<span class="db '+badge+(ism?'':' dim')+'">'+badge.toUpperCase()+' '+esc(r)+'</span>';
+      });
+      html+='<button type="button" class="srow'+(DET===s?' on':'')+'" data-id="'+esc(s.id)+'">'+
+        '<img class="jk" loading="lazy" src="'+esc(cover)+'" alt="">'+
+        '<span class="meta"><span class="tt">'+esc(row.best!=null?ArcPTT.chartTitle(s.id,row.best,s.title):s.title)+'</span>'+
+        '<span class="ar">'+esc([s.artist,p.label].filter(Boolean).join(' · '))+'</span>'+
+        '<span class="dbrow">'+db+'</span></span>'+
+        (lock?'<span class="db lk '+lock+'">'+(lock==='bydl'?'BYD解锁':lock==='world'?'世界解锁':'剧情')+'</span>':'')+'</button>';
     });
-    $('#songs').innerHTML=html||'<div class="note">没有匹配的谱面，请更换筛选条件。</div>';
+    $('#songs').innerHTML=html||'<div class="note">没有匹配的歌曲，请更换筛选条件。</div>';
     $('#songs').scrollTop=0;
+  }
+
+  function unlockChip(s){
+    var u=s.unlock; if(!u)return '';
+    if(u.bydLocal)return 'bydl';
+    if(u.world)return 'world';
+    if(s.side==='light'||s.side==='conflict')return 'story';
+    return '';
   }
 
   function renderDiffs(s){
@@ -363,6 +471,78 @@
             + difficultyName(s,k) + ' ' + esc(r) + (ok ? '' : ' · 尝试加载') + '</button>';
     });
     bar.innerHTML = html || '<span class="note">这首曲子没有可用谱面</span>';
+  }
+
+  var DET = null;
+
+  function selectSong(id){
+    var s=ALL.find(function(x){return x.id===id;});
+    if(!s)return;
+    DET=s;
+    $('#songs').querySelectorAll('.srow.on').forEach(function(el){el.classList.remove('on');});
+    var row=$('#songs').querySelector('.srow[data-id="'+CSS.escape(id)+'"]');
+    if(row)row.classList.add('on');
+    renderDetail(s);
+  }
+
+  function renderDetail(s){
+    var el=$('#detail'), cnt=$('#detailCnt');
+    if(!s){el.innerHTML='<div class="dempty">从左侧选择一首歌曲，查看基本信息、定数与解锁方式</div>';cnt.textContent='';return;}
+    var p=PACKS[s.set], u=s.unlock||{}, html='';
+    var cover=ArcPTT.chartArt(s.id,s.diffs[3]!=null?3:(s.diffs[0]!=null?0:0))||('jackets/'+s.id+'.webp');
+    var story=(s.side==='light'||s.side==='conflict');
+    html+='<div class="dcard"><div class="dtop">'+
+      '<img class="dart" src="'+esc(cover)+'" alt="">'+
+      '<div class="dinfo"><h3>'+esc(s.title)+'</h3>'+
+      '<div class="dartist">'+esc([s.artist,'ID: '+s.id].filter(Boolean).join(' · '))+'</div>'+
+      '<div class="dsrc">曲包 <b>'+esc(p.label)+'</b></div>';
+    html+='<div class="kunlocks">';
+    if(u.world)html+='<span class="kunlock world">世界模式解锁</span>';
+    if(u.bydLocal)html+='<span class="kunlock bydl">BYD 本地解锁</span>';
+    if(story&&!u.world&&!u.bydLocal)html+='<span class="kunlock story">剧情曲</span>';
+    html+='</div>';
+    if(u.version)html+='<div class="dsrc">版本 '+esc(u.version)+'</div>';
+    html+='</div></div>';
+
+    var bpm=s.bpm?(s.bpm+(s.bpm_base!=null?'（基准 '+s.bpm_base+'）':'')):'-';
+    html+='<div class="dgrid">'+
+      '<div><span class="k">BPM</span><span class="v">'+esc(bpm)+'</span></div>'+
+      '<div><span class="k">曲师</span><span class="v">'+esc(s.artist||'-')+'</span></div>'+
+      '<div><span class="k">曲包</span><span class="v">'+esc(p.label)+'</span></div>'+
+      '<div><span class="k">侧别</span><span class="v">'+esc(s.side==='light'?'Light':s.side==='conflict'?'Conflict':(s.side||'-'))+'</span></div>'+
+      '</div>';
+
+    html+='<div class="dconst"><h4>难度 · 定数 · 查看谱面</h4><div class="crow">';
+    ['0','1','2','3','4'].forEach(function(k){
+      var r=s.diffs[k]; if(r==null)return;
+      var badge=isIns(s,k)?'ins':DIFF_CLS[k];
+      var ok=s.has && s.files[k];
+      html+='<button type="button" class="cbtn '+badge+'" data-id="'+esc(s.id)+'" data-d="'+k+'" title="查看该难度谱面">'+
+        '<span class="cn">'+esc(difficultyName(s,k))+'</span>'+
+        '<span class="cl">'+esc(String(r))+'</span>'+
+        '<span class="cc">定数 '+esc(ArcPTT.chart(s.id,k,s.cc[k]).cc||'-')+(ok?'':' · 未缓存')+'</span>'+
+        '</button>';
+    });
+    html+='</div></div>';
+
+    html+='<div class="dsec"><h4>解锁方式</h4><div class="dunlock">';
+    if(u.world)html+='<div class="u hit"><i></i><span>世界模式解锁：在「世界模式」中对应梯子到达曲目节点后获得</span></div>';
+    if(u.bydLocal)html+='<div class="u hit"><i></i><span>BYD 本地解锁：前三个难度达到指定条件后解锁 BYD 谱面</span></div>';
+    if(story&&!u.world&&!u.bydLocal)html+='<div class="u hit"><i></i><span>剧情曲：随主线/支线剧情推进解锁</span></div>';
+    if(!u.world&&!u.bydLocal&&!story)html+='<div class="u"><i></i><span>常规曲包曲目：购买曲包后可直接游玩</span></div>';
+    html+='</div>';
+    html+='<div class="dsrc">解锁信息来自客户端曲库数据（songlist.json），仅供说明，不代表游戏内流程。</div>';
+    html+='</div>';
+
+    html+='<div class="dsec"><h4>曲包</h4><div class="dgrid">'+
+      '<div><span class="k">曲包</span><span class="v">'+esc(p.label)+'</span></div>'+
+      '<div><span class="k">分类</span><span class="v">'+esc(PACKS[s.set].section||'-')+'</span></div>'+
+      '<div><span class="k">曲包 ID</span><span class="v">'+esc(s.set)+'</span></div>'+
+      '</div></div>';
+
+    html+='</div>';
+    el.innerHTML=html;
+    cnt.textContent=s.title;
   }
 
   var IMG_URL = '', IMG_NAME = '';
@@ -595,8 +775,9 @@
     var old=$('#stage');
     old.replaceWith(old.cloneNode(false));
     CUR=song; DIFF=d; BUSY=false;
-    $('#songs').querySelectorAll('.song.on').forEach(function(el){el.classList.remove('on');});
-    var row=$('#songs').querySelector('[data-id="'+CSS.escape(id)+'"][data-d="'+d+'"]');
+    DET=song;
+    $('#songs').querySelectorAll('.srow.on').forEach(function(el){el.classList.remove('on');});
+    var row=$('#songs').querySelector('.srow[data-id="'+CSS.escape(id)+'"]');
     if(row)row.classList.add('on');
     renderDiffs(song);
     $('#metaRow').replaceChildren();
@@ -605,21 +786,26 @@
     doRender();
     $('#viewerCard').scrollIntoView({block:'start'});
   }
+  $('#songs').addEventListener('click',function(e){
+    var row=e.target.closest('.srow');
+    if(row)selectSong(row.dataset.id);
+  });
+  $('#detail').addEventListener('click',function(e){
+    var btn=e.target.closest('.cbtn');
+    if(btn)pick(btn.dataset.id,btn.dataset.d);
+  });
   $('#songs').addEventListener('error',function(e){
     var image=e.target;
     if(image.matches('img.jk') && /^off\/(?:byd|difficulty)\//.test(image.getAttribute('src')))
-      image.src='jackets/'+image.closest('.song').dataset.id+'.webp';
+      image.src='jackets/'+image.closest('.srow').dataset.id+'.webp';
   },true);
-  $('#songs').addEventListener('click',function(e){
-    var row=e.target.closest('.song');
-    if(row)pick(row.dataset.id,row.dataset.d);
-  });
+
   $('#diffBar').addEventListener('click',function(e){
     var btn=e.target.closest('.diffbtn');
     if(btn && !btn.disabled && CUR)pick(CUR.id,btn.dataset.d);
   });
   $('#backList').onclick=function(){
-    var target=$('#songs .on')||$('#q');
+    var target=$('#songs .srow.on')||$('#q');
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'center'});
   };
@@ -638,8 +824,8 @@
   $('#q').onkeydown=function(e){
     if(e.key!=='Enter'||e.isComposing)return;
     e.preventDefault();filter();
-    var first=$('#songs').querySelector('.song');
-    if(first){this.blur();pick(first.dataset.id,first.dataset.d);}
+    var first=$('#songs').querySelector('.srow');
+    if(first){this.blur();selectSong(first.dataset.id);}
   };
 
   // 兼容两种数据格式：
