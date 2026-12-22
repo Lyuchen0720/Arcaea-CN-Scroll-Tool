@@ -333,7 +333,7 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.5.5</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.5.6</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -457,11 +457,208 @@
     })||'未知';
   }
   function purchaseLabel(s){
+    if(typeof archives[s.set]==='string')return '曲包购买';
     if(!s.unlock || !s.unlock.purchase)return '';
     if(s.set==='single')return '单曲购买';
     return s.unlock.purchase===s.set?'曲包购买':'关联购买项目';
   }
+  // Arcaea Wiki mobile requirements. Archive status takes priority over the historical world flag.
+  var archives={extend:'1: Visions',extend_2:'2: Chronicles',extend_3:'3: Illusions'};
+  // Wiki page, chapter, PRS, FTR, prerequisite, extra chart, route
+  var wikiMaps={
+    goodtek:['GOODTEK (Arcaea Edit)',1,60,280,'ハルトピア ~Utopia of Spring~','BYD · Lost Chapter 第 1 页','lit-b'],
+    lucifer:['Lucifer',1,40,200,'','','conf-a'],
+    babaroque:['Babaroque',1,60,200,'','','lit-a'],
+    ignotus:['Ignotus',1,60,280,'','BYD · Lost Chapter 第 3 页','conf-a'],
+    redandblue:['Red and Blue',1,80,280,'qualia -ideaesthesia-','BYD · Lost Chapter 第 3 页','conf-b'],
+    nhelv:['Nhelv',3,60,280,'','BYD · Beyond Chain，Breached Chapter 2','conf-d'],
+    suomi:['Suomi',3,40,160,'','ETR · 200 碎片','lit-c'],
+    syro:['Syro',2,60,280,'','','extra']
+  };
+  var packGuide={
+  "balor": [
+    [
+      "持有曲包后即可游玩 PST、PRS、FTR 和 ETR。"
+    ],
+    [
+      "Balor"
+    ]
+  ],
+  "dreadarea": [
+    [
+      "通关 Balor 的对应难度，分别开放 PST、PRS、FTR。",
+      "任意难度通关 Cataclysm Cry，进入 Sigil of the Abyss。",
+      "INS · 在 ??? 难度完成第一条 Path。"
+    ],
+    [
+      "DREAD AREA",
+      "Sigil of the Abyss"
+    ]
+  ],
+  "un": [
+    [
+      "通关 DREAD AREA 的对应难度，分别开放 PST、PRS、FTR。",
+      "ETR · 通关 DREAD AREA 的 FTR。"
+    ],
+    [
+      "un"
+    ]
+  ],
+  "rivenpilgrim": [
+    [
+      "通关 un 的对应难度，分别开放 PST、PRS、FTR。",
+      "任意难度通关 Cataclysm Cry，进入 Sigil of the Abyss。",
+      "INS · 在 ??? 难度完成两条不同的 Path。"
+    ],
+    [
+      "Riven Pilgrimage",
+      "Sigil of the Abyss"
+    ]
+  ],
+  "cataclysmcry": [
+    [
+      "通关 Riven Pilgrimage 的对应难度，分别开放 PST、PRS、FTR。",
+      "任意难度通关 Cataclysm Cry，进入 Sigil of the Abyss。",
+      "INS · 在 ??? 难度完成三条不同的 Path。"
+    ],
+    [
+      "Cataclysm Cry",
+      "Sigil of the Abyss"
+    ]
+  ],
+  "deinosphainein": [
+    [
+      "通关 Cataclysm Cry，进入 Sigil of the Abyss。",
+      "用五首不同的歌分别完成 Path I 至 V，再完成 VI。",
+      "选择迎战，按 I → II → IV → VI → V → III 连线，点中央进入演出。",
+      "完奏后开放所选难度及以下谱面。INS 需要在 ??? 难度完奏。"
+    ],
+    [
+      "Sigil of the Abyss"
+    ]
+  ],
+  "ember": [
+    [
+      "任意难度完奏 DEINOS PHAINEIN 后开放全部难度。",
+      "通关 Ember 可阅读 C-9。"
+    ],
+    [
+      "Sigil of the Abyss"
+    ]
+  ],
+  "sacrosanct": [
+    [
+      "解锁 DEINOS PHAINEIN，无需先看 C-9。",
+      "在 Link Play 输入 NEWEYE，进入特殊房间，任选本包曲目。",
+      "完成「？」演出和 C-10，开放全部难度。"
+    ],
+    [
+      "⊥⊬"
+    ]
+  ],
+  "defection": [
+    [
+      "持有曲包即可游玩 PST、PRS、FTR。通关本曲是下一首的任务之一。"
+    ],
+    [
+      "Defection"
+    ]
+  ],
+  "infinitestrife": [
+    [
+      "进入 Axiom of the End，选择目标难度。",
+      "使用风暴对立通关任意曲，保持技能开启。",
+      "通关 Defection。",
+      "在结算页点「重试」，再通关一次。",
+      "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+    ],
+    [
+      "Axiom of the End"
+    ]
+  ],
+  "worldender": [
+    [
+      "进入 Axiom of the End，选择目标难度。",
+      "先解锁 Infinite Strife,。",
+      "在任意一分钟的第 00 至 10 秒开始游玩。",
+      "让结算仅出现一种判定，例如全 PURE 或全 LOST。",
+      "使用曲绘对应的搭档，通关主线异象或终末曲。",
+      "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+    ],
+    [
+      "Axiom of the End"
+    ]
+  ],
+  "pentiment": [
+    [
+      "进入 Axiom of the End，选择目标难度。",
+      "解锁 World Ender 后，可与 Arcana Eden 并行。",
+      "让 Infinite Strife, 的两个带按键音的天键都判为 LOST。",
+      "用选曲页的「？」随机选曲并通关。",
+      "在歌曲即将结束时暂停并选择中断。",
+      "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+    ],
+    [
+      "Axiom of the End"
+    ]
+  ],
+  "arcanaeden": [
+    [
+      "进入 Axiom of the End，选择目标难度。",
+      "解锁 World Ender 后，可与 Pentiment 并行。",
+      "持有碎片数每一位均为奇数时游玩一曲，例如 135，不计储备。",
+      "连续通关三首等级严格递增的谱面。",
+      "任意曲达成 Full Recall 或 Pure Memory。",
+      "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+    ],
+    [
+      "Axiom of the End"
+    ]
+  ],
+  "testify": [
+    [
+      "进入 Axiom of the End，选择目标难度。",
+      "先解锁 Pentiment 和 Arcana Eden。",
+      "依次通关在 1.x、2.x、3.x、4.x 加入的歌曲各一首。",
+      "收藏已拥有的所有非联动对立，用其中一位通关曲绘只有对立的 Conflict 曲。",
+      "在 Axiom of the End 界面静置 4 分钟。",
+      "打出高于当前账号 PTT 的单曲潜力值。",
+      "红条出现后，交替用光通关 Light 曲、对立通关 Conflict 曲，直到红条耗尽，再完成演出。"
+    ],
+    [
+      "Axiom of the End"
+    ]
+  ]
+};
+  function wikiUnlock(s){
+    var g=packGuide[s.id];
+    if(Array.isArray(g))return g[0].map(function(t){return '<div class="u hit"><i></i><span>'+esc(t)+'</span></div>';}).join('')+
+      '<div class="dsrc">国际服移动版资料，国服以游戏内为准。<br>'+g[1].map(function(t){return '<a target="_blank" rel="noopener noreferrer" href="https://wikiwiki.jp/arcaea/'+encodeURIComponent(t)+'">Wiki · '+esc(t)+' ↗</a>';}).join('　')+'</div>';
+
+    var a=archives[s.set],m=wikiMaps[s.id],rows=[],page;
+    if(typeof a==='string'){
+      page=s.id==='alephzero'?'Aleph-0':'パック順';
+      rows.push('未获得时，可购买 Extend Archive '+a+' 曲包。');
+      rows.push(s.id==='alephzero'?'原世界模式限时地图已于 2024 年 3 月 29 日结束。':'原世界模式限时活动已结束。');
+    }else if(Array.isArray(m)){
+      page=m[0];
+      rows.push('世界模式 · 第 '+m[1]+' 章，推进至歌曲奖励节点。');
+      rows.push('PST · 获得歌曲后即可游玩');
+      ['PRS','FTR'].forEach(function(k,i){
+        rows.push(k+' · '+(m[4]?'通关「'+m[4]+'」的 '+k+' 谱面，再支付 ':'')+m[i+2]+' 碎片');
+      });
+      if(m[5]&&s.diffs[m[5].startsWith('ETR')?'4':'3']!=null)rows.push(m[5]);
+    }else return '';
+    var url='https://wikiwiki.jp/arcaea/';
+    return rows.map(function(t){return '<div class="u hit"><i></i><span>'+esc(t)+'</span></div>';}).join('')+
+      '<div class="dsrc"><a target="_blank" rel="noopener noreferrer" href="'+url+encodeURIComponent(page)+'">Arcaea Wiki ↗</a>'+
+      (Array.isArray(m)?' · <a target="_blank" rel="noopener noreferrer" href="'+url+'ワールドモード/Chapter%20'+m[1]+'#'+m[6]+'">查看地图 ↗</a>':'')+
+      ' · 国际服移动版资料，国服以游戏内显示为准。</div>';
+  }
+
   function unlockChip(s){
+    if(Array.isArray(packGuide[s.id]))return "";
+    if(typeof archives[s.set]==='string')return 'pack';
     var u=s.unlock;
     if(!u)return '';
     if(u.bydLocal)return 'bydl';
@@ -501,15 +698,16 @@
     if(!s){el.innerHTML='<div class="dempty">从左侧选择一首歌曲，查看基本信息、定数与解锁方式</div>';cnt.textContent='';return;}
     var p=PACKS[s.set], u=s.unlock||{}, html='';
     var cover=ArcPTT.chartArt(s.id,s.diffs[3]!=null?3:(s.diffs[0]!=null?0:0))||('jackets/'+s.id+'.webp');
-    var purchase=purchaseLabel(s);
+    var archive=typeof archives[s.set]==='string';
+    var purchase=archive?'曲包购买':purchaseLabel(s);
     html+='<div class="dcard"><div class="dtop">'+
       '<img class="dart" src="'+esc(cover)+'" alt="">'+
       '<div class="dinfo"><h3>'+esc(s.title)+'</h3>'+
       '<div class="dartist">'+esc([s.artist,'ID: '+s.id].filter(Boolean).join(' · '))+'</div>'+
       '<div class="dsrc">曲包 <b>'+esc(p.label)+'</b></div>';
     html+='<div class="kunlocks">';
-    if(u.world)html+='<span class="kunlock world">世界模式解锁</span>';
-    if(u.bydLocal)html+='<span class="kunlock bydl">BYD 本地解锁</span>';
+    if(u.world&&!archive)html+='<span class="kunlock world">世界模式解锁</span>';
+    if(u.bydLocal&&!Array.isArray(packGuide[s.id]))html+='<span class="kunlock bydl">BYD 本地解锁</span>';
     if(purchase)html+='<span class="kunlock pack">'+purchase+'</span>';
     html+='</div>';
     if(u.version)html+='<div class="dsrc">版本 '+esc(u.version)+'</div>';
@@ -537,12 +735,17 @@
     html+='</div></div>';
 
     html+='<div class="dsec"><h4>解锁方式</h4><div class="dunlock">';
+    var guide=wikiUnlock(s);
+    if(guide)html+=guide;
+    else{
     if(u.world)html+='<div class="u hit"><i></i><span>世界模式解锁：在「世界模式」中对应梯子到达曲目节点后获得</span></div>';
-    if(u.bydLocal)html+='<div class="u hit"><i></i><span>BYD 本地解锁：前三个难度达到指定条件后解锁 BYD 谱面</span></div>';
+    if(u.bydLocal)html+='<div class="u hit"><i></i><span>BYD 本地解锁：具体条件请查看游戏内谱面说明</span></div>';
     if(purchase)html+='<div class="u hit"><i></i><span>'+purchase+'</span></div>';
     if(!u.world&&!u.bydLocal&&!purchase)html+='<div class="u"><i></i><span>暂无解锁信息</span></div>';
-    html+='</div>';
+
     html+='<div class="dsrc">解锁信息来自客户端曲库数据（songlist.json），仅供说明，不代表游戏内流程。</div>';
+    }
+    html+='</div>';
     html+='</div>';
 
     html+='<div class="dsec"><h4>曲包</h4><div class="dgrid">'+
