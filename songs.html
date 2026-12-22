@@ -208,7 +208,7 @@
   .db.lk.bydl{background:#b03a2e}
   .db.lk.world{background:#8a6d1f}
   .db.lk.pack{background:#4f6d8f}
-  .db.lk.story{background:#6b4fa8}
+
   .dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
   .dhead h2{font-size:15px;margin:0}
   .dhead .dcnt{font-size:11px;color:var(--dim);font-weight:400}
@@ -258,7 +258,7 @@
   html[data-theme=dark] .kunlock.world{background:#3a3320;color:#e8d59a}
   html[data-theme=dark] .kunlock.bydl{background:#3d2420;color:#f3b8ae}
   html[data-theme=dark] .kunlock.pack{background:#22303f;color:#b6cde6}
-  html[data-theme=dark] .kunlock.story{background:#2e2642;color:#cdbdf5}
+
   @media(max-width:860px){
     .discover{grid-template-columns:1fr}
     .dlist{max-height:300px}
@@ -280,7 +280,7 @@
 
 <body>
 <div class="pagehead">
-  
+
   <div class="arc-bar">
     <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
     <ul class="arc-tabs"><li><a href="about.html">成绩查询</a></li><li class="on" aria-current="page">歌曲概览</li><li><a href="CHANGELOG.html">更新</a></li><li><a href="index.html">介绍</a></li></ul>
@@ -333,7 +333,7 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.5.4</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.5.5</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>
@@ -380,7 +380,7 @@
     var select = $('#packSelect');
     select.replaceChildren(new Option('全部曲包（' + ids.length + '）','all'));
     ids.forEach(function(id){
-      
+
       var p=PACKS[id], parent=PACKS[id.split('_append_')[0]];
       var title=[p.zh,p.en].filter(Boolean).join(' ');
       if (parent && parent!==p) title=(parent.en||parent.zh)+' · '+title;
@@ -444,18 +444,29 @@
         '<span class="meta"><span class="tt">'+esc(row.best!=null?ArcPTT.chartTitle(s.id,row.best,s.title):s.title)+'</span>'+
         '<span class="ar">'+esc([s.artist,p.label].filter(Boolean).join(' · '))+'</span>'+
         '<span class="dbrow">'+db+'</span></span>'+
-        (lock?'<span class="db lk '+lock+'">'+(lock==='bydl'?'BYD解锁':lock==='world'?'世界解锁':'剧情')+'</span>':'')+'</button>';
+        (lock?'<span class="db lk '+lock+'">'+(lock==='bydl'?'BYD解锁':lock==='world'?'世界解锁':purchaseLabel(s))+'</span>':'')+'</button>';
     });
     $('#songs').innerHTML=html||'<div class="note">没有匹配的歌曲，请更换筛选条件。</div>';
     $('#songs').scrollTop=0;
   }
 
+  function sideName(value){
+    var names=['Light','Conflict','Colorless','Lephon','Catastrophe'];
+    return names.find(function(name,i){
+      return String(value)===String(i)||String(value).toLowerCase()===name.toLowerCase();
+    })||'未知';
+  }
+  function purchaseLabel(s){
+    if(!s.unlock || !s.unlock.purchase)return '';
+    if(s.set==='single')return '单曲购买';
+    return s.unlock.purchase===s.set?'曲包购买':'关联购买项目';
+  }
   function unlockChip(s){
-    var u=s.unlock; if(!u)return '';
+    var u=s.unlock;
+    if(!u)return '';
     if(u.bydLocal)return 'bydl';
     if(u.world)return 'world';
-    if(s.side==='light'||s.side==='conflict')return 'story';
-    return '';
+    return purchaseLabel(s)?'pack':'';
   }
 
   function renderDiffs(s){
@@ -490,7 +501,7 @@
     if(!s){el.innerHTML='<div class="dempty">从左侧选择一首歌曲，查看基本信息、定数与解锁方式</div>';cnt.textContent='';return;}
     var p=PACKS[s.set], u=s.unlock||{}, html='';
     var cover=ArcPTT.chartArt(s.id,s.diffs[3]!=null?3:(s.diffs[0]!=null?0:0))||('jackets/'+s.id+'.webp');
-    var story=(s.side==='light'||s.side==='conflict');
+    var purchase=purchaseLabel(s);
     html+='<div class="dcard"><div class="dtop">'+
       '<img class="dart" src="'+esc(cover)+'" alt="">'+
       '<div class="dinfo"><h3>'+esc(s.title)+'</h3>'+
@@ -499,7 +510,7 @@
     html+='<div class="kunlocks">';
     if(u.world)html+='<span class="kunlock world">世界模式解锁</span>';
     if(u.bydLocal)html+='<span class="kunlock bydl">BYD 本地解锁</span>';
-    if(story&&!u.world&&!u.bydLocal)html+='<span class="kunlock story">剧情曲</span>';
+    if(purchase)html+='<span class="kunlock pack">'+purchase+'</span>';
     html+='</div>';
     if(u.version)html+='<div class="dsrc">版本 '+esc(u.version)+'</div>';
     html+='</div></div>';
@@ -509,7 +520,7 @@
       '<div><span class="k">BPM</span><span class="v">'+esc(bpm)+'</span></div>'+
       '<div><span class="k">曲师</span><span class="v">'+esc(s.artist||'-')+'</span></div>'+
       '<div><span class="k">曲包</span><span class="v">'+esc(p.label)+'</span></div>'+
-      '<div><span class="k">侧别</span><span class="v">'+esc(s.side==='light'?'Light':s.side==='conflict'?'Conflict':(s.side||'-'))+'</span></div>'+
+      '<div><span class="k">侧别</span><span class="v">'+esc(sideName(s.side))+'</span></div>'+
       '</div>';
 
     html+='<div class="dconst"><h4>难度 · 定数 · 查看谱面</h4><div class="crow">';
@@ -528,8 +539,8 @@
     html+='<div class="dsec"><h4>解锁方式</h4><div class="dunlock">';
     if(u.world)html+='<div class="u hit"><i></i><span>世界模式解锁：在「世界模式」中对应梯子到达曲目节点后获得</span></div>';
     if(u.bydLocal)html+='<div class="u hit"><i></i><span>BYD 本地解锁：前三个难度达到指定条件后解锁 BYD 谱面</span></div>';
-    if(story&&!u.world&&!u.bydLocal)html+='<div class="u hit"><i></i><span>剧情曲：随主线/支线剧情推进解锁</span></div>';
-    if(!u.world&&!u.bydLocal&&!story)html+='<div class="u"><i></i><span>常规曲包曲目：购买曲包后可直接游玩</span></div>';
+    if(purchase)html+='<div class="u hit"><i></i><span>'+purchase+'</span></div>';
+    if(!u.world&&!u.bydLocal&&!purchase)html+='<div class="u"><i></i><span>暂无解锁信息</span></div>';
     html+='</div>';
     html+='<div class="dsrc">解锁信息来自客户端曲库数据（songlist.json），仅供说明，不代表游戏内流程。</div>';
     html+='</div>';
