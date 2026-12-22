@@ -258,6 +258,12 @@
   .onlyGuide input{vertical-align:middle;accent-color:var(--purple)}
   .guidePilot button[aria-pressed=true]{background:var(--purple);color:white}
   .guidePilot .routes{margin:6px 0 10px}
+  .pathPlan{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+  .pathPlan summary{color:var(--purple);font-weight:bold;cursor:pointer}
+  .pathPlan label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:6px;margin:7px 0;font-size:13px}
+  .pathPlan select{width:100%;min-width:0;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--line2);color:var(--txt)}
+  .pathPlan option{background:Canvas;color:CanvasText}
+  .pathPlan p{color:var(--dim);font-size:12px;margin:6px 0}
   .guidePilot ol{padding:0;list-style:none;margin:10px 0;counter-reset:step}
   .guidePilot li{display:grid;grid-template-columns:25px 1fr;gap:9px;align-items:start;padding:7px 0;counter-increment:step}
   .guidePilot li:before{content:counter(step);text-align:center;background:var(--line2);border-radius:50%;line-height:25px;color:var(--purple);font-weight:bold}
@@ -675,17 +681,39 @@
     "steps": [
       {
         "scope": "PST / PRS / FTR",
-        "text": "先通关 Balor 任意难度使本曲出现；PST/PRS/FTR 再分别通关 Balor 的对应难度。"
+        "text": "先通关 Balor 任意难度使本曲出现；PST/PRS/FTR 再分别通关 Balor 的对应难度。",
+        "tiers": [
+          "PST",
+          "PRS",
+          "FTR"
+        ]
       },
       {
         "scope": "INS",
-        "text": "购买神圣毁灭并通关 Cataclysm Cry 任意难度后进入 Sigil of the Abyss；在 ??? 难度完成任意一条 Path，解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。"
+        "text": "购买神圣毁灭并通关 Cataclysm Cry 任意难度后进入 Sigil of the Abyss；在 ??? 难度完成任意一条 Path，解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。",
+        "tiers": [
+          "INS"
+        ]
       }
     ],
     "sources": [
       "https://wikiwiki.jp/arcaea/DREAD%20AREA",
       "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
-    ]
+    ],
+    "routes": {
+      "PST": [
+        "balor"
+      ],
+      "PRS": [
+        "balor"
+      ],
+      "FTR": [
+        "balor"
+      ],
+      "INS": [
+        "cataclysmcry"
+      ]
+    }
   },
   "un": {
     "aliases": [
@@ -697,16 +725,38 @@
     "steps": [
       {
         "scope": "PST / PRS",
-        "text": "先通关 DREAD AREA 任意难度使本曲出现；PST/PRS 再分别通关 DREAD AREA 的对应难度。"
+        "text": "先通关 DREAD AREA 任意难度使本曲出现；PST/PRS 再分别通关 DREAD AREA 的对应难度。",
+        "tiers": [
+          "PST",
+          "PRS"
+        ]
       },
       {
         "scope": "FTR / ETR",
-        "text": "通关一次 DREAD AREA 的 FTR，可同时开启这两档。"
+        "text": "通关一次 DREAD AREA 的 FTR，可同时开启这两档。",
+        "tiers": [
+          "FTR",
+          "ETR"
+        ]
       }
     ],
     "sources": [
       "https://wikiwiki.jp/arcaea/un"
-    ]
+    ],
+    "routes": {
+      "PST": [
+        "dreadarea"
+      ],
+      "PRS": [
+        "dreadarea"
+      ],
+      "FTR": [
+        "dreadarea"
+      ],
+      "ETR": [
+        "dreadarea"
+      ]
+    }
   },
   "sacrosanct": {
     "aliases": [
@@ -780,21 +830,46 @@
     "steps": [
       {
         "scope": "PST/PRS/FTR",
-        "text": "通关「un」的对应难度后开放三难度谱面。"
+        "text": "通关「un」的对应难度后开放三难度谱面。",
+        "tiers": [
+          "PST",
+          "PRS",
+          "FTR"
+        ]
       },
       {
         "scope": "INS 路径",
-        "text": "购买神圣毁灭并通关 Cataclysm Cry 任意难度后进入 Sigil of the Abyss；Path 挑战仅限 ETR 或 ??? 难度。"
+        "text": "购买神圣毁灭并通关 Cataclysm Cry 任意难度后进入 Sigil of the Abyss；Path 挑战仅限 ETR 或 ??? 难度。",
+        "tiers": [
+          "INS"
+        ]
       },
       {
         "scope": "INS",
-        "text": "在 Sigil of the Abyss 选择 ??? 难度，累计完成两条 Path 后解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。"
+        "text": "在 Sigil of the Abyss 选择 ??? 难度，累计完成两条 Path 后解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。",
+        "tiers": [
+          "INS"
+        ]
       }
     ],
     "sources": [
       "https://wikiwiki.jp/arcaea/Riven%20Pilgrimage",
       "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
-    ]
+    ],
+    "routes": {
+      "PST": [
+        "un"
+      ],
+      "PRS": [
+        "un"
+      ],
+      "FTR": [
+        "un"
+      ],
+      "INS": [
+        "cataclysmcry"
+      ]
+    }
   },
   "cataclysmcry": {
     "aliases": [
@@ -807,21 +882,46 @@
     "steps": [
       {
         "scope": "PST/PRS/FTR",
-        "text": "通关「Riven Pilgrimage」的对应难度后开放三难度谱面。"
+        "text": "通关「Riven Pilgrimage」的对应难度后开放三难度谱面。",
+        "tiers": [
+          "PST",
+          "PRS",
+          "FTR"
+        ]
       },
       {
         "scope": "INS 路径",
-        "text": "购买神圣毁灭并通关本曲 PST/PRS/FTR 任意难度后进入 Sigil of the Abyss；Path 挑战仅限 ETR 或 ??? 难度。"
+        "text": "购买神圣毁灭并通关本曲 PST/PRS/FTR 任意难度后进入 Sigil of the Abyss；Path 挑战仅限 ETR 或 ??? 难度。",
+        "tiers": [
+          "INS"
+        ]
       },
       {
         "scope": "INS",
-        "text": "在 Sigil of the Abyss 选择 ??? 难度，累计完成三条 Path 后解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。"
+        "text": "在 Sigil of the Abyss 选择 ??? 难度，累计完成三条 Path 后解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。",
+        "tiers": [
+          "INS"
+        ]
       }
     ],
     "sources": [
       "https://wikiwiki.jp/arcaea/Cataclysm%20Cry",
       "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
-    ]
+    ],
+    "routes": {
+      "PST": [
+        "rivenpilgrim"
+      ],
+      "PRS": [
+        "rivenpilgrim"
+      ],
+      "FTR": [
+        "rivenpilgrim"
+      ],
+      "INS": [
+        "rivenpilgrim"
+      ]
+    }
   },
   "deinosphainein": {
     "aliases": [
@@ -834,15 +934,38 @@
     "steps": [
       {
         "scope": "入口",
-        "text": "购买神圣毁灭并通关 Cataclysm Cry 任意难度后进入 Sigil of the Abyss。"
+        "text": "持有神圣毁灭，通关任意难度的 Cataclysm Cry。点击曲包列表底部的金边空白框，进入 Sigil of the Abyss。"
       },
       {
-        "scope": "所有难度",
-        "text": "在 SIGIL 中用五首不同的歌曲分别完成 Path I 至 V，再完成 Path VI；不可用同一首歌重复占两枚 Path。"
+        "scope": "INS 难度",
+        "text": "在界面左上角选择「???」，这是 INS 解锁前的名称。",
+        "tiers": [
+          "INS"
+        ]
       },
       {
-        "scope": "完成演出",
-        "text": "进入 Path VI 后按 I→II→IV→VI→V→III 顺序连线，点击中央进入 C-7 与演出；Path VI 可玩曲随失败次数追加 Cataclysm Cry(???)→Riven Pilgrimage→un（最低 un，不追加 DREAD AREA/Balor）。"
+        "scope": "Path I 至 V",
+        "text": "用五首不同的曲目分别通过五条 Path。曲目与路线没有固定搭配，重复使用同一首歌无法开启 VI。"
+      },
+      {
+        "scope": "Path VI · 普通难度",
+        "text": "用所选难度的 Cataclysm Cry 挑战。失败后可选曲目会逐步增加。",
+        "tiers": [
+          "PST",
+          "PRS",
+          "FTR"
+        ]
+      },
+      {
+        "scope": "Path VI · INS",
+        "text": "先挑战 Arghena 的 FTR。若未解锁 Arghena，则从 Cataclysm Cry 的 ??? 开始。失败后可选曲目会逐步增加。",
+        "tiers": [
+          "INS"
+        ]
+      },
+      {
+        "scope": "完成 VI 后连线",
+        "text": "点击中央锁并确认，按 I → II → IV → VI → V → III 的顺序连线。再点中央，观看 C-7 并完成演出。"
       },
       {
         "scope": "解锁范围",
@@ -852,7 +975,21 @@
     "sources": [
       "https://wikiwiki.jp/arcaea/DEINOS%20PHAINEIN",
       "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
-    ]
+    ],
+    "routes": {
+      "PST": [
+        "cataclysmcry"
+      ],
+      "PRS": [
+        "cataclysmcry"
+      ],
+      "FTR": [
+        "cataclysmcry"
+      ],
+      "INS": [
+        "cataclysmcry"
+      ]
+    }
   },
   "ember": {
     "aliases": [
@@ -1321,6 +1458,22 @@
     return song?'<button type="button" data-guide="'+esc(id)+'"'+(back?' data-back':'')+'>'+(back?'← 返回 ':'')+esc(song.title)+(back?'':' →')+'</button>':'';
   }
   const guideChoices=new Map();
+  const pathSongs=['balor','dreadarea','un','rivenpilgrim','cataclysmcry'];
+  const pathLabels=['I · 音符隐去','II · 变速','III · 上下反转','IV · 回忆率上限下降','V · 手动回复'];
+  const pathKey='arcaea.sigil.plan.v1';
+  let plan=Array(5).fill(''), saved=true;
+  try{
+    const previous=JSON.parse(localStorage.getItem(pathKey));
+    if(Array.isArray(previous))plan=plan.map((_,i)=>pathSongs.includes(previous[i])&&previous.indexOf(previous[i])===i?previous[i]:'');
+  }catch{saved=false;}
+  function pathPlanner(){
+    const count=plan.filter(Boolean).length;
+    return '<details class="pathPlan"><summary>Path I–V 选曲表 · 已安排 '+count+'/5</summary>'+
+      '<p>每首曲目只能选一次。先取消已有选择，即可换到另一条路线。'+(saved?'仅保存在本机，不代表游戏进度。':'当前仅在本页保留。')+'</p>'+
+      pathLabels.map((label,i)=>'<label>'+label+'<select data-path="'+i+'"><option value="">未安排</option>'+
+        pathSongs.map(id=>'<option value="'+id+'"'+(plan[i]===id?' selected':plan.includes(id)?' disabled':'')+'>'+esc(ALL.find(x=>x.id===id)?.title||id)+'</option>').join('')+'</select></label>').join('')+
+      '<p role="status">'+(count===5?'选曲已排好。游戏中五条路线全部通过后，再挑战 VI。':'还需安排 '+(5-count)+' 首曲目。')+'</p></details>';
+  }
   function wikiUnlock(s){
     var pilot=pilotGuides[s.id];
     if(pilot){
@@ -1331,6 +1484,8 @@
       var refs=pilot.sources.map(url=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Wiki · '+esc(decodeURIComponent(url.split('/').pop()))+' ↗</a>');
       return '<div class="guidePilot"><div class="notice">国际服移动版攻略摘要 · 国服条件尚未实测，请以游戏内为准。</div>'+
         tabs+(required.length?(pilot.routes && route==='全部'?'各难度相关曲目 ':'前置曲目 ')+required.map(id=>guideLink(id,false)).join(''):'')+
+        (s.id==='deinosphainein'&&route==='INS'?'<div>Path VI 可选曲目（非必需） '+guideLink('arghena',false)+'</div>':'')+
+        (s.id==='deinosphainein'||(route==='INS'&&['dreadarea','rivenpilgrim','cataclysmcry'].includes(s.id))?pathPlanner():'')+
         '<ol>'+steps.map(step=>'<li><div><strong>'+esc(step.scope)+'</strong>'+esc(step.text)+'</div></li>').join('')+'</ol>'+refs.join('')+'</div>';
     }
     var g=packGuide[s.id];
@@ -1457,7 +1612,7 @@
       '</div></div>';
 
     html+='</div>';
-    if(guideTrail.length)html=guideLink(guideTrail[guideTrail.length-1],true)+html;
+    if(guideTrail.length)html=guideLink(guideTrail[guideTrail.length-1].id,true)+html;
     el.innerHTML=html;
     cnt.textContent=s.title;
   }
@@ -1707,6 +1862,18 @@
     var row=e.target.closest('.srow');
     if(row){guideTrail=[];selectSong(row.dataset.id);}
   });
+  $('#detail').addEventListener('change',function(e){
+    const field=e.target.closest('.pathPlan select');
+    if(!field)return;
+    const i=Number(field.dataset.path);
+    if(!field.value||(pathSongs.includes(field.value)&&!plan.includes(field.value)))plan[i]=field.value;
+    try{localStorage.setItem(pathKey,JSON.stringify(plan));saved=true;}catch{saved=false;}
+    const box=field.closest('details');
+    const template=document.createElement('template');
+    template.innerHTML=pathPlanner();
+    box.innerHTML=template.content.firstElementChild.innerHTML;
+    box.querySelectorAll('select')[i].focus({preventScroll:true});
+  });
   $('#detail').addEventListener('click',function(e){
     const tab=e.target.closest('[data-route]');
     if(tab && DET){
@@ -1717,8 +1884,21 @@
     }
     var link=e.target.closest('[data-guide]');
     if(link){
-      if(link.hasAttribute('data-back'))guideTrail.pop();
-      else guideTrail.push(DET.id);
+      const target=link.dataset.guide;
+      if(link.hasAttribute('data-back')){
+        const previous=guideTrail.pop();
+        guideChoices.set(previous.id,previous.route);
+      }else{
+        const route=guideChoices.get(DET.id)||'全部';
+        guideTrail.push({id:DET.id,route});
+        const routes=pilotGuides[target]?.routes;
+        if(routes){
+          let next=route;
+          if(target==='cataclysmcry')next='全部';
+          if(DET.id==='un'&&route==='ETR')next='FTR';
+          guideChoices.set(target,routes[next]?next:'全部');
+        }
+      }
       selectSong(link.dataset.guide);
       $('#detail').scrollTop=0;
       $('#detail').scrollIntoView({block:'nearest'});
