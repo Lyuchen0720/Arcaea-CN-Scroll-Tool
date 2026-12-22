@@ -380,8 +380,27 @@ var RELEASE_LOG = [
     ]
   }
 ];
-RELEASE_LOG.forEach(function(entry){
-  var key = entry.tag.slice(1).split('.').slice(0,2).join('.');
+// 预览通道单独维护，稳定版发布脚本只处理 RELEASE_LOG。
+var PREVIEW_LOG = [
+  {
+    "tag": "v4.0-preview.18",
+    "at": "2026-12-22",
+    "title": "客户端预览版 · 在线更新与提分推荐",
+    "lines": ["在设置的「关于与诊断」中检查更新，下载有变化的组件。","切换 CSV 或重新排列 BEST 50 时，提分推荐会同步刷新。"]
+  },
+  {
+    "tag": "v4.0-preview.21",
+    "at": "2026-12-22",
+    "title": "客户端预览版 · 更新重试与暗色导航",
+    "lines": [
+      "修复下载后启动检查失败的问题，恢复离线 CSV 计算和本机成绩快照入口。",
+      "升级到本版后，下载中断可重试并复用已校验的组件。GitHub 直连失败时会尝试通过 gh-proxy.com 下载组件，更新清单仍由 GitHub 提供。",
+      "暗色模式下，导航栏改用半透明深紫色底板和浅色标志。亮色模式保持原样。"
+    ]
+  }
+];
+RELEASE_LOG.concat(PREVIEW_LOG).forEach(function(entry){
+  var key = entry.tag.slice(1).split('-')[0].split('.').slice(0,2).join('.');
   var group = DATA.find(function(g){ return g.g === key; });
   if (!group) {
     group = {g:key,from:entry.at,to:entry.at,items:[]};
@@ -479,12 +498,20 @@ function stats(){
   // 当前版本 = 版本号最大的那条，避免和 DATA 脱节
   var best = '', bestV = 0;
   for (var i = 0; i < ALL.length; i++){
+    if (ALL[i].tag.includes('-preview.')) continue;
     var n = ALL[i].tag.replace(/^v/, '').split('.');
     var v = (parseInt(n[0], 10) || 0) * 1e6 + (parseInt(n[1], 10) || 0) * 1e3 + (parseInt(n[2], 10) || 0);
     if (v > bestV){ bestV = v; best = ALL[i].tag; }
   }
   var sn = $('#sNew');
-  if (sn && best) sn.textContent = best.replace(/^v/, '');
+  if (sn && best) {
+    sn.textContent = best.replace(/^v/, '');
+    sn.nextElementSibling.textContent = '当前稳定版';
+    if (window.chrome && window.chrome.webview && PREVIEW_LOG.length) {
+      sn.textContent = PREVIEW_LOG[PREVIEW_LOG.length-1].tag.slice(1);
+      sn.nextElementSibling.textContent = '最新预览版';
+    }
+  }
 }
 
 /* ---------- 明暗 ---------- */
