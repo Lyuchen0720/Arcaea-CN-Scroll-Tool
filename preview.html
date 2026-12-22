@@ -51,6 +51,7 @@
   <span class="hint" id="hint"></span>
   <div class="sp"></div>
   <button class="sec" id="back">回查分页</button>
+  <button class="dl" id="copyChart" hidden aria-live="polite">复制原图</button>
   <button class="dl" id="dl" disabled>下载 PNG</button>
 </div>
 <div class="stage"><div class="empty" id="empty">正在生成…</div><canvas id="cv"></canvas><img id="imgv" alt="" style="display:none;max-width:min(100%,1400px);max-height:calc(100vh - 175px);width:auto;height:auto;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.55);object-fit:contain;cursor:zoom-in"></div>
@@ -178,6 +179,7 @@
       return;
     }
     var seq = ++state.seq;
+    $('#copyChart').hidden=true;
     $('#dl').disabled = true;
     $('#cv').style.display = 'none';
     var emp = $('#empty');
@@ -190,6 +192,8 @@
       var cv = await ARC_TPL.build(opt);
       if (seq !== state.seq) return;
       state.cv = cv;
+      $('#copyChart').hidden=false;
+      $('#copyChart').textContent='复制原图';
       var box = $('#cv');
       box.width = state.cv.width; box.height = state.cv.height;
       box.getContext('2d').drawImage(state.cv, 0, 0);
@@ -284,6 +288,18 @@
 
   document.addEventListener('DOMContentLoaded', function(){
     resetSeq();
+    $('#copyChart').onclick=async function(){
+      const cv=state.cv;
+      this.disabled=true;
+      this.textContent='复制中…';
+      try{
+        const png=new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(Error('PNG')),'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+        if(cv===state.cv)this.textContent='已复制原图';
+      }catch{
+        if(cv===state.cv)this.textContent='复制失败，请下载 PNG';
+      }finally{this.disabled=false;}
+    };
     $('#dl').onclick = download;
     $('#back').onclick = function(){
       if (window.opener && !window.opener.closed){ window.opener.focus(); window.close(); }
