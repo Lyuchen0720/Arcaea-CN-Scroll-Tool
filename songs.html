@@ -251,6 +251,14 @@
   .cbtn.pst .cn{color:#8c6bb1}
   .dsec{margin-top:12px}
   .dunlock{font-size:12px;line-height:2}
+  .guidePilot{border:1px solid var(--line);border-radius:12px;padding:14px;line-height:1.6}
+  .guidePilot .notice{color:var(--dim);font-size:12px;margin-bottom:10px}
+  .guidePilot button{background:var(--line2);color:var(--purple);border:0;border-radius:7px;padding:6px 10px;margin:2px 4px;cursor:pointer;font:inherit}
+  .guidePilot ol{padding:0;list-style:none;margin:10px 0;counter-reset:step}
+  .guidePilot li{display:grid;grid-template-columns:25px 1fr;gap:9px;align-items:start;padding:7px 0;counter-increment:step}
+  .guidePilot li:before{content:counter(step);text-align:center;background:var(--line2);border-radius:50%;line-height:25px;color:var(--purple);font-weight:bold}
+  .guidePilot strong{display:block;color:var(--purple);margin-bottom:2px}
+  .guidePilot a{display:inline-block;margin-right:12px;color:var(--purple);overflow-wrap:anywhere}
   .dunlock .u{display:flex;gap:6px;align-items:center}
   .dunlock .u i{width:7px;height:7px;border-radius:50%;background:#c9c2d6;flex:none;display:inline-block}
   .dunlock .u.hit i{background:var(--pink)}
@@ -297,7 +305,7 @@
 
   <div class="card" id="discoverCard">
     <div class="filters">
-      <input id="q" type="search" aria-label="搜索曲目" placeholder="搜曲名、曲师、谱师、曲包或 ID" autocomplete="off">
+      <input id="q" type="search" aria-label="搜索曲目" placeholder="搜曲名、别名、曲师、谱师、曲包或 ID" autocomplete="off">
       <select id="packSelect" aria-label="选择曲包"><option value="all">全部曲包</option></select>
       <select id="order" aria-label="排列方式"><option value="all">全曲排行</option><option value="pack">按曲包分组</option></select>
       <select id="tier" aria-label="难度类型"><option value="all">全部难度</option><option value="0">PST</option><option value="1">PRS</option><option value="2">FTR</option><option value="3">BYD</option><option value="ins">INS</option><option value="4">ETR</option></select>
@@ -421,6 +429,7 @@
       if(hit)rows.push({s:s,matched:matched,best:best,value:bestW});
     });
     rows.sort(function(a,b){
+      if(Q && a.s.aliases.includes(Q)!==b.s.aliases.includes(Q))return a.s.aliases.includes(Q)?-1:1;
       return (grouped && PACKS[a.s.set].order-PACKS[b.s.set].order) ||
         Number(isNaN(a.value))-Number(isNaN(b.value)) || sign*(a.value-b.value) ||
         a.s.title.localeCompare(b.s.title);
@@ -633,7 +642,318 @@
     ]
   ]
 };
+  var pilotGuides={
+  "balor": {
+    "aliases": [
+      "Balor"
+    ],
+    "requires": [],
+    "steps": [
+      {
+        "scope": "所有谱面",
+        "text": "持有「神圣毁灭」曲包后即可游玩 PST、PRS、FTR 和 ETR。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Balor"
+    ]
+  },
+  "rivenpilgrim": {
+    "aliases": [
+      "Riven Pilgrimage",
+      "RP"
+    ],
+    "requires": [
+      "un"
+    ],
+    "steps": [
+      {
+        "scope": "PST/PRS/FTR",
+        "text": "通关「un」的对应难度后开放三难度谱面。"
+      },
+      {
+        "scope": "INS 路径",
+        "text": "任意难度通关「Cataclysm Cry」后可进入 Sigil of the Abyss。"
+      },
+      {
+        "scope": "INS",
+        "text": "在 ??? 难度完成两条不同的 Path。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Riven%20Pilgrimage",
+      "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
+    ]
+  },
+  "cataclysmcry": {
+    "aliases": [
+      "Cataclysm Cry",
+      "CC"
+    ],
+    "requires": [
+      "rivenpilgrim"
+    ],
+    "steps": [
+      {
+        "scope": "PST/PRS/FTR",
+        "text": "通关「Riven Pilgrimage」的对应难度后开放三难度谱面。"
+      },
+      {
+        "scope": "INS 路径",
+        "text": "任意难度通关本曲后可进入 Sigil of the Abyss。"
+      },
+      {
+        "scope": "INS",
+        "text": "在 ??? 难度完成三条不同的 Path。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Cataclysm%20Cry",
+      "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
+    ]
+  },
+  "deinosphainein": {
+    "aliases": [
+      "DEINOS PHAINEIN",
+      "DP"
+    ],
+    "requires": [
+      "cataclysmcry"
+    ],
+    "steps": [
+      {
+        "scope": "入口",
+        "text": "通关「Cataclysm Cry」后进入 Sigil of the Abyss。"
+      },
+      {
+        "scope": "所有难度",
+        "text": "用五首不同的歌分别完成 Path I 至 V，再完成 VI。"
+      },
+      {
+        "scope": "完成演出",
+        "text": "选择迎战，按 I → II → IV → VI → V → III 连线，并点击中央进入演出。"
+      },
+      {
+        "scope": "解锁范围",
+        "text": "完奏后开放所选难度及以下；INS 还需在 ??? 难度完奏。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/DEINOS%20PHAINEIN",
+      "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
+    ]
+  },
+  "ember": {
+    "aliases": [
+      "Ember"
+    ],
+    "requires": [
+      "deinosphainein"
+    ],
+    "steps": [
+      {
+        "scope": "所有难度",
+        "text": "任意难度完奏「DEINOS PHAINEIN」后开放全部难度。"
+      },
+      {
+        "scope": "剧情",
+        "text": "通关「Ember」可阅读 C-9。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Ember",
+      "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
+    ]
+  },
+  "defection": {
+    "aliases": [
+      "Defection"
+    ],
+    "requires": [],
+    "steps": [
+      {
+        "scope": "PST/PRS/FTR",
+        "text": "持有「最终裁决」曲包后即可游玩三难度谱面。"
+      },
+      {
+        "scope": "后续任务",
+        "text": "通关本曲是 Axiom of the End 后续解锁任务的条件之一。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Defection",
+      "https://wikiwiki.jp/arcaea/Axiom%20of%20the%20End"
+    ]
+  },
+  "infinitestrife": {
+    "aliases": [
+      "Infinite Strife,",
+      "IS"
+    ],
+    "requires": [
+      "defection"
+    ],
+    "steps": [
+      {
+        "scope": "入口",
+        "text": "进入 Axiom of the End，并选择目标难度。"
+      },
+      {
+        "scope": "任务 1",
+        "text": "保持技能开启，使用风暴对立通关任意曲。"
+      },
+      {
+        "scope": "任务 2",
+        "text": "通关「Defection」。"
+      },
+      {
+        "scope": "任务 3",
+        "text": "在结算页点「重试」，再通关一次。"
+      },
+      {
+        "scope": "完成解锁",
+        "text": "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Infinite%20Strife%2C",
+      "https://wikiwiki.jp/arcaea/Axiom%20of%20the%20End"
+    ]
+  },
+  "worldender": {
+    "aliases": [
+      "World Ender",
+      "WE"
+    ],
+    "requires": [
+      "infinitestrife"
+    ],
+    "steps": [
+      {
+        "scope": "入口",
+        "text": "进入 Axiom of the End，并选择目标难度。"
+      },
+      {
+        "scope": "前置",
+        "text": "先解锁「Infinite Strife,」。"
+      },
+      {
+        "scope": "任务 1",
+        "text": "在任意一分钟的第 00 至 10 秒开始游玩。"
+      },
+      {
+        "scope": "任务 2",
+        "text": "让结算仅出现一种判定，例如全 PURE 或全 LOST。"
+      },
+      {
+        "scope": "任务 3",
+        "text": "使用曲绘对应的搭档，通关主线异象或终末曲。"
+      },
+      {
+        "scope": "完成解锁",
+        "text": "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/World%20Ender",
+      "https://wikiwiki.jp/arcaea/Axiom%20of%20the%20End"
+    ]
+  },
+  "pentiment": {
+    "aliases": [
+      "Pentiment"
+    ],
+    "requires": [
+      "worldender"
+    ],
+    "steps": [
+      {
+        "scope": "入口",
+        "text": "进入 Axiom of the End，并选择目标难度。"
+      },
+      {
+        "scope": "阶段",
+        "text": "解锁「World Ender」后，可与「Arcana Eden」并行推进。"
+      },
+      {
+        "scope": "任务 1",
+        "text": "让「Infinite Strife,」的两个带按键音的天键都判为 LOST。"
+      },
+      {
+        "scope": "任务 2",
+        "text": "用选曲页的「？」随机选曲并通关。"
+      },
+      {
+        "scope": "任务 3",
+        "text": "在歌曲即将结束时暂停并选择中断。"
+      },
+      {
+        "scope": "完成解锁",
+        "text": "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Pentiment",
+      "https://wikiwiki.jp/arcaea/Axiom%20of%20the%20End"
+    ]
+  },
+  "testify": {
+    "aliases": [
+      "Testify"
+    ],
+    "requires": [
+      "pentiment",
+      "arcanaeden"
+    ],
+    "steps": [
+      {
+        "scope": "入口",
+        "text": "进入 Axiom of the End，并选择目标难度。"
+      },
+      {
+        "scope": "前置",
+        "text": "先解锁「Pentiment」和「Arcana Eden」。"
+      },
+      {
+        "scope": "任务 1",
+        "text": "依次通关在 1.x、2.x、3.x、4.x 加入的歌曲各一首。"
+      },
+      {
+        "scope": "任务 2",
+        "text": "收藏已拥有的所有非联动对立，并用其中一位通关曲绘只有对立的 Conflict 曲。"
+      },
+      {
+        "scope": "任务 3",
+        "text": "在 Axiom of the End 界面静置 4 分钟。"
+      },
+      {
+        "scope": "任务 4",
+        "text": "打出高于当前账号 PTT 的单曲潜力值。"
+      },
+      {
+        "scope": "最终阶段",
+        "text": "红条出现后，交替用光通关 Light 曲、对立通关 Conflict 曲，直到红条耗尽，再完成演出。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Testify",
+      "https://wikiwiki.jp/arcaea/Axiom%20of%20the%20End"
+    ]
+  }
+};
+  var guideTrail=[];
+  function guideLink(id,back){
+    var song=ALL.find(x=>x.id===id);
+    return song?'<button type="button" data-guide="'+esc(id)+'"'+(back?' data-back':'')+'>'+(back?'← 返回 ':'')+esc(song.title)+(back?'':' →')+'</button>':'';
+  }
   function wikiUnlock(s){
+    var pilot=pilotGuides[s.id];
+    if(pilot){
+      var refs=pilot.sources.map(url=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Wiki · '+esc(decodeURIComponent(url.split('/').pop()))+' ↗</a>');
+      return '<div class="guidePilot"><div class="notice">国际服移动版攻略摘要 · 国服条件尚未实测，请以游戏内为准。</div>'+
+        (pilot.requires.length?'前置曲目 '+pilot.requires.map(id=>guideLink(id,false)).join(''):'')+
+        '<ol>'+pilot.steps.map(step=>'<li><div><strong>'+esc(step.scope)+'</strong>'+esc(step.text)+'</div></li>').join('')+'</ol>'+refs.join('')+'</div>';
+    }
     var g=packGuide[s.id];
     if(Array.isArray(g))return g[0].map(function(t){return '<div class="u hit"><i></i><span>'+esc(t)+'</span></div>';}).join('')+
       '<div class="dsrc">国际服移动版资料，国服以游戏内为准。<br>'+g[1].map(function(t){return '<a target="_blank" rel="noopener noreferrer" href="https://wikiwiki.jp/arcaea/'+encodeURIComponent(t)+'">Wiki · '+esc(t)+' ↗</a>';}).join('　')+'</div>';
@@ -758,6 +1078,7 @@
       '</div></div>';
 
     html+='</div>';
+    if(guideTrail.length)html=guideLink(guideTrail[guideTrail.length-1],true)+html;
     el.innerHTML=html;
     cnt.textContent=s.title;
   }
@@ -1005,9 +1326,18 @@
   }
   $('#songs').addEventListener('click',function(e){
     var row=e.target.closest('.srow');
-    if(row)selectSong(row.dataset.id);
+    if(row){guideTrail=[];selectSong(row.dataset.id);}
   });
   $('#detail').addEventListener('click',function(e){
+    var link=e.target.closest('[data-guide]');
+    if(link){
+      if(link.hasAttribute('data-back'))guideTrail.pop();
+      else guideTrail.push(DET.id);
+      selectSong(link.dataset.guide);
+      $('#detail').scrollTop=0;
+      $('#detail').scrollIntoView({block:'nearest'});
+      return;
+    }
     var btn=e.target.closest('.cbtn');
     if(btn)pick(btn.dataset.id,btn.dataset.d);
   });
@@ -1042,7 +1372,7 @@
     if(e.key!=='Enter'||e.isComposing)return;
     e.preventDefault();filter();
     var first=$('#songs').querySelector('.srow');
-    if(first){this.blur();selectSong(first.dataset.id);}
+    if(first){this.blur();guideTrail=[];selectSong(first.dataset.id);}
   };
 
   // 兼容两种数据格式：
@@ -1071,7 +1401,8 @@
       }
       var p=PACKS[s.set];
       s.titleKey=key(s.title);
-      s.search=[s.title,s.artist,s.id,p.en,p.zh,PACKS[s.set.split('_append_')[0]]?.en].map(key).join('|');
+      s.aliases=(pilotGuides[s.id]?.aliases||[]).map(key);
+      s.search=[s.title,s.artist,s.id,p.en,p.zh,PACKS[s.set.split('_append_')[0]]?.en].map(key).concat(s.aliases).join('|');
     });
     var levels=new Set();
     ALL.forEach(function(s){Object.values(s.diffs).forEach(function(r){if(r!=null)levels.add(String(r));});});
