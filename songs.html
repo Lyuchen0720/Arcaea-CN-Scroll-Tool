@@ -36,7 +36,7 @@
     box-shadow:0 10px 34px rgba(70,50,110,.10)}
   .hex b{font-size:clamp(21px,3.2vw,38px);font-weight:700;letter-spacing:.03em;color:#241033}
   .hex small{font-size:clamp(8.5px,.95vw,12px);letter-spacing:.36em;color:#a6a1b3;margin-top:5px;font-weight:700}
-  .wrap{max-width:1080px;margin:76px auto 0}
+  .wrap{max-width:1180px;margin:76px auto 0}
   h1{font-family:"Bodoni MT","Didot","Cinzel","Playfair Display",
      "Palatino Linotype","Book Antiqua","Times New Roman",serif;
      font-size:26px;line-height:1.14;font-weight:400;text-transform:uppercase;
@@ -188,7 +188,7 @@
   .packHead{position:sticky;top:0;background:var(--panel);color:var(--purple);padding:8px;z-index:1;font-weight:700}
 
   /* ---------- 歌曲概览：左列表 / 右详情 ---------- */
-  .discover{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:14px;align-items:start}
+  .discover{display:grid;grid-template-columns:clamp(320px,39%,440px) minmax(0,1fr);gap:14px;align-items:start}
   .dlist{display:flex;flex-direction:column;gap:7px;max-height:560px;overflow:auto;padding-right:2px}
   .dlist::-webkit-scrollbar{width:8px}
   .dlist::-webkit-scrollbar-thumb{background:#e0daea;border-radius:4px}
@@ -204,6 +204,9 @@
   .srow .dbrow .db{font-size:8.5px;font-weight:700;padding:1px 4px;border-radius:4px;color:#fff}
   .srow .dbrow .db.off{background:#726b81}
   .srow .dbrow .db.dim{opacity:.38}
+  #songs .srow .dbrow .db{min-width:0;padding:4px 6px;white-space:nowrap}
+  #songs .srow .db.lk{min-width:0;white-space:nowrap;border-radius:5px;font-size:11px;padding:4px 6px;color:white}
+  @media(max-width:1000px){#songs .srow .dbrow .db{font-size:10px;padding:4px 3px}}
   .db.lk{background:#8a6d1f}
   .db.lk.bydl{background:#b03a2e}
   .db.lk.world{background:#8a6d1f}
@@ -333,7 +336,7 @@
   </div>
 
   <div class="pgfoot">
-    <div><span id="verTag">v3.5.6</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
+    <div><span id="verTag">v3.5.7</span><span class="sep">·</span>谱面版权归 lowiro 所有<span class="sep">·</span>仅供个人查看</div>
     <div><a href="about.html">← 回到成绩查询</a><span class="sep">·</span><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool" target="_blank" rel="noopener">GitHub 仓库</a></div>
   </div>
 </div>

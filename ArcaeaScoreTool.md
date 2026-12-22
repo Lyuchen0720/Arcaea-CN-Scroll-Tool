@@ -1,4 +1,4 @@
-# Arcaea 国服 · 成绩提取器 v3.5.6
+# Arcaea 国服 · 成绩提取器 v3.5.7
 
 > 国内下载走镜像更快：<https://ghfast.top/https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe>
 
@@ -100,12 +100,12 @@ $('#tok').value = qt || (window.__AUTOTOKEN__ || savedTok);
 
 | 版本 | 主要变化 |
 | --- | --- |
+| v3.5.7 | 歌曲概览列表加宽 |
 | v3.5.6 | 歌曲概览新增逐曲解锁攻略 |
 | v3.5.5 | 歌曲概览侧别与解锁说明修正 |
 | v3.5.4 | 谱面排行改版为歌曲概览 |
 | v3.5.3 | 网页版 · PTT 提分推荐 |
 | v3.5.2 | 补齐难度专属曲绘，修复谱面加载和显示 |
-| v3.5.1 | 桌面版瘦身与轻量更新 |
 <!-- /versions -->
 
 [完整更新日志](https://lyuchen0720.github.io/Arcaea-CN-Scroll-Tool/CHANGELOG.html)
