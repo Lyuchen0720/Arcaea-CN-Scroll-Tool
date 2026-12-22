@@ -254,6 +254,10 @@
   .guidePilot{border:1px solid var(--line);border-radius:12px;padding:14px;line-height:1.6}
   .guidePilot .notice{color:var(--dim);font-size:12px;margin-bottom:10px}
   .guidePilot button{background:var(--line2);color:var(--purple);border:0;border-radius:7px;padding:6px 10px;margin:2px 4px;cursor:pointer;font:inherit}
+  .onlyGuide{font-size:12px;color:var(--purple);cursor:pointer}
+  .onlyGuide input{vertical-align:middle;accent-color:var(--purple)}
+  .guidePilot button[aria-pressed=true]{background:var(--purple);color:white}
+  .guidePilot .routes{margin:6px 0 10px}
   .guidePilot ol{padding:0;list-style:none;margin:10px 0;counter-reset:step}
   .guidePilot li{display:grid;grid-template-columns:25px 1fr;gap:9px;align-items:start;padding:7px 0;counter-increment:step}
   .guidePilot li:before{content:counter(step);text-align:center;background:var(--line2);border-radius:50%;line-height:25px;color:var(--purple);font-weight:bold}
@@ -315,7 +319,7 @@
     </div>
     <div class="discover">
       <div class="dwrap">
-        <div class="dhead"><h2>歌曲</h2><span class="dcnt" id="songCnt"></span></div>
+        <div class="dhead"><h2>歌曲</h2><label class="onlyGuide"><input type="checkbox" id="onlyGuide"> 仅看详细攻略</label><span class="dcnt" id="songCnt"></span></div>
         <div class="dlist" id="songs"><div class="note">正在加载曲库…</div></div>
       </div>
       <div class="dwrap">
@@ -411,7 +415,9 @@
     var grouped=$('#order').value==='pack', tier=$('#tier').value, level=$('#level').value;
     var sign=$('#direction').value==='asc'?1:-1;
     var rows=[];
+    var guidesOnly=$('#onlyGuide').checked;
     ALL.forEach(function(s){
+      if(guidesOnly && !pilotGuides[s.id])return;
       if(PACK!=='all' && PACK!==s.set)return;
       var hit=false, matched={}, best=null, bestW=-1;
       Object.keys(s.diffs).sort(function(a,b){return Number(a)-Number(b);}).forEach(function(k){
@@ -651,11 +657,116 @@
     "steps": [
       {
         "scope": "所有谱面",
-        "text": "持有「神圣毁灭」曲包后即可游玩 PST、PRS、FTR 和 ETR。"
+        "text": "购买神圣毁灭后观看 C-1，先开放 Balor。通关任意难度后，继续挑战 DREAD AREA。"
       }
     ],
     "sources": [
       "https://wikiwiki.jp/arcaea/Balor"
+    ]
+  },
+  "dreadarea": {
+    "aliases": [
+      "DREAD AREA",
+      "DA"
+    ],
+    "requires": [
+      "balor"
+    ],
+    "steps": [
+      {
+        "scope": "PST / PRS / FTR",
+        "text": "先通关 Balor 任意难度使本曲出现；PST/PRS/FTR 再分别通关 Balor 的对应难度。"
+      },
+      {
+        "scope": "INS",
+        "text": "购买神圣毁灭并通关 Cataclysm Cry 任意难度后进入 Sigil of the Abyss；在 ??? 难度完成任意一条 Path，解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/DREAD%20AREA",
+      "https://wikiwiki.jp/arcaea/Sigil%20of%20the%20Abyss"
+    ]
+  },
+  "un": {
+    "aliases": [
+      "un"
+    ],
+    "requires": [
+      "dreadarea"
+    ],
+    "steps": [
+      {
+        "scope": "PST / PRS",
+        "text": "先通关 DREAD AREA 任意难度使本曲出现；PST/PRS 再分别通关 DREAD AREA 的对应难度。"
+      },
+      {
+        "scope": "FTR / ETR",
+        "text": "通关一次 DREAD AREA 的 FTR，可同时开启这两档。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/un"
+    ]
+  },
+  "sacrosanct": {
+    "aliases": [
+      "⊥⊬",
+      "Sacrosanct"
+    ],
+    "requires": [
+      "deinosphainein"
+    ],
+    "steps": [
+      {
+        "scope": "前置",
+        "text": "解锁 DEINOS PHAINEIN 的任意难度，无需先阅读 C-9。"
+      },
+      {
+        "scope": "特殊房间",
+        "text": "在 Music Play 的 Link Play 输入房间码 NEWEYE 加入；未购买神圣毁灭或未解锁 DEINOS PHAINEIN 会被拒入房；房间内只能选神圣毁灭曲目，系统抽选显示为「？」。"
+      },
+      {
+        "scope": "演出",
+        "text": "演出无普通结算，结束后直接播放 C-10；难度取所选曲目的对应难度（Eternal/??? 选择按 Future），分数只存本地、不入排行或潜力；C-10 后本曲全难度与 Nullified 識眼一并解锁，之后 NEWEYE 房不可再进。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/%E2%8A%A5%E2%8A%AC"
+    ]
+  },
+  "arcanaeden": {
+    "aliases": [
+      "Arcana Eden",
+      "AE"
+    ],
+    "requires": [
+      "worldender"
+    ],
+    "steps": [
+      {
+        "scope": "入口",
+        "text": "解锁 World Ender 后，在 Axiom of the End 选择目标难度。可与 Pentiment 同时推进。"
+      },
+      {
+        "scope": "碎片",
+        "text": "让持有碎片数（不含 Stack 储备）的每一位都是奇数（如 135），再游玩任意曲；不要求通关；碎片增减技能/搭档按判定时数量计算。"
+      },
+      {
+        "scope": "连续通关",
+        "text": "连续通关三张显示等级逐次升高的谱面，例如 7→8→9；不能同等级或按定数排序，可跨级；EASY/任意搭档/曲目均可；TRACK LOST、暂停重试或中断会重置；按三张中最低难度档解锁。"
+      },
+      {
+        "scope": "判定",
+        "text": "任选一曲达成 Full Recall 或 Pure Memory。"
+      },
+      {
+        "scope": "曲目挑战",
+        "text": "解除三锁后进入曲目挑战，按游戏提示完成演出；解锁所选难度及以下，BYD 锁需先解 FTR。"
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Arcana%20Eden",
+      "https://wikiwiki.jp/arcaea/Axiom%20of%20the%20End"
     ]
   },
   "rivenpilgrim": {
@@ -673,11 +784,11 @@
       },
       {
         "scope": "INS 路径",
-        "text": "任意难度通关「Cataclysm Cry」后可进入 Sigil of the Abyss。"
+        "text": "购买神圣毁灭并通关 Cataclysm Cry 任意难度后进入 Sigil of the Abyss；Path 挑战仅限 ETR 或 ??? 难度。"
       },
       {
         "scope": "INS",
-        "text": "在 ??? 难度完成两条不同的 Path。"
+        "text": "在 Sigil of the Abyss 选择 ??? 难度，累计完成两条 Path 后解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。"
       }
     ],
     "sources": [
@@ -700,11 +811,11 @@
       },
       {
         "scope": "INS 路径",
-        "text": "任意难度通关本曲后可进入 Sigil of the Abyss。"
+        "text": "购买神圣毁灭并通关本曲 PST/PRS/FTR 任意难度后进入 Sigil of the Abyss；Path 挑战仅限 ETR 或 ??? 难度。"
       },
       {
         "scope": "INS",
-        "text": "在 ??? 难度完成三条不同的 Path。"
+        "text": "在 Sigil of the Abyss 选择 ??? 难度，累计完成三条 Path 后解锁本曲 Inscribed 谱面（??? 为解锁前显示名）。"
       }
     ],
     "sources": [
@@ -723,19 +834,19 @@
     "steps": [
       {
         "scope": "入口",
-        "text": "通关「Cataclysm Cry」后进入 Sigil of the Abyss。"
+        "text": "购买神圣毁灭并通关 Cataclysm Cry 任意难度后进入 Sigil of the Abyss。"
       },
       {
         "scope": "所有难度",
-        "text": "用五首不同的歌分别完成 Path I 至 V，再完成 VI。"
+        "text": "在 SIGIL 中用五首不同的歌曲分别完成 Path I 至 V，再完成 Path VI；不可用同一首歌重复占两枚 Path。"
       },
       {
         "scope": "完成演出",
-        "text": "选择迎战，按 I → II → IV → VI → V → III 连线，并点击中央进入演出。"
+        "text": "进入 Path VI 后按 I→II→IV→VI→V→III 顺序连线，点击中央进入 C-7 与演出；Path VI 可玩曲随失败次数追加 Cataclysm Cry(???)→Riven Pilgrimage→un（最低 un，不追加 DREAD AREA/Balor）。"
       },
       {
         "scope": "解锁范围",
-        "text": "完奏后开放所选难度及以下；INS 还需在 ??? 难度完奏。"
+        "text": "完奏后播放 C-8 与 Staff Roll，解锁所选难度及以下 DEINOS PHAINEIN 与 Ember 全难度；若在 ??? 难度完奏，初回结果会提示新难度并显示 Inscribed 等级。"
       }
     ],
     "sources": [
@@ -753,7 +864,7 @@
     "steps": [
       {
         "scope": "所有难度",
-        "text": "任意难度完奏「DEINOS PHAINEIN」后开放全部难度。"
+        "text": "完成 Sigil of the Abyss 的 Path VI 演出并听完 Staff Roll 后，Ember 随包出现且 PST/PRS/FTR 全难度一次解禁；无需再打一次 DEINOS。"
       },
       {
         "scope": "剧情",
@@ -777,7 +888,7 @@
       },
       {
         "scope": "后续任务",
-        "text": "通关本曲是 Axiom of the End 后续解锁任务的条件之一。"
+        "text": "持有最终裁决后可游玩。通关任一难度是 Infinite Strife, 的第二项任务。"
       }
     ],
     "sources": [
@@ -800,19 +911,19 @@
       },
       {
         "scope": "任务 1",
-        "text": "保持技能开启，使用风暴对立通关任意曲。"
+        "text": "选择搭档「Tempest 対立」（风暴对立），且不可封印技能，通关任意曲。"
       },
       {
         "scope": "任务 2",
-        "text": "通关「Defection」。"
+        "text": "通关 Defection；BYD 锁未解时可按 Axiom 规则用 FTR。"
       },
       {
         "scope": "任务 3",
-        "text": "在结算页点「重试」，再通关一次。"
+        "text": "在结算界面点「リトライ/重试」，再通关一次任意曲；重试前可 TRACK LOST，重试后必须 CLEAR。"
       },
       {
         "scope": "完成解锁",
-        "text": "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+        "text": "解除全部锁后进入曲目挑战，按界面提示完成；BYD 锁需先解 FTR。"
       }
     ],
     "sources": [
@@ -839,23 +950,22 @@
       },
       {
         "scope": "任务 1",
-        "text": "在任意一分钟的第 00 至 10 秒开始游玩。"
+        "text": "在任意一分钟的第 00–10 秒内开始游玩并通关（以游戏内时刻秒数为准，不是按 START 的时点；Switch 版条件不同）。"
       },
       {
         "scope": "任务 2",
-        "text": "让结算仅出现一种判定，例如全 PURE 或全 LOST。"
+        "text": "单局结算只出现一种判定——全 PURE 或全 LOST；长条/音弧没有 FAR，因此不能靠全 FAR；HARD 放置 0 分也是全 LOST。"
       },
       {
         "scope": "任务 3",
-        "text": "使用曲绘对应的搭档，通关主线异象或终末曲。"
+        "text": "使用对应曲绘搭档通关主线 Anomaly/Terminal 曲：Grievous Lady 対立+Grievous Lady（对立方&チュウニペンギン也可）；Fracture 光+Fracture Ray；Tempest 対立+Tempestissimo；天賦第八究明者 慈哀+Astral Quantization；DREAD AREA、DEINOS PHAINEIN 不算 Anomaly 不可用。"
       },
       {
         "scope": "完成解锁",
-        "text": "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+        "text": "解除全部锁后进入曲目挑战，按界面提示完成；解锁所选难度及以下。"
       }
     ],
     "sources": [
-      "https://wikiwiki.jp/arcaea/World%20Ender",
       "https://wikiwiki.jp/arcaea/Axiom%20of%20the%20End"
     ]
   },
@@ -873,11 +983,11 @@
       },
       {
         "scope": "阶段",
-        "text": "解锁「World Ender」后，可与「Arcana Eden」并行推进。"
+        "text": "先解锁 World Ender 任意难度；解锁后 Pentiment 与 Arcana Eden 同一时机出现，可并行推进。"
       },
       {
         "scope": "任务 1",
-        "text": "让「Infinite Strife,」的两个带按键音的天键都判为 LOST。"
+        "text": "游玩 Infinite Strife,（任意难度），使两个带按键音的天键均判为 LOST；无需完奏，可全放置；不可暂停并中断；HARD 强退需两个天键均已出现且 LOST；不适用于 Arcana Eden。"
       },
       {
         "scope": "任务 2",
@@ -885,11 +995,11 @@
       },
       {
         "scope": "任务 3",
-        "text": "在歌曲即将结束时暂停并选择中断。"
+        "text": "在任意曲即将结束时暂停并选择中断；可略早于最后音符；TRACK LOST 状态中也可。"
       },
       {
         "scope": "完成解锁",
-        "text": "解除全部锁后进入曲目挑战，按界面提示完成解锁。"
+        "text": "解除全部锁后进入曲目挑战，按界面提示完成；BYD 锁需先解 FTR。"
       }
     ],
     "sources": [
@@ -908,36 +1018,300 @@
     "steps": [
       {
         "scope": "入口",
-        "text": "进入 Axiom of the End，并选择目标难度。"
+        "text": "持有「最终裁决」曲包并进入 Axiom of the End 选择目标难度；Testify 需先完成前置解锁阶段才会出现挑战入口。"
       },
       {
         "scope": "前置",
-        "text": "先解锁「Pentiment」和「Arcana Eden」。"
+        "text": "先解锁「Pentiment」和「Arcana Eden」任意难度；二者均在 World Ender 解锁后出现，可并行推进。"
       },
       {
         "scope": "任务 1",
-        "text": "依次通关在 1.x、2.x、3.x、4.x 加入的歌曲各一首。"
+        "text": "按 1.x→2.x→3.x→4.x 顺序连续通关各一首对应版本加入的歌曲；不可 TRACK LOST、暂停重试或中断；可用 EASY 与任意搭档/曲目（按所通关难度档解禁）；BYD 锁需按 FTR 通关，ETR 不计入。"
       },
       {
         "scope": "任务 2",
-        "text": "收藏已拥有的所有非联动对立，并用其中一位通关曲绘只有对立的 Conflict 曲。"
+        "text": "把当前拥有的除联动外全部「対立」搭档加入收藏，再选其中一位作为搭档，通关曲绘只画有「対立」的 Conflict 属性歌曲；BYD 锁可用 FTR 解除。"
       },
       {
         "scope": "任务 3",
-        "text": "在 Axiom of the End 界面静置 4 分钟。"
+        "text": "保持 Axiom of the End 画面打开并静置 4 分钟，期间不可锁屏/切后台；成功后四难度锁一次性全解。"
       },
       {
         "scope": "任务 4",
-        "text": "打出高于当前账号 PTT 的单曲潜力值。"
+        "text": "游玩任意歌曲，使该局单曲潜力高于当前账号 PTT；BYD 锁可用 FTR 解除。"
       },
       {
         "scope": "最终阶段",
-        "text": "红条出现后，交替用光通关 Light 曲、对立通关 Conflict 曲，直到红条耗尽，再完成演出。"
+        "text": "四锁全解后中央出现红色条：交替用光系搭档通关 Light 曲、用对立系搭档通关 Conflict 曲直至红条清空；点击发光曲绘→确认警告→「続きへ」播放 F-5→Testify PV→强制 Fatalis 条演奏；完成演奏后播 F-6/Staff Roll 才正式解锁。"
       }
     ],
     "sources": [
       "https://wikiwiki.jp/arcaea/Testify",
       "https://wikiwiki.jp/arcaea/Axiom%20of%20the%20End"
+    ]
+  },
+  "grievouslady": {
+    "aliases": [
+      "Grievous Lady",
+      "GL"
+    ],
+    "requires": [
+      "axiumcrisis"
+    ],
+    "routes": {
+      "PST": [
+        "axiumcrisis"
+      ],
+      "PRS": [
+        "axiumcrisis"
+      ],
+      "FTR": [
+        "axiumcrisis"
+      ]
+    },
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "暴虐迷宫 · Vicious Labyrinth",
+        "tiers": []
+      },
+      {
+        "scope": "选择搭档",
+        "text": "使用初始对立，保持技能开启。Axium 对立不能触发。",
+        "tiers": []
+      },
+      {
+        "scope": "FTR",
+        "text": "对立需达到 Lv.6。",
+        "tiers": [
+          "FTR"
+        ]
+      },
+      {
+        "scope": "触发转场",
+        "text": "游玩对应难度的 Axium Crisis，尽量保持高回忆率。具体触发阈值尚未确认。",
+        "tiers": []
+      },
+      {
+        "scope": "解锁",
+        "text": "转场后完奏目标谱面即可解锁。途中失败也可累计进度，积满后开放。",
+        "tiers": []
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Grievous%20Lady"
+    ]
+  },
+  "fractureray": {
+    "aliases": [
+      "Fracture Ray",
+      "FR"
+    ],
+    "requires": [
+      "etherstrike"
+    ],
+    "routes": {
+      "PST": [
+        "etherstrike"
+      ],
+      "PRS": [
+        "etherstrike"
+      ],
+      "FTR": [
+        "etherstrike"
+      ]
+    },
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "璀璨天空 · Luminous Sky",
+        "tiers": []
+      },
+      {
+        "scope": "选择搭档",
+        "text": "使用 Zero 光，并封印技能。",
+        "tiers": []
+      },
+      {
+        "scope": "触发转场",
+        "text": "游玩对应难度的 Ether Strike，尽量减少 LOST。副歌出现红色回忆条后，坚持到结束即可转场。具体阈值尚未确认。",
+        "tiers": []
+      },
+      {
+        "scope": "解锁",
+        "text": "转场后完奏目标谱面即可解锁。途中失败也可累计进度，积满后开放。",
+        "tiers": []
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Fracture%20Ray"
+    ]
+  },
+  "tempestissimo": {
+    "aliases": [
+      "Tempestissimo",
+      "TT"
+    ],
+    "requires": [
+      "equilibrium",
+      "antagonism",
+      "dantalion",
+      "ifi"
+    ],
+    "routes": {
+      "PST": [
+        "equilibrium",
+        "antagonism",
+        "dantalion",
+        "ifi"
+      ],
+      "PRS": [
+        "equilibrium",
+        "antagonism",
+        "dantalion",
+        "ifi"
+      ],
+      "FTR": [
+        "equilibrium",
+        "antagonism",
+        "dantalion",
+        "ifi"
+      ],
+      "BYD": [
+        "fractureray"
+      ]
+    },
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "漆黑宿命 · Black Fate",
+        "tiers": []
+      },
+      {
+        "scope": "普通难度 · 第一锁",
+        "text": "用 HARD 技能通关 Equilibrium，或以 EX 及以上通关 5 次。",
+        "tiers": [
+          "PST",
+          "PRS",
+          "FTR"
+        ]
+      },
+      {
+        "scope": "第二锁",
+        "text": "通关 Antagonism，最大连击至少 301，或以 AA 及以上通关 5 次。",
+        "tiers": [
+          "PST",
+          "PRS",
+          "FTR"
+        ]
+      },
+      {
+        "scope": "第三锁",
+        "text": "依次通关 Equilibrium → Antagonism → Dantalion，期间不要插曲、失败、退出或重试。",
+        "tiers": [
+          "PST",
+          "PRS",
+          "FTR"
+        ]
+      },
+      {
+        "scope": "第四锁",
+        "text": "通关 #1f1e33，可使用 EASY。随后挑战所选难度的 Tempestissimo。",
+        "tiers": [
+          "PST",
+          "PRS",
+          "FTR"
+        ]
+      },
+      {
+        "scope": "BYD · 转场",
+        "text": "先开放 FTR。在世界模式外使用 Fracture 光，保持技能开启，游玩本曲 FTR。低速段结束时回忆率达标后转入 BYD。",
+        "tiers": [
+          "BYD"
+        ]
+      },
+      {
+        "scope": "BYD · 进度",
+        "text": "转场后即使失败也能累计进度，达到 100% 即可解锁。旧版碎片尾数条件在国际服 6.0 后已取消。",
+        "tiers": [
+          "BYD"
+        ]
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Tempestissimo"
+    ]
+  },
+  "aegleseeker": {
+    "aliases": [
+      "Aegleseeker",
+      "Aegle"
+    ],
+    "requires": [
+      "loschen",
+      "paperwitch",
+      "crystalgravity",
+      "farawaylight"
+    ],
+    "routes": {
+      "PST": [],
+      "PRS": [
+        "loschen"
+      ],
+      "FTR": [
+        "loschen",
+        "paperwitch",
+        "crystalgravity",
+        "farawaylight"
+      ]
+    },
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "奥秘哲理 · Esoteric Order",
+        "tiers": []
+      },
+      {
+        "scope": "准备",
+        "text": "联网，在世界模式解锁拉格朗日。首次演出无需达到 Lv.10。",
+        "tiers": []
+      },
+      {
+        "scope": "PST",
+        "text": "无需前置歌曲。",
+        "tiers": [
+          "PST"
+        ]
+      },
+      {
+        "scope": "PRS",
+        "text": "通关 Löschen 的 PRS 或 FTR。",
+        "tiers": [
+          "PRS"
+        ]
+      },
+      {
+        "scope": "FTR · 潜力值",
+        "text": "当前 PTT 至少 11.00。",
+        "tiers": [
+          "FTR"
+        ]
+      },
+      {
+        "scope": "FTR · 前置成绩",
+        "text": "Paper Witch、Crystal Gravity、Far Away Light 的 FTR 各取得 EX 1 次或 AA 10 次。Löschen 的 FTR 取得 AA 1 次或 A 10 次。",
+        "tiers": [
+          "FTR"
+        ]
+      },
+      {
+        "scope": "首次演出",
+        "text": "使用拉格朗日游玩目标难度，完成演出。",
+        "tiers": []
+      }
+    ],
+    "sources": [
+      "https://wikiwiki.jp/arcaea/Aegleseeker"
     ]
   }
 };
@@ -946,13 +1320,18 @@
     var song=ALL.find(x=>x.id===id);
     return song?'<button type="button" data-guide="'+esc(id)+'"'+(back?' data-back':'')+'>'+(back?'← 返回 ':'')+esc(song.title)+(back?'':' →')+'</button>':'';
   }
+  const guideChoices=new Map();
   function wikiUnlock(s){
     var pilot=pilotGuides[s.id];
     if(pilot){
+      const route=guideChoices.get(s.id)||'全部';
+      const tabs=pilot.routes?'<div class="routes">'+['全部',...Object.keys(pilot.routes)].map(d=>'<button type="button" data-route="'+esc(d)+'" aria-pressed="'+(route===d)+'">'+esc(d)+'</button>').join('')+'</div>':'';
+      const required=pilot.routes?(route==='全部'?[...new Set(Object.values(pilot.routes).flat())]:pilot.routes[route]):pilot.requires;
+      const steps=pilot.steps.filter(step=>route==='全部'||!step.tiers?.length||step.tiers.includes(route));
       var refs=pilot.sources.map(url=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Wiki · '+esc(decodeURIComponent(url.split('/').pop()))+' ↗</a>');
       return '<div class="guidePilot"><div class="notice">国际服移动版攻略摘要 · 国服条件尚未实测，请以游戏内为准。</div>'+
-        (pilot.requires.length?'前置曲目 '+pilot.requires.map(id=>guideLink(id,false)).join(''):'')+
-        '<ol>'+pilot.steps.map(step=>'<li><div><strong>'+esc(step.scope)+'</strong>'+esc(step.text)+'</div></li>').join('')+'</ol>'+refs.join('')+'</div>';
+        tabs+(required.length?(pilot.routes && route==='全部'?'各难度相关曲目 ':'前置曲目 ')+required.map(id=>guideLink(id,false)).join(''):'')+
+        '<ol>'+steps.map(step=>'<li><div><strong>'+esc(step.scope)+'</strong>'+esc(step.text)+'</div></li>').join('')+'</ol>'+refs.join('')+'</div>';
     }
     var g=packGuide[s.id];
     if(Array.isArray(g))return g[0].map(function(t){return '<div class="u hit"><i></i><span>'+esc(t)+'</span></div>';}).join('')+
@@ -1329,6 +1708,13 @@
     if(row){guideTrail=[];selectSong(row.dataset.id);}
   });
   $('#detail').addEventListener('click',function(e){
+    const tab=e.target.closest('[data-route]');
+    if(tab && DET){
+      guideChoices.set(DET.id,tab.dataset.route);
+      tab.closest('.guidePilot').outerHTML=wikiUnlock(DET);
+      $('#detail [data-route][aria-pressed=true]').focus({preventScroll:true});
+      return;
+    }
     var link=e.target.closest('[data-guide]');
     if(link){
       if(link.hasAttribute('data-back'))guideTrail.pop();
@@ -1364,7 +1750,9 @@
     renderSongs();
   }
   document.querySelectorAll('.filters select').forEach(function(el){el.onchange=filter;});
+  $('#onlyGuide').onchange=filter;
   $('#resetFilters').onclick=function(){
+    $('#onlyGuide').checked=false;
     $('#q').value='';document.querySelectorAll('.filters select').forEach(function(el){el.selectedIndex=0;});filter();$('#q').focus();
   };
   $('#q').oninput=function(){clearTimeout(qt);qt=setTimeout(filter,90);};
