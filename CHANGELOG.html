@@ -429,7 +429,20 @@ var PREVIEW_LOG = [
     ]
   }
 ];
-RELEASE_LOG.concat(PREVIEW_LOG).forEach(function(entry){
+// 客户端正式版本与 3.x 桌面工具分别记录。
+var CLIENT_LOG = [
+  {
+    "tag": "v4.0.0",
+    "at": "2026-12-23",
+    "title": "ArcaeaCN_Tool 正式版",
+    "lines": [
+      "客户端正式发布，安装程序、标题栏、快捷方式和设置页统一使用正式版名称。",
+      "更新弹窗不再显示内部构建号。选择「以后再说」只跳过本次版本，仍可手动检查更新。",
+      "客户端和网页工具分别显示最新版本，保留历史更新记录。"
+    ]
+  }
+];
+RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
   var key = entry.tag.slice(1).split('-')[0].split('.').slice(0,2).join('.');
   var group = DATA.find(function(g){ return g.g === key; });
   if (!group) {
@@ -528,7 +541,7 @@ function stats(){
   // 当前版本 = 版本号最大的那条，避免和 DATA 脱节
   var best = '', bestV = 0;
   for (var i = 0; i < ALL.length; i++){
-    if (ALL[i].tag.includes('-preview.')) continue;
+    if (ALL[i].tag.includes('-preview.') || CLIENT_LOG.includes(ALL[i])) continue;
     var n = ALL[i].tag.replace(/^v/, '').split('.');
     var v = (parseInt(n[0], 10) || 0) * 1e6 + (parseInt(n[1], 10) || 0) * 1e3 + (parseInt(n[2], 10) || 0);
     if (v > bestV){ bestV = v; best = ALL[i].tag; }
@@ -537,7 +550,10 @@ function stats(){
   if (sn && best) {
     sn.textContent = best.replace(/^v/, '');
     sn.nextElementSibling.textContent = '当前稳定版';
-    if (window.chrome && window.chrome.webview && PREVIEW_LOG.length) {
+    if (window.chrome && window.chrome.webview && CLIENT_LOG.length) {
+      sn.textContent = CLIENT_LOG[CLIENT_LOG.length-1].tag.slice(1);
+      sn.nextElementSibling.textContent = '最新客户端';
+    } else if (window.chrome && window.chrome.webview && PREVIEW_LOG.length) {
       sn.textContent = PREVIEW_LOG[PREVIEW_LOG.length-1].tag.slice(1);
       sn.nextElementSibling.textContent = '最新预览版';
     }
