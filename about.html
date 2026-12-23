@@ -784,7 +784,7 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
       <div class="goalTools">
         <select id="goalScope" aria-label="推荐范围"><option value="all">当前与历史 B50</option><option value="now">当前 B50</option><option value="past">曾入榜，现已掉出</option></select>
         <select id="goalStep" aria-label="目标涨幅"><option value="1">PTT +0.001</option><option value="5">PTT +0.005</option><option value="10">PTT +0.010</option></select>
-        <select id="goalSort" aria-label="推荐排序"><option value="gap">最少加分优先</option><option value="target">最低目标分优先</option></select>
+        <select id="goalSort" aria-label="推荐排序"><option value="pot">按单曲 PTT 排序</option><option value="gap">最少加分优先</option><option value="target">最低目标分优先</option></select>
       </div>
       <div id="goalRows"></div>
       <div id="goalInfo" role="status"></div>
@@ -1310,7 +1310,7 @@ const targetMath=(()=>{
         const next=ArcPTT.row({...r,score,clear:'TC'});
         const sorted=[...others,next].sort((a,b)=>b.pot-a.pot||b.score-a.score);
         const value=ArcPTT.estimate(ArcPTT.summary(sorted));
-        return {ok:Math.round(Number(value)*1000)>=goal,value,rank:sorted.indexOf(next)+1};
+        return {ok:Math.round(Number(value)*1000)>=goal,value,rank:sorted.indexOf(next)+1,pot:next.pot};
       }
       let lo=r.score+1,hi=10000000;
       if(!evaluate(hi).ok)continue;
@@ -1329,30 +1329,31 @@ const recommendations=(()=>{
   let rows=[],past=new Set(),inferred=new Set(),seq=0,note='';
   const fmt=n=>n.toLocaleString('en-US');
   function paint(){
+    if(typeof LAST!=='undefined' && LAST.rows) rows=LAST.rows;
     const scope=$('#goalScope').value,step=Number($('#goalStep').value);
     const {base,picks}=targetMath.plan(rows,past,step);
     const list=picks.filter(x=>scope==='all'||(scope==='now')===(x.previous<=50));
     const by=$('#goalSort').value;
-    list.sort((a,b)=>a[by]-b[by]||a.gap-b.gap);
+    list.sort(by==='pot'?(a,b)=>b.pot-a.pot||a.gap-b.gap:(a,b)=>a[by]-b[by]||a.gap-b.gap);
     const box=$('#goalRows');
     box.replaceChildren();
     const first=list[0];
     $('#goalHint').textContent=first?'本地 '+base+' → '+first.value+'　'+(first.r.song||first.r.id)+'　再加 '+fmt(first.gap)+' 分':'暂无符合目标的谱面';
     for(const item of list){
-      const {r,previous,target,gap,rank,value}=item;
+      const {r,previous,target,gap,rank,value,pot}=item;
       const line=document.createElement('button');
       line.type='button';line.className='goalLine';
       const source=previous<=50?'#'+previous:inferred.has(targetMath.key(r))?'推算曾入榜':'历史 B50';
       line.innerHTML=jacketImg(/^[\w-]+$/.test(r.id)?r.id:'',r.diff)+
         '<span><strong>'+safeText(r.song||r.id)+'</strong><small>'+safeText(r.diff)+' '+r.cc+' · '+source+' · '+fmt(r.score)+'</small></span>'+
         '<span><b>'+fmt(target)+'</b><small>目标分 · +'+fmt(gap)+'</small></span>'+
-        '<span>PTT '+value+'<small>预计排名 #'+rank+'</small></span>';
+        '<span><b>单曲 PTT '+pot.toFixed(3)+'</b><small>账号 '+value+' · 排名 #'+rank+'</small></span>';
       line.onclick=()=>trackHistory.open(r);
       box.append(line);
     }
     bindJacketFallback(box);
     $('#goalInfo').textContent=(first?'共 '+list.length+' 张。':scope==='past'&&!past.size?'暂无可用的历史入榜记录。':'没有可通过单次刷新最高分达标的谱面。')+
-      '按通关且超过当前最高分估算，目标是理论整数下限，实际判定可能跳分。点击查看轨迹。账号 PTT 以服务器为准。'+note;
+      '按通关且超过当前最高分估算，单曲 PTT 为目标分实际结算值，目标是理论整数下限，实际判定可能跳分。点击查看轨迹。账号 PTT 以服务器为准。'+note;
   }
   async function update(input,me){
     const ticket=++seq;
@@ -1404,7 +1405,11 @@ const recommendations=(()=>{
     }catch{if(ticket===seq){note+=' 旧轨迹读取失败。';paint();}}
   }
   for(const id of ['#goalScope','#goalStep','#goalSort'])$(id).onchange=paint;
-  return {update};
+  function clear(){rows=[];past=new Set();inferred=new Set();note='';seq++;
+    $('#goalRows').replaceChildren();
+    $('#goalHint').textContent='';
+    $('#goalInfo').textContent='';}
+  return {update,refresh:paint,clear};
 })();
 
 function scoreRow(rank,title,diff,cc,score,p,id,clear){
@@ -1426,12 +1431,19 @@ function scoreRow(rank,title,diff,cc,score,p,id,clear){
 
 function paintBest(){
   const best=computeBest(LAST.rows||[]);
+  if(!best.length)return;
   const by=$('#sortBest').value;
   if(by==='score')best.sort((a,b)=>b.score-a.score);
   if(by==='level')best.sort((a,b)=>b.cc-a.cc||b.pot-a.pot);
   trackHistory.setRows(best);
   $('#b30Body').innerHTML=best.map((r,i)=>scoreRow(i+1,r.song||LAST.sm[r.id]?.title||r.id,r.diff,r.cc,r.score,r.pot,r.id,r.clear)).join('');
   bindJacketFallback($('#b30Body'));
+  paintBestMeta(best);
+  recommendations.refresh();
+}
+function paintBestMeta(best){
+  $('#localPtt').textContent='本地估算 PTT '+ArcPTT.estimate(ArcPTT.summary(best))+' · ';
+  $('#b30avg').textContent = 'AVG ' + avgOf(best).toFixed(3);
 }
 function computeBest(rows){ return ArcPTT.best(rows); }
 
@@ -1526,7 +1538,9 @@ $('#refreshPlay').onclick=async function(){
       status.textContent='暂无新成绩，刚打完可稍后再刷新。';
       return;
     }
+    LAST.rows=rows;
     showLatest(rows,me,sm,next);
+    if(rows.length){ recommendations.update(rows,me); paintBest(); }
     status.textContent='最近成绩已更新。';
   }catch(error){
     if(isCurrent())status.textContent=error.name==='AbortError'?'刷新超时，请稍后重试。':'刷新失败，请检查网络后重试。';
@@ -1895,8 +1909,7 @@ function renderStats(rows, sm, me=null){
   LAST.rows = rows; LAST.sm = sm || {};
   recommendations.update(rows,me);
   var b30 = computeBest(rows);
-  $('#localPtt').textContent='本地估算 PTT '+ArcPTT.estimate(ArcPTT.summary(b30))+' · ';
-  $('#b30avg').textContent = 'AVG ' + avgOf(b30).toFixed(3);
+  paintBestMeta(b30);
   paintBest();
   $('#b30').classList.remove('hide');
 
@@ -2334,6 +2347,7 @@ function changedCsv(){
   currentPlay=null;
   $('#recentBody').replaceChildren();
   $('#b30Body').replaceChildren();
+  recommendations.clear();
   LAST.me=null;
   csvInfo();
 }
