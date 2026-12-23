@@ -589,6 +589,9 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 #trackPlot{background:var(--tint);border-radius:12px;overflow:hidden}
 #trackPlot svg{display:block;width:100%;color:var(--brand)}
 #trackPlot p{padding:20px;text-align:center;color:var(--soft)}
+#trackJudge{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--tint);color:var(--soft);font-size:12px}
+#trackJudge b{color:var(--txt);font-size:15px;margin-left:4px;font-variant-numeric:tabular-nums}
+#trackJudge small{font-size:11px}
 #trackTip{min-height:20px;text-align:center;margin:8px 0 14px}
 #trackDialog table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 #trackDialog :is(th,td){padding:10px 0;border-top:1px solid var(--edge)}
@@ -1084,10 +1087,15 @@ const trackHistory=(()=>{
   }
   function account(me){return me?.user_id ? 'id:'+me.user_id : me?.user_code ? 'code:'+me.user_code : '';}
   function key(me,r){return [account(me),r.id,r.diff];}
+  const judgeInt=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Math.max(0,Math.round(Number(v))):undefined;
   function save(me,rows,recent){
     if(!account(me))return;
     const list=rows.filter(r=>r.id && r.score>0);
-    if(recent?.server)list.push({...recent,score:Math.max(recent.score,recent.high_score||0)});
+    if(recent?.server){
+      const merged={...recent,score:Math.max(recent.score,recent.high_score||0)};
+      if(Number(recent.score)!==Number(merged.score)){delete merged.far;delete merged.lost;}
+      list.push(merged);
+    }
     if(!list.length)return;
     const at=Date.now();
     pending=pending.catch(()=>{}).then(async()=>{
@@ -1105,7 +1113,10 @@ const trackHistory=(()=>{
           get.onsuccess=()=>{
             const seq=get.result||[];
             if(!seq.length||r.score>seq[seq.length-1].score){
-              seq.push({at,score:r.score});
+              const p={at,score:r.score},far=judgeInt(r.far),lost=judgeInt(r.lost);
+              if(far!==undefined)p.far=far;
+              if(lost!==undefined)p.lost=lost;
+              seq.push(p);
               store.put(seq.slice(-400),k);
             }
           };
@@ -1138,10 +1149,17 @@ const trackHistory=(()=>{
       return;
     }
     const first=seq[0],last=seq.at(-1),gain=last.score-first.score;
+    let far=judgeInt(last.far),lost=judgeInt(last.lost);
+    if((far===undefined||lost===undefined)&&selected&&Number(selected.score)===Number(last.score)){
+      if(far===undefined)far=judgeInt(selected.far);
+      if(lost===undefined)lost=judgeInt(selected.lost);
+    }
+    const judgeHtml='<div id="trackJudge"><span>最近记录判定</span><span>FAR <b>'+(far===undefined?'—':far)+'</b></span><span>LOST <b>'+(lost===undefined?'—':lost)+'</b></span>'+
+      ((far===undefined||lost===undefined)?'<small>该记录未保存判定</small>':'')+'</div>';
     content.innerHTML='<div class="trackMetrics">'+
       '<div><small>记录最高分</small><b>'+score(last.score)+'</b></div>'+
       '<div><small>累计提升</small><b class="rise">'+(gain?'+'+score(gain):'—')+'</b></div>'+
-      '<div><small>提升次数</small><b>'+(seq.length-1)+'</b></div></div>'+
+      '<div><small>提升次数</small><b>'+(seq.length-1)+'</b></div></div>'+judgeHtml+
       '<div id="trackPlot"></div><div id="trackTip"></div>'+
       '<table><thead><tr><th>记录时间</th><th>最高分</th><th>评级</th><th>较上次</th></tr></thead><tbody>'+
       seq.map((p,i)=>'<tr data-i="'+i+'"><td>'+date(p.at)+' <time>'+clock(p.at)+'</time></td><td>'+score(p.score)+'</td><td>'+gradeFor(p.score)+'</td><td class="rise">'+(i?'+'+score(p.score-seq[i-1].score):'—')+'</td></tr>').reverse().join('')+'</tbody></table>';
