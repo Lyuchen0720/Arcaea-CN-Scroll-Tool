@@ -280,6 +280,11 @@
   html[data-theme=dark] .kunlock.bydl{background:#3d2420;color:#f3b8ae}
   html[data-theme=dark] .kunlock.pack{background:#22303f;color:#b6cde6}
 
+  @media (min-width:861px){
+    #detail{max-height:clamp(320px,54vh,700px);overflow-y:auto;padding-right:2px}
+    #detail::-webkit-scrollbar{width:8px}
+    #detail::-webkit-scrollbar-thumb{background:#e0daea;border-radius:4px}
+  }
   @media(max-width:860px){
     .discover{grid-template-columns:1fr}
     .dlist{max-height:300px}
