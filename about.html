@@ -356,6 +356,8 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   .playStatus img:is([alt=PM],[alt=FR]){transform:scale(1.55)}
   .judges{display:flex;justify-content:space-between;border-top:1px solid var(--edge);padding-top:12px;margin-top:12px;color:var(--soft);font-size:12px;text-align:center}
   #recent .judges b{display:block;font:22px ScoreDigits;font-family:ScoreDigits,sans-serif!important;color:var(--txt)}
+  #recent .judges small{font:inherit;font-family:ScoreDigits,sans-serif!important;font-size:.78em;color:var(--brand);white-space:nowrap}
+  #recent .judges{align-items:baseline;flex-wrap:wrap;row-gap:8px}
   #recent .judges div:last-child b{color:var(--brand)}
   .playTime{border-top:1px solid var(--edge);padding-top:12px}
   [data-theme=dark] .play :is(.playScore,.playStatus) img{filter:brightness(1.65) drop-shadow(0 0 1px #ffffff9c)}
@@ -899,6 +901,7 @@ function parseCSV(text){
       score: parseInt(c[ix.score], 10) || 0,
       max_recall:c[ix.max_recall]?Number(c[ix.max_recall]):null,
       high_score:c[ix.high_score]?Number(c[ix.high_score]):null,
+      missingJudges:['pure','shiny','far','lost'].filter(k=>!/^\d+$/.test((c[ix[k]]||'').trim())),
       shiny: parseInt(c[ix.shiny], 10) || 0,
       pure: parseInt(c[ix.pure], 10) || 0,
       far: parseInt(c[ix.far], 10) || 0,
@@ -1647,6 +1650,12 @@ function playClear(r){
   const k=String(r.clear??'').trim().toLowerCase();
   return clearIcons.find((item,i)=>String(i)===k||item.slice(1).some(s=>s.toLowerCase()===k));
 }
+function recentJudges(r){
+  const read=k=>!r.missingJudges?.includes(k)&&Number.isSafeInteger(r[k])&&r[k]>=0?r[k]:null;
+  const pure=read('pure'),shiny=read('shiny'),far=read('far'),lost=read('lost');
+  if(pure===0&&far===0&&lost===0)return {pure:null,shiny:null,small:null,far:null,lost:null};
+  return {pure,shiny,far,lost,small:pure==null||shiny==null?null:Math.max(0,pure-shiny)};
+}
 function drawLatest(){
   const r=currentPlay;
   if(!r)return;
@@ -1656,7 +1665,9 @@ function drawLatest(){
   const grade=gradeFor(r.score),clear=playClear(r);
   const gradeImg=scoreBadge('grade_'+(grade==='EX+'?'explus':grade.toLowerCase()),grade);
   const score=n=>fmt(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-  const counts=[r.pure,r.far,r.lost].every(Number.isFinite);
+  const j=recentJudges(r);
+  const counts=[j.pure,j.far,j.lost].every(Number.isFinite);
+  const pureLine='<div>PURE<b>'+ (j.pure??'—') +'<small title="闪 P">'+(j.shiny==null?'':' +'+j.shiny)+'</small></b></div>';
   const recall=r.max_recall??(counts&&r.lost===0?r.pure+r.far:null);
   const detail=(label,n)=>'<div>'+label+'<b>'+safeText(n??'—')+'</b></div>';
   const diff=r.delta?' · 较上次查询 '+(r.delta>0?'+':'')+r.delta.toLocaleString('en-US'):'';
@@ -1668,7 +1679,7 @@ function drawLatest(){
     '<div class="playTier">'+badge+' '+safeText(level)+(r.cc?'　参考定数 '+r.cc.toFixed(1):'')+'</div>'+
     '<div class="playScore">'+score(r.score)+gradeImg+'</div>'+
     '<div class="playStatus">'+status+'<span>单曲潜力 '+(r.cc?r.pot.toFixed(3):'—')+'</span></div>'+
-    '<div class="judges">'+detail('PURE',r.pure)+detail('SHINY PURE',r.shiny)+detail('FAR',r.far)+detail('LOST',r.lost)+detail('MAX RECALL',recall)+'</div></div></article>'+
+    '<div class="judges">'+pureLine+detail('小 P',j.small)+detail('FAR',j.far)+detail('LOST',j.lost)+detail('MAX RECALL',recall)+'</div></div></article>'+
     '<div class="playTime">'+source+'　'+safeText(r.date||'')+(r.high_score?'　最高分 '+score(r.high_score):'')+diff+'</div>';
   bindJacketFallback($('#recentBody'));
   const statusRow=$('#recentBody .playStatus');
@@ -1793,7 +1804,8 @@ $('#exportPlay').onclick=async function(){
   cv.width=2048; cv.height=1411;
   const c=cv.getContext('2d');
   const diff=diffNum(r.diff), dc=diffColor(r.diff);
-  const hasJ=[r.pure,r.far,r.lost].every(Number.isFinite) && r.pure+r.far+r.lost>0;
+  const j=recentJudges(r);
+  const hasJ=[j.pure,j.far,j.lost].every(Number.isFinite);
   const clear=playClear(r);
   const cm={k:({PM:'pm',FR:'fc',TC:'tc',TL:'tl'})[clear?.[1]],t:clear?.[2].toUpperCase()||'—'};
   const grade=gradeFor(r.score);
@@ -1991,7 +2003,18 @@ $('#exportPlay').onclick=async function(){
       const y=953+59*i;
       if(plate)c.drawImage(plate,770,y,370,57);
       else {c.fillStyle=ink;c.fillRect(770,y,370,57);label(['PURE','FAR','LOST'][i],865,y+28,29,white);}
-      c.save();shadow(4,2);label(hasJ?[r.pure,r.far,r.lost][i]:'—',1088,y+31,36,white,'center',600,94);c.restore();
+      c.save();shadow(3,2);
+      c.font='600 34px "Open Sans","Noto Sans SC",sans-serif';
+      c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+      const total=String([j.pure,j.far,j.lost][i]??'—');
+      c.strokeStyle=['#8275a1','#a77456','#a46c80'][i];c.lineWidth=3;c.fillStyle=white;
+      c.strokeText(total,1088,y+32,90);c.fillText(total,1088,y+32,90);
+      if(i===0&&j.shiny!=null){
+        const shiny='+'+j.shiny;
+        c.textAlign='left';c.strokeStyle=white;c.lineWidth=3.5;c.fillStyle='#9189a2';
+        c.strokeText(shiny,1153,y+32,98);c.fillText(shiny,1153,y+32,98);
+      }
+      c.restore();
     });
     c.save();shadow(18,6);diamond(1823,1117,167,167,'rgba(36,35,39,.91)');
     c.clip();c.shadowColor='transparent';
@@ -2000,8 +2023,8 @@ $('#exportPlay').onclick=async function(){
       c.fillStyle='rgba(255,255,255,.04)';c.beginPath();c.moveTo(x,y);c.lineTo(x+18,y-29);c.lineTo(x+36,y);c.fill();
     }
     c.restore();c.save();shadow();
-    label('SHINY PURE',1823,1075,28,white,'center',400);
-    label(hasJ?'+'+(r.shiny??0):'—',1823,1141,50,'#c2faff');c.restore();
+    label('小 P',1823,1075,28,white,'center',400);
+    label(j.small??'—',1823,1141,50,'#c2faff');c.restore();
     // Decorative controls are part of the downloaded PNG.
     if(back)c.drawImage(back,0,1309,350,110);
     c.save();c.translate(2048,0);c.scale(-1,1);if(back)c.drawImage(back,0,1309,350,110);c.restore();

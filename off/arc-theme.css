@@ -1139,6 +1139,9 @@ body .head>.hex{display:flex;flex-direction:column;justify-content:center;width:
 @font-face{font-family:"Titillium Web";font-weight:900;font-display:swap;src:url(arc-fonts/titillium-web-latin-900-normal.woff2) format("woff2")}
 
 html body,html body *{font-family:"Open Sans","Noto Sans SC",sans-serif!important}
+html:root body .arc-bar .arc-tabs,
+html:root body .arc-bar .arc-tabs *{font-family:"Open Sans","Noto Sans SC",sans-serif!important}
+
 html body :is(.hex,h1,h2,h3,h4,h5,h6,button,.btn,.button,[role=button],input[type=submit],input[type=button]),
 html body :is(.hex,h1,h2,h3,h4,h5,h6,button,.btn,.button,[role=button]) *{
  font-family:"Titillium Web","Noto Sans SC",sans-serif!important;font-weight:700
