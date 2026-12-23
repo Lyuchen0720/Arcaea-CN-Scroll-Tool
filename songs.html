@@ -660,6 +660,384 @@
   ]
 };
   var pilotGuides={
+  "swansong": {
+    "aliases": [
+      "Swan Song"
+    ],
+    "requires": [],
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "流光史迹 · Lucent Historia",
+        "tiers": []
+      },
+      {
+        "scope": "PST",
+        "text": "获得曲包后可直接游玩。",
+        "tiers": [
+          "PST"
+        ]
+      },
+      {
+        "scope": "PRS",
+        "text": "获得曲包后可直接游玩。",
+        "tiers": [
+          "PRS"
+        ]
+      },
+      {
+        "scope": "FTR",
+        "text": "获得曲包后可直接游玩。",
+        "tiers": [
+          "FTR"
+        ]
+      }
+    ],
+    "sources": [
+      "https://wiki.arcaea.cn/Swan_Song"
+    ],
+    "routes": {
+      "PST": [],
+      "PRS": [],
+      "FTR": []
+    }
+  },
+  "renegade": {
+    "aliases": [
+      "Renegade"
+    ],
+    "requires": [
+      "swansong"
+    ],
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "流光史迹 · Lucent Historia",
+        "tiers": []
+      },
+      {
+        "scope": "PST",
+        "text": "获得曲包后可直接游玩。",
+        "tiers": [
+          "PST"
+        ]
+      },
+      {
+        "scope": "PRS",
+        "text": "获得曲包后可直接游玩。",
+        "tiers": [
+          "PRS"
+        ]
+      },
+      {
+        "scope": "FTR",
+        "text": "通关 Swan Song FTR，支付 75 残片。",
+        "tiers": [
+          "FTR"
+        ]
+      },
+      {
+        "scope": "BYD",
+        "text": "通关 Swan Song FTR，另选任意一张 ETR 谱面以 EX 或以上通关，支付 150 残片。",
+        "tiers": [
+          "BYD"
+        ]
+      }
+    ],
+    "sources": [
+      "https://wiki.arcaea.cn/Renegade"
+    ],
+    "routes": {
+      "PST": [],
+      "PRS": [],
+      "FTR": [
+        "swansong"
+      ],
+      "BYD": [
+        "swansong"
+      ]
+    }
+  },
+  "raysofremnant": {
+    "aliases": [
+      "Rays of Remnant"
+    ],
+    "requires": [
+      "swansong"
+    ],
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "流光史迹 · Lucent Historia",
+        "tiers": []
+      },
+      {
+        "scope": "PST",
+        "text": "获得曲包后可直接游玩。",
+        "tiers": [
+          "PST"
+        ]
+      },
+      {
+        "scope": "PRS",
+        "text": "获得曲包后可直接游玩。",
+        "tiers": [
+          "PRS"
+        ]
+      },
+      {
+        "scope": "FTR",
+        "text": "通关 Swan Song FTR，支付 75 残片。",
+        "tiers": [
+          "FTR"
+        ]
+      },
+      {
+        "scope": "BYD",
+        "text": "通关 Swan Song FTR，另选任意一张 BYD 谱面以 EX 或以上通关，支付 150 残片。",
+        "tiers": [
+          "BYD"
+        ]
+      }
+    ],
+    "sources": [
+      "https://wiki.arcaea.cn/Rays_of_Remnant"
+    ],
+    "routes": {
+      "PST": [],
+      "PRS": [],
+      "FTR": [
+        "swansong"
+      ],
+      "BYD": [
+        "swansong"
+      ]
+    }
+  },
+  "breachoffaith": {
+    "aliases": [
+      "Breach of Faith"
+    ],
+    "requires": [
+      "renegade",
+      "raysofremnant"
+    ],
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "流光史迹 · Lucent Historia",
+        "tiers": []
+      },
+      {
+        "scope": "PST",
+        "text": "获得曲包后可直接游玩。",
+        "tiers": [
+          "PST"
+        ]
+      },
+      {
+        "scope": "PRS",
+        "text": "支付 50 残片。",
+        "tiers": [
+          "PRS"
+        ]
+      },
+      {
+        "scope": "FTR",
+        "text": "通关两首前置曲的 FTR，支付 90 残片。",
+        "tiers": [
+          "FTR"
+        ]
+      },
+      {
+        "scope": "BYD",
+        "text": "通关两首前置曲的 BYD，另选 3 首等级 9 的曲目以 EX+ 或以上通关，支付 180 残片。",
+        "tiers": [
+          "BYD"
+        ]
+      }
+    ],
+    "sources": [
+      "https://wiki.arcaea.cn/Breach_of_Faith"
+    ],
+    "routes": {
+      "PST": [],
+      "PRS": [],
+      "FTR": [
+        "renegade",
+        "raysofremnant"
+      ],
+      "BYD": [
+        "renegade",
+        "raysofremnant"
+      ]
+    }
+  },
+  "lamentrain": {
+    "aliases": [
+      "Lament Rain"
+    ],
+    "requires": [
+      "breachoffaith",
+      "swansong",
+      "renegade",
+      "raysofremnant"
+    ],
+    "steps": [
+      {
+        "scope": "曲包",
+        "text": "流光史迹 · Lucent Historia",
+        "tiers": []
+      },
+      {
+        "scope": "PST",
+        "text": "支付 20 残片。",
+        "tiers": [
+          "PST"
+        ]
+      },
+      {
+        "scope": "PRS",
+        "text": "通关 Breach of Faith PRS，支付 80 残片。",
+        "tiers": [
+          "PRS"
+        ]
+      },
+      {
+        "scope": "FTR",
+        "text": "支付 150 残片。Swan Song、Renegade、Rays of Remnant 的 FTR 各以 EX 以上通关 1 次或 AA 以上通关 5 次。Breach of Faith FTR 以 AA 以上通关 1 次或 A 以上通关 5 次。",
+        "tiers": [
+          "FTR"
+        ]
+      },
+      {
+        "scope": "BYD",
+        "text": "达到 PTT 11.00，通关 Breach of Faith BYD，支付 360 残片。",
+        "tiers": [
+          "BYD"
+        ]
+      }
+    ],
+    "sources": [
+      "https://wiki.arcaea.cn/Lament_Rain"
+    ],
+    "routes": {
+      "PST": [],
+      "PRS": [
+        "breachoffaith"
+      ],
+      "FTR": [
+        "swansong",
+        "renegade",
+        "raysofremnant",
+        "breachoffaith"
+      ],
+      "BYD": [
+        "breachoffaith"
+      ]
+    }
+  },
+  "designant": {
+    "aliases": [
+      "Designant."
+    ],
+    "requires": [
+      "lamentrain"
+    ],
+    "steps": [
+      {
+        "scope": "开启地图",
+        "text": "解锁 Lament Rain。若在世界模式中解锁，请回到乐曲模式再游玩一次。",
+        "tiers": []
+      },
+      {
+        "scope": "世界模式",
+        "text": "进入第 9 章的特殊地图。到达末格后游玩 Lament Rain，转入 Designant. 后坚持到曲终即可。",
+        "tiers": []
+      },
+      {
+        "scope": "补开难度",
+        "text": "在乐曲模式游玩对应难度的 Lament Rain，无需通关。BYD 需达到 PTT 11.00。",
+        "tiers": []
+      }
+    ],
+    "sources": [
+      "https://wiki.arcaea.cn/Designant."
+    ]
+  },
+  "astralquant": {
+    "aliases": [
+      "Astral Quantization"
+    ],
+    "requires": [
+      "designant"
+    ],
+    "steps": [
+      {
+        "scope": "触发",
+        "text": "游玩目标难度的 Designant.。选择 BYD 会转入 FTR。",
+        "tiers": []
+      },
+      {
+        "scope": "红色天键",
+        "text": "中段分数消失时优先接住红色天键，漏键不超过 5 个。分数恢复时保留至少 1 点特殊生命，再打到曲终。",
+        "tiers": []
+      },
+      {
+        "scope": "结算",
+        "text": "选择继续，完成 Astral Quantization。",
+        "tiers": []
+      }
+    ],
+    "sources": [
+      "https://wiki.arcaea.cn/Astral_Quantization"
+    ]
+  },
+  "arghena": {
+    "aliases": [
+      "Arghena"
+    ],
+    "requires": [
+      "technicolour",
+      "unknownlevels",
+      "egoeimi"
+    ],
+    "steps": [
+      {
+        "scope": "剧情",
+        "text": "取得搭档玛雅，读完 15-6 和 16-6。以下每得到一个字母都要重新打开解锁条件页。",
+        "tiers": []
+      },
+      {
+        "scope": "Technicolour",
+        "text": "分别以 8 和 20 连击结束或中断游玩，填入 H 和 T。",
+        "tiers": []
+      },
+      {
+        "scope": "UNKNOWN LEVELS",
+        "text": "分别将流速设为 1.4 和 1.9，填入 N 和 S，再恢复习惯流速。",
+        "tiers": []
+      },
+      {
+        "scope": "Ego Eimi",
+        "text": "分别游玩等级 7 或 7+、9 或 9+ 的谱面，填入 G 和 I。",
+        "tiers": []
+      },
+      {
+        "scope": "挑战",
+        "text": "以目标难度分别游玩上述三首，无需通关。选择玛雅，在乐曲模式条件页发起挑战，连续通关三首后进入 Arghena。",
+        "tiers": []
+      },
+      {
+        "scope": "Path VI · INS",
+        "text": "Arghena FTR 是可选起点。未解锁时可从 Cataclysm Cry 的 ??? 开始。",
+        "tiers": []
+      }
+    ],
+    "sources": [
+      "https://wiki.arcaea.cn/Arghena"
+    ]
+  },
   "balor": {
     "aliases": [
       "Balor"
@@ -1910,6 +2288,7 @@
           let next=route;
           if(target==='cataclysmcry')next='全部';
           if(DET.id==='un'&&route==='ETR')next='FTR';
+          if(target==='swansong'&&route==='BYD')next='FTR';
           guideChoices.set(target,routes[next]?next:'全部');
         }
       }

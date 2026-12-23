@@ -538,7 +538,10 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
 #goals summary{cursor:pointer;padding:15px 16px;background:var(--tint);font-weight:700;color:var(--brand)}
 #goalHint{font-size:13px;font-weight:500;margin-left:12px}
 .goalTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 12px}
-.goalTools select{width:auto;background:var(--tint);color:var(--txt);border:1px solid var(--edge);border-radius:8px;padding:8px;font:inherit}
+.goalTools #goalQuery{flex:1 1 170px;min-width:0}
+.goalTools #goalReset{color:var(--brand);cursor:pointer}
+#goalCount{font-size:13px;color:var(--dim)}
+.goalTools select,.goalTools input,.goalTools button{width:auto;background:var(--tint);color:var(--txt);border:1px solid var(--edge);border-radius:8px;padding:8px;font:inherit}
 #goalRows{max-height:420px;overflow:auto;scrollbar-width:thin}
 #goals .goalLine{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(2,minmax(105px,16%));gap:12px;align-items:center;text-align:left;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--edge);background:none;color:var(--txt);font:inherit;font-variant-numeric:tabular-nums;border-radius:0;box-shadow:none;clip-path:none}
 #goals .goalLine:hover{background:var(--tint)}
@@ -785,6 +788,10 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
         <select id="goalScope" aria-label="推荐范围"><option value="all">当前与历史 B50</option><option value="now">当前 B50</option><option value="past">曾入榜，现已掉出</option></select>
         <select id="goalStep" aria-label="目标涨幅"><option value="1">PTT +0.001</option><option value="5">PTT +0.005</option><option value="10">PTT +0.010</option></select>
         <select id="goalSort" aria-label="推荐排序"><option value="pot">按单曲 PTT 排序</option><option value="gap">最少加分优先</option><option value="target">最低目标分优先</option></select>
+        <select id="goalLimit" aria-label="所需加分上限"><option value="0">不限加分</option><option value="5000">5,000 分以内</option><option value="10000">10,000 分以内</option><option value="30000">30,000 分以内</option></select>
+        <input id="goalQuery" type="search" placeholder="搜索曲名或 ID" aria-label="搜索推荐曲目">
+        <button id="goalReset" type="button">清除筛选</button>
+        <span id="goalCount" aria-live="polite"></span>
       </div>
       <div id="goalRows"></div>
       <div id="goalInfo" role="status"></div>
@@ -1330,15 +1337,30 @@ const recommendations=(()=>{
   const fmt=n=>n.toLocaleString('en-US');
   function paint(){
     if(typeof LAST!=='undefined' && LAST.rows) rows=LAST.rows;
-    const scope=$('#goalScope').value,step=Number($('#goalStep').value);
+    const step=Number($('#goalStep').value);
     const {base,picks}=targetMath.plan(rows,past,step);
-    const list=picks.filter(x=>scope==='all'||(scope==='now')===(x.previous<=50));
+    renderPicks(base,picks);
+  }
+  let latestPicks=[];
+  function renderPicks(base,picks){
+    latestPicks=[base,picks];
+    const scope=$('#goalScope').value;
+    const query=$('#goalQuery').value.trim().toLowerCase(),limit=Number($('#goalLimit').value);
+    const scoped=picks.filter(x=>scope==='all'||(scope==='now')===(x.previous<=50));
+    const list=scoped.filter(({r,gap})=>(!limit||gap<=limit)&&
+      [r.song,r.id].some(v=>String(v||'').toLowerCase().includes(query)));
+    $('#goalCount').textContent=list.length+' / '+scoped.length+' 张';
     const by=$('#goalSort').value;
     list.sort(by==='pot'?(a,b)=>b.pot-a.pot||a.gap-b.gap:(a,b)=>a[by]-b[by]||a.gap-b.gap);
     const box=$('#goalRows');
     box.replaceChildren();
+    box.scrollTop=0;
     const first=list[0];
     $('#goalHint').textContent=first?'本地 '+base+' → '+first.value+'　'+(first.r.song||first.r.id)+'　再加 '+fmt(first.gap)+' 分':'暂无符合目标的谱面';
+    if(!first && scoped.length){
+      $('#goalInfo').textContent='没有匹配的谱面。请尝试缩短关键词或放宽加分上限。';
+      return;
+    }
     for(const item of list){
       const {r,previous,target,gap,rank,value,pot}=item;
       const line=document.createElement('button');
@@ -1404,8 +1426,18 @@ const recommendations=(()=>{
       if(inferred.size){note+=' 旧轨迹按当前定数和通关状态推算，可能有偏差。';paint();}
     }catch{if(ticket===seq){note+=' 旧轨迹读取失败。';paint();}}
   }
-  for(const id of ['#goalScope','#goalStep','#goalSort'])$(id).onchange=paint;
+  function filterGoals(){if(latestPicks.length)renderPicks(...latestPicks);}
+  $('#goalStep').onchange=paint;
+  for(const id of ['#goalScope','#goalSort','#goalLimit'])$(id).onchange=filterGoals;
+  $('#goalQuery').oninput=filterGoals;
+  function resetFilters(){
+    $('#goalQuery').value='';
+    $('#goalLimit').value='0';
+    $('#goalScope').value='all';
+  }
+  $('#goalReset').onclick=()=>{resetFilters();filterGoals();};
   function clear(){rows=[];past=new Set();inferred=new Set();note='';seq++;
+    latestPicks=[];resetFilters();$('#goalCount').textContent='';
     $('#goalRows').replaceChildren();
     $('#goalHint').textContent='';
     $('#goalInfo').textContent='';}
