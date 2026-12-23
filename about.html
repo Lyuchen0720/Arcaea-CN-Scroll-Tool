@@ -349,6 +349,8 @@ html[data-theme=dark] a.lnk:hover{background:var(--purple);color:#1b1727}
   #recent .playScore{font-family:ScoreDigits,sans-serif!important;display:flex;align-items:center;gap:25px;font-size:clamp(36px,4.6vw,60px);line-height:1.25;letter-spacing:.02em}
   .playScore img{height:46px;max-width:85px;object-fit:contain}
   .playStatus{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--brand);flex-wrap:wrap}
+  .playGain{display:flex;align-items:center;gap:4px;color:var(--dim);font-size:12px}
+  .playGain canvas{width:104px;height:auto}
   .playStatus span{margin-left:auto}
   .playStatus img{width:26px;height:26px;object-fit:contain}
   .playStatus img:is([alt=PM],[alt=FR]){transform:scale(1.55)}
@@ -1508,6 +1510,63 @@ function latestPlay(rows,me,sm){
     far:s.near_count,lost:s.miss_count,date:ts?new Date(ts).toLocaleString('zh-CN',{hour12:false}):''
   });
 }
+// 账号 rating 以千分位存储。只比较同账号的连续查询，不把单曲潜力当作账号涨幅。
+const recentRatingCache=new Map();
+function recentRatingGain(me,r){
+  const id=me?.user_id||me?.user_code;
+  if(!id||!r.server||!Number.isFinite(r.ts)||r.ts<=0)return 0;
+  const key='arcaea:recentRating:'+(me.user_id?'id:':'code:')+id;
+  const rating=Number(me.rating);
+  let prev=recentRatingCache.get(key);
+  try{prev=JSON.parse(localStorage.getItem(key))||prev;}catch{}
+  if(prev?.ts>r.ts)return 0;
+  if(!r.accountPtt||rating<=0){
+    recentRatingCache.delete(key);
+    try{localStorage.removeItem(key);}catch{}
+    return 0;
+  }
+  const play=JSON.stringify([r.id,r.diff,r.score]);
+  const count=Number.isSafeInteger(me.play_count)?me.play_count:null;
+  let gain=0;
+  if(prev?.ts===r.ts){
+    if(prev.play===play && prev.rating===rating)gain=prev.gain;
+  }else if(prev?.ts>0 && (count===null||prev.count===null||count===prev.count+1)){
+    gain=rating-prev.rating;
+  }
+  if(!Number.isSafeInteger(gain)||gain<=0)gain=0;
+  const snapshot={ts:r.ts,play,rating,count,gain};
+  recentRatingCache.set(key,snapshot);
+  try{localStorage.setItem(key,JSON.stringify(snapshot));}catch{}
+  return gain;
+}
+// 2420 × 1668 参考图在 2048 × 1411 画布上的中心为 (1240,48)，上沿自然裁切。
+async function recentGainBadge(gain){
+  if(!gain)return null;
+  const src=(window.__OFFLINE__?'/':'')+'off/recent/';
+  async function loadImg(url){const img=new Image();img.src=url;try{await img.decode();return img;}catch{return null;}}
+  const [up,title,font]=await Promise.all([loadImg(src+'rating_up.png'),loadImg(src+'potentialtext.png'),
+    document.fonts.load('600 38px ResultPTT').catch(()=>null)]);
+  if(!up||!title||!font?.length)return null;
+  const cv=document.createElement('canvas');
+  cv.width=236;cv.height=166;
+  const ctx=cv.getContext('2d');
+  ctx.imageSmoothingQuality='high';
+  ctx.shadowColor='#0006';ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+  ctx.drawImage(up,5,-65,226,227);
+  ctx.shadowColor='transparent';
+  ctx.drawImage(title,49,20,138,30);
+  const text='+ '+(gain/1000).toFixed(3);
+  ctx.font='600 38px ResultPTT';
+  ctx.textAlign='center';
+  const m=ctx.measureText(text);
+  ctx.translate(119,94);
+  ctx.scale(Math.min(1.2,127/(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)),27/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent));
+  ctx.strokeStyle='#008e94';ctx.lineWidth=1.7;ctx.lineJoin='round';ctx.fillStyle='#fff';
+  const y=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+  ctx.strokeText(text,0,y);ctx.fillText(text,0,y);
+  cv.setAttribute('role','img');cv.setAttribute('aria-label','账号 PTT 较上次查询 '+text);
+  return cv;
+}
 function showLatest(rows,me,sm,r=latestPlay(rows,me,sm)){
   currentPlay=r;
   $('#recent').classList.toggle('hide',!r);
@@ -1516,6 +1575,8 @@ function showLatest(rows,me,sm,r=latestPlay(rows,me,sm)){
   if(!r)return;
   trackHistory.save(me,rows,r);
   r.accountPtt=ArcPTT.account(me);
+  r.ratingGain=recentRatingGain(me,r);
+  r.gainBadge=recentGainBadge(r.ratingGain);
   r.player=me?.display_name||me?.name||'';
   const account=me?.user_code||me?.user_id||r.player;
   const scope=me?'account:'+account:'csv';
@@ -1610,6 +1671,14 @@ function drawLatest(){
     '<div class="judges">'+detail('PURE',r.pure)+detail('SHINY PURE',r.shiny)+detail('FAR',r.far)+detail('LOST',r.lost)+detail('MAX RECALL',recall)+'</div></div></article>'+
     '<div class="playTime">'+source+'　'+safeText(r.date||'')+(r.high_score?'　最高分 '+score(r.high_score):'')+diff+'</div>';
   bindJacketFallback($('#recentBody'));
+  const statusRow=$('#recentBody .playStatus');
+  r.gainBadge?.then(cv=>{
+    if(!cv||!statusRow.isConnected||currentPlay!==r)return;
+    const gain=document.createElement('div');
+    gain.className='playGain';
+    gain.append(cv,'较上次查询');
+    statusRow.append(gain);
+  });
 }
 // 单曲结算导出，素材只在点击时加载。
 (function(){
@@ -1715,6 +1784,7 @@ dialog.onclose=()=>{
 $('#exportPlay').onclick=async function(){
   const r=currentPlay;
   if(!r)return;
+  const playerRank='1'; // Fixed decoration, independent of account rating.
   const btn=this,old=btn.textContent,song=songInfo.get(r.id)||{};
   $('#singleStatus').textContent='';
   btn.disabled = true; btn.textContent = '生成中…';
@@ -1764,7 +1834,7 @@ $('#exportPlay').onclick=async function(){
     const skin=n=>online && ['res_scoresection','vignette'].includes(n) ? null : asset('off/recent/'+n+'.png');
     const ptt=r.accountPtt;
     const tier=Number(ptt)>=13?7:Math.max(0,Math.min(6,Math.floor(Number(ptt)-6.5)));
-    const [bg,banner,section,pure,far,lost,back,mid,vignette,partner,avatar,jacket,level,medal,badge,topBar,recentButton,cloud,frame,rating,nameplate]=await Promise.all([
+    const [bg,banner,section,pure,far,lost,back,mid,vignette,partner,avatar,jacket,level,medal,badge,topBar,recentButton,cloud,frame,rating,nameplate,rankHash,rankBg,rankLines,rankFrame]=await Promise.all([
       ...['results_bg','res_banner','res_scoresection','pure-count','far-count','lost-count','back','mid_button','vignette'].map(skin),
       asset('off/chars/24.webp'),asset('off/char_24_mini.webp'),
       (async ()=>{
@@ -1774,7 +1844,8 @@ $('#exportPlay').onclick=async function(){
       asset(DIF_SRC[diff]),asset(GRADE_SRC[grade]),asset(CLEAR_BIG_SRC[cm.k]),
       skin('top_bar_bg'),skin('top_button_special'),skin('cloud_sync'),asset('off/char_icon_border.png'),
       ptt?asset('off/rating_'+tier+'.png'):null,
-      skin('course_banner_12'),
+      skin('course_banner_12'),skin('hash'),
+      skin('top_rank_bg'),skin('top_rank_bg_alpha_clamped'),skin('usercell_shape_bg'),
       ...['600 40px ResultPTT','400 32px "Open Sans"','600 32px "Open Sans"','400 100px ResultDigits'].map(font=>document.fonts.load(font).catch(()=>null))
     ]);
     const rank=song.diffs?.[diff]??(Math.floor(r.cc)||'—');
@@ -1805,6 +1876,15 @@ $('#exportPlay').onclick=async function(){
     if(nameplate)c.drawImage(nameplate,476,0,602,79);
     else {c.fillStyle='#301b48';c.fillRect(489,0,535,79);}
     c.restore();
+    c.restore();
+    if(rankHash){
+      c.save();
+      if(rankFrame)c.drawImage(rankFrame,901,-74,329,246);
+      if(rankBg)c.drawImage(rankBg,829,-1,383,80);
+      c.globalAlpha=.55;
+      if(rankLines)c.drawImage(rankLines,829,-1,383,80);
+      c.restore();
+    }
     // UserCell 的 username 使用 Geosans Light，中文回退到本地中文字体。
     c.save();
     const player=r.player||'PLAYER';
@@ -1818,7 +1898,15 @@ $('#exportPlay').onclick=async function(){
     c.fillStyle=white;c.strokeStyle=white;c.lineJoin='round';c.lineWidth=latin?1.65:.55;
     c.strokeText(player,-nameMetrics.width,0);
     c.fillText(player,-nameMetrics.width,0);c.restore();
-    c.restore();
+    // 游戏截图中头像右上角的排名条，宽度向右延伸至 POTENTIAL 下方。
+    if(rankHash){
+      c.save();
+      c.font='600 29px ResultPTT';c.textAlign='left';c.textBaseline='alphabetic';
+      const w=Math.min(48,c.measureText(playerRank).width);
+      const x=1118-(w+16)/2;
+      c.drawImage(rankHash,x,6,16,17);
+      c.fillStyle=white;c.fillText(playerRank,x+16,36,48);c.restore();
+    }
     c.save();shadow(8,3);diamond(1024,42,80,80,'#50384f');c.clip();
     fit(avatar,944,-38,160,160);c.restore();
     if(frame)fit(frame,944,-38,160,160);
@@ -1842,6 +1930,8 @@ $('#exportPlay').onclick=async function(){
       }
       c.restore();
     }
+    const gainBadge=await r.gainBadge;
+    if(gainBadge)c.drawImage(gainBadge,1122,0);
     label((r.date||'').slice(0,16),1776,42,29,ink,'center',400,450);
     c.save();shadow();
     label(r.song||song.title||r.id,1024,293,78,white,'center',400,1480);
