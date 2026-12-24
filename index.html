@@ -117,9 +117,9 @@ em{font-style:normal;background:linear-gradient(110deg,#5266c4,#9462cb 62%,#d665
 #guide{--size:98%;--bg:url(off/tower.webp);--cy:51%}
 #guide h2{font-size:clamp(32px,3.2vw,56px)}
 ol{padding:0;list-style:none;counter-reset:step}
-li{counter-increment:step;position:relative;margin:13px 0;padding-left:34px}
-li:before{content:counter(step);position:absolute;left:0;color:var(--tint);font-family:Exo}
-li:not(:last-child):after{content:"";position:absolute;top:26px;bottom:-15px;left:4px;border-left:1px solid #b589db}
+#guide ol > li{counter-increment:step;position:relative;margin:13px 0;padding-left:34px}
+#guide ol > li:before{content:counter(step);position:absolute;left:0;color:var(--tint);font-family:Exo}
+#guide ol > li:not(:last-child):after{content:"";position:absolute;top:26px;bottom:-15px;left:4px;border-left:1px solid #b589db}
 details{border-bottom:1px solid #9485ae55}
 summary{list-style:none;padding:11px 0;cursor:pointer;font-weight:600}
 summary:after{content:"◇";float:right;color:var(--tint)}
