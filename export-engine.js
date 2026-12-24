@@ -572,7 +572,12 @@ var ArcPTT = (function(){
     "alive": {"PST":4.5,"PRS":7.8,"FTR":10.2},
     "hascome": {"PST":4,"PRS":7.5,"FTR":9.2,"ETR":10.1},
     "opspectheme": {"PST":4,"PRS":7,"FTR":9.6,"ETR":10.8},
-    "somniomancer": {"PST":5,"PRS":8.2,"FTR":9.9,"ETR":10.9}
+    "somniomancer": {"PST":5,"PRS":8.2,"FTR":9.9,"ETR":10.9},
+    "bittertimes": {"PST":3,"PRS":6,"FTR":8,"ETR":9.4},
+    "dancingmoon": {"PST":3,"PRS":6,"FTR":8,"ETR":9},
+    "macchitodoncho": {"PST":4,"PRS":7,"FTR":9,"ETR":10},
+    "everything": {"PST":4,"PRS":7,"FTR":8,"ETR":10},
+    "raiden": {"PST":4,"PRS":7,"FTR":9,"ETR":10}
   };
   // 仅填入已独立核实的国服定数，按歌曲 ID 和难度缩写索引。
   const verified = {};
