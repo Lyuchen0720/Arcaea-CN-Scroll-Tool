@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="preload" as="image" href="off/tower.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ArcaeaCN查分站 · 更新日志</title>
+<title>ArcaeaCN_Tool · 重新定义你的查分体验 · 更新日志</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="alternate icon" href="favicon.ico">
 <style>
@@ -117,7 +117,7 @@ body{margin:0;background:var(--bg);color:var(--txt);padding:0 16px 56px;
   
   <div class="arc-bar">
     <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
-    <ul class="arc-tabs"><li><a href="about.html">成绩查询</a></li><li><a href="songs.html">谱面排行</a></li><li class="on" aria-current="page">更新</li><li><a href="index.html">介绍</a></li></ul>
+    <ul class="arc-tabs"><li><a href="index.html#download">下载客户端</a></li><li><a href="songs.html">歌曲概览</a></li><li class="on" aria-current="page">更新</li><li><a href="index.html">介绍</a></li></ul>
   </div>
   <div class="hex"><b>更新日志</b><small>CHANGELOG</small></div>
 </div>
@@ -138,7 +138,7 @@ body{margin:0;background:var(--bg);color:var(--txt);padding:0 16px 56px;
   <div id="list"></div>
 
   <div class="pgfoot">
-    <div><a href="about.html">成绩查询</a><span class="sep">·</span><a href="songs.html">谱面排行</a><span class="sep">·</span><a href="index.html">介绍</a></div>
+    <div><a href="index.html#download">下载客户端</a><span class="sep">·</span><a href="songs.html">歌曲概览</a><span class="sep">·</span><a href="index.html">介绍</a></div>
     <div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div>
   </div>
 </div>
@@ -651,6 +651,15 @@ var CLIENT_LOG = [
       "介绍页新增沉浸转场，使用本地图片、立绘渐变和菱形粒子。可在「设置 → 外观与窗口」切回传统滚动。",
       "优化介绍页滚轮响应和分区吸附，修复首屏与最近成绩切换时的画面错位。",
       "统一关闭、重启、模拟器操作和网页提示框的外观。关闭窗口时可直接选择收起到托盘、退出程序或取消。"
+    ]
+  },
+  {
+    "tag": "v4.1.5",
+    "title": "ArcaeaCN_Tool v4.1.5",
+    "at": "2026-12-25",
+    "lines": [
+      "新增在线安装包，安装时检查本地文件，从 GitHub 下载需要的组件。完整安装包仍支持离线安装。",
+      "在「设置 → 关于与诊断」点击「检查与修复」，可核对当前版本文件，按组件补齐缺失或损坏的资源。修复前请先退出客户端。"
     ]
   }
 ];

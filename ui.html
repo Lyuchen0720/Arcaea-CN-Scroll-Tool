@@ -1,16 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
+<html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arcaea 国服成绩查询</title>
-<script>
-  const loopback = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
-  const desktop = loopback && (window.__OFFLINE__ || ['8770','8780'].includes(location.port)
-    || location.pathname === '/' || location.pathname === '/index.html');
-  // /site 由桌面服务返回合并查分页。错误映射回入口时避免循环跳转。
-  location.replace(desktop && location.pathname !== '/site' ? '/site' : 'about.html');
-</script>
-</head>
-<body><a href="about.html">进入成绩查询</a></body>
-</html>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=index.html#download">
+<title>在线查分已停用 · ArcaeaCN Tool</title></head>
+<body><p>在线查分已停用，请使用 Windows 客户端查看成绩。</p>
+<a href="index.html#download">下载客户端</a> · <a href="songs.html">歌曲概览</a></body></html>

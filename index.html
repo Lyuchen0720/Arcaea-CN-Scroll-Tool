@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arcaea 国服查分站 · 介绍 2.0</title>
+<title>ArcaeaCN_Tool · 重新定义你的查分体验</title>
 <link rel="icon" href="favicon.png">
 <link rel="preload" as="image" href="off/chars/91.webp">
 <link rel="stylesheet" href="off/arc-theme.css">
@@ -260,22 +260,35 @@ body.intro #download{--a:#f3e7ef;--b:#f5f1fa}
 @media(max-width:880px) and (prefers-reduced-motion:no-preference){
  body.intro .feature-story>section{height:auto;min-height:100svh}
 }
+#download h2{font-size:clamp(36px,4vw,68px)}
+#download .platform{font:600 14px/1.6 Exo,sans-serif;letter-spacing:.06em;color:var(--tint);margin-top:14px}
+#download .copy>p{max-width:34em;margin-top:13px}
+.packages{display:grid;gap:12px;max-width:530px;margin:26px 0 18px}
+.package{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border:1px solid #8464b64d;border-radius:15px;background:#ffffffb8;padding:16px 21px;transition:box-shadow .2s,transform .2s}
+.package:first-child{background:linear-gradient(110deg,#39305d,#634793);color:white;border-color:transparent}
+.package:hover{transform:translateY(-2px);box-shadow:0 9px 30px #573a8028}
+.package b{font-size:19px}.package span{font:600 15px Exo,sans-serif}.package span:after{content:" ↓";padding-left:8px}
+.package small{grid-column:1/-1;font-size:13px;line-height:1.65;opacity:.88}
+.links{display:flex;flex-wrap:wrap;gap:12px 22px;color:var(--tint);font-size:14px;font-weight:600}
+.links a:hover,.fine a:hover{text-decoration:underline}
+html[data-theme=dark] .package:not(:first-child){background:#372d4b}
+@media(max-width:880px){#download .art{display:none}#download{padding-top:44px}#download .package{padding:14px 16px}#download .package b{font-size:17px}}
 </style></head>
 <body>
 <header><nav aria-label="主导航">
 <a href="#start"><img src="off/arc-cn.png" alt="韵律源点"></a>
-<a href="about.html">成绩查询</a><a href="songs.html">歌曲概览</a><a href="CHANGELOG.html">更新</a><a aria-current="page" href="#start">介绍</a>
+<a href="#download">下载</a><a href="songs.html">歌曲概览</a><a href="CHANGELOG.html">更新</a><a aria-current="page" href="#start">介绍</a>
 </nav><i></i></header>
 <div id="rail" role="navigation" aria-label="章节"></div>
 <main>
 <div class="opening-story"><section id="start" data-title="介绍" data-art="91">
 <div class="wrap"><div class="copy">
-<div class="kicker">Arcaea CN　/　Score Viewer</div>
+<div class="kicker">ArcaeaCN_Tool　/　Windows</div>
 <h1>每一次触碰，<br><em>都值得记录。</em></h1>
-<p>从刚刚打完的那一曲，到你的 BEST 50。<br>在这里，看见每一次进步。</p>
-<div class="actions"><a class="primary" href="about.html">查询成绩</a><a class="textlink" href="#download">下载桌面版</a></div>
+<p>用 Windows 客户端查看国服成绩、追踪 BEST 50，或在这里浏览歌曲与谱面。</p>
+<div class="actions"><a class="primary" href="#download">下载客户端</a><a class="textlink" href="songs.html">歌曲概览</a></div>
 </div></div>
-<a class="edge" href="#recent">向下滚动，探索功能<span>ARCAEA　/　国服查分站</span></a>
+<a class="edge" href="#recent">向下滚动，探索功能<span>ARCAEA　/　国服客户端</span></a>
 </section>
 </div>
 <section id="recent" class="left" data-title="最近成绩" data-art="24">
@@ -284,14 +297,14 @@ body.intro #download{--a:#f3e7ef;--b:#f5f1fa}
 <p>同步后刷新最近成绩。总 PURE、闪 P 和小 P，一眼就能分清。</p>
 <div class="result demo"><img class="cover" src="jackets/nnglooms.webp" alt="99 Glooms"><div><small>99 Glooms　 /　FTR 10</small><b>09,927,785</b><small>PURE 1282 +1201　小 P 81</small></div><img src="off/grade_explus.png" alt="EX+"></div>
 <p class="fine">成绩示例　·　FAR 5　 /　 LOST 7　 /　 MAX RECALL 567</p>
-<div class="actions"><a class="textlink" href="about.html">查看最近成绩</a></div></div></div>
+</div></div>
 </section>
 <div class="feature-story"><section id="best" class="night" data-art="35" data-title="BEST 50">
 <div class="fan" aria-hidden="true"></div>
 <div class="wrap"><div class="copy"><div class="kicker">02　 /　 Best 50</div>
 <h2>五十张谱面，<br><em>你的代表作。</em></h2>
 <p>按单曲潜力值整理最佳成绩。看看哪首歌稳居前十，哪张谱面刚刚入榜。</p>
-<div class="actions"><a class="textlink" href="about.html">查看我的 BEST 50</a></div>
+
 </div></div></section></div>
 <div class="feature-story"><section id="ptt" class="left night" data-art="78" data-title="提分推荐">
 <div class="wrap"><div class="copy"><div class="kicker">03　 /　 Potential</div>
@@ -301,7 +314,7 @@ body.intro #download{--a:#f3e7ef;--b:#f5f1fa}
 <div class="line"><i></i></div>
 <strong>Ringed Genesis　+4,429 分</strong><button class="replay">↻ 重播</button>
 <p class="fine">提分示例 · 本地估算，实际变化以游戏结算为准。</p></div>
-<div class="actions"><a class="textlink" href="about.html">查分后查看推荐</a></div>
+
 </div></div></section></div>
 <section id="history" data-art="38" data-title="成绩轨迹">
 <div class="wrap"><div class="copy"><div class="kicker">04　 /　 History</div>
@@ -355,24 +368,31 @@ body.intro #download{--a:#f3e7ef;--b:#f5f1fa}
 <h2>选好设备，<br><em>带回成绩。</em></h2>
 <p>桌面版自动检测 ADB。运行多个模拟器时，在设备设置里选择本次使用的实例。</p>
 <div class="demo deviceDemo"><img src="off/arcaea_icon.webp" alt="">MuMu<i></i>Windows</div>
-<p class="fine">连接示意 · 也可以直接导入已有 CSV。</p>
+<p class="fine">也可以在客户端内导入已有的 CSV 成绩文件。</p>
 <div class="actions"><a class="textlink" href="#guide">查看使用教程</a></div>
 </div></div></section>
 <section id="download" data-title="下载" data-art="0o">
 <div class="wrap"><div class="copy"><div class="kicker">10　 /　 Windows 10 · 11</div>
-<h2>下一段旅程，<br><em>由你开启。</em></h2>
-<p>桌面客户端支持成绩查询、歌曲概览与设备管理。已有成绩文件也能直接在浏览器查分。</p>
-<div class="actions"><a class="primary" href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/tag/v4.0-preview.48">桌面客户端</a><a class="textlink" href="about.html">导入 CSV</a></div>
+<h2>下载<em>客户端</em></h2>
+<!-- client-downloads -->
+<p class="platform">v4.1.5 · Windows 10 / 11 · x64</p>
+<p>两种安装方式功能相同，任选一种即可。已安装用户可在客户端内检查更新。</p>
+<div class="packages">
+<a class="package" href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/download/v4.0-preview.49/ArcaeaCN_Tool-v4.1.5-Online-x64.exe"><b>在线安装包</b><span>7.20 MiB</span><small>安装时从 GitHub 补齐组件，全新安装还需下载约 321 MiB。</small></a>
+<a class="package" href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/download/v4.0-preview.49/ArcaeaCN_Tool-v4.1.5-Setup-x64.exe"><b>完整安装包</b><span>324.70 MiB</span><small>一次下载，支持离线安装。GitHub 连接不稳定时推荐。</small></a>
+</div>
+<div class="links"><a href="CHANGELOG.html">更新日志</a><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/tag/v4.0-preview.49">GitHub 发布页</a><a href="#guide">使用教程</a></div>
+<!-- /client-downloads -->
 <p class="fine">旧版免安装工具　·　<a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe">GitHub</a>　<a href="https://pan.quark.cn/s/2274f2f6d6cb">夸克</a>　<a href="https://wwbgn.lanzouw.com/b01i61li9g">蓝奏云（3t5r）</a></p>
 </div></div></section>
 <section id="guide" class="left" data-art="14" data-title="教程与常见问题">
 <div class="wrap"><div class="copy"><div class="kicker">11　 /　 Get Started</div>
-<h2>第一次查分</h2>
+<h2>在客户端查分</h2>
 <ol><li>在模拟器中打开游戏，同步自己的成绩。</li><li>启动桌面客户端，选择对应的模拟器。</li><li>点击「提取成绩」，查看最近成绩和 BEST 50。</li></ol>
 <div class="actions"><a class="textlink" href="tutorial.png">图文教程</a><a class="textlink" href="https://www.bilibili.com/video/BV1vGykzgEL1/">视频教程</a></div>
 <h3 style="margin:32px 0 10px">常见问题</h3>
 
-<details><summary>不下载也能使用吗？</summary><p>可以直接查看<a href="songs.html">歌曲概览</a>，或在查分页手动导入已有的成绩文件。从模拟器提取成绩需要 Windows 桌面版。</p></details>
+<details><summary>不下载也能使用吗？</summary><p>网页保留<a href="songs.html">歌曲概览</a>和<a href="CHANGELOG.html">更新日志</a>。查分、导入成绩和生成成绩图请使用 Windows 客户端。</p></details>
 <details><summary>支持哪些模拟器？</summary><p>MuMu 12 支持自动启动。使用雷电、夜神、BlueStacks 或逍遥时，请先手动启动模拟器，再检查 ADB 连接和 Root 权限。</p></details>
 <details><summary>为什么需要 Root 权限？</summary><p>成绩库位于游戏的私有目录，提取工具需要模拟器内的 Root 权限才能读取。请仅在可信的模拟器环境下使用。</p></details>
 <details><summary>能查别人的成绩吗？</summary><p>只能查询已登录账号的成绩或查看自己导入的记录。请勿分享登录凭证 a_t。</p></details>
