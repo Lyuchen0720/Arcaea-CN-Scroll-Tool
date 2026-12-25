@@ -263,6 +263,11 @@ body.intro #download{--a:#f3e7ef;--b:#f5f1fa}
 #download h2{font-size:clamp(36px,4vw,68px)}
 #download .platform{font:600 14px/1.6 Exo,sans-serif;letter-spacing:.06em;color:var(--tint);margin-top:14px}
 #download .copy>p{max-width:34em;margin-top:13px}
+.mirrors{display:flex;flex-wrap:wrap;gap:10px}
+.mirrors a{display:flex;flex:1 1 185px;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:8px 12px;border:1px solid #9979ce75;border-radius:13px;color:var(--ink);background:#ffffff63;font-size:15px;font-weight:600}
+.mirrors small{color:var(--tint);font-size:13px}
+.mirrors a:hover,.mirrors a:focus-visible{border-color:var(--tint);box-shadow:0 5px 15px #573a801a}
+html[data-theme=dark] .mirrors a{background:#372d4b}
 .packages{display:grid;gap:12px;max-width:530px;margin:26px 0 18px}
 .package{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border:1px solid #8464b64d;border-radius:15px;background:#ffffffb8;padding:16px 21px;transition:box-shadow .2s,transform .2s}
 .package:first-child{background:linear-gradient(110deg,#39305d,#634793);color:white;border-color:transparent}
@@ -379,6 +384,10 @@ html[data-theme=dark] .package:not(:first-child){background:#372d4b}
 <p>首次使用请下载完整安装包。已安装用户可在客户端内检查更新。</p>
 <div class="packages">
 <a class="package" href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/download/v4.0-preview.51/ArcaeaCN_Tool-v4.1.7-Setup-x64.exe"><b>完整安装包</b><span>324.70 MiB</span><small>包含全部资源，下载后可离线安装。</small></a>
+<div class="mirrors">
+<a href="https://pan.baidu.com/s/1vMVSOs74l_ubYdBMwUYMfg?pwd=syqe" target="_blank" rel="noopener noreferrer">百度网盘<small>提取码 syqe</small></a>
+<a href="https://yun.139.com/shareweb/#/w/i/2zZhp01pHaLqq" target="_blank" rel="noopener noreferrer">中国移动云盘</a>
+</div>
 </div>
 <div class="links"><a href="CHANGELOG.html">更新日志</a><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/tag/v4.0-preview.51">GitHub 发布页</a><a href="#guide">使用教程</a></div>
 <!-- /client-downloads -->
