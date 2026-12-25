@@ -204,6 +204,10 @@ footer p{margin-top:9px}
 body.intro main{--chapter-line:#64558b35}
 body.intro main section{border-bottom:1px solid var(--chapter-line)}
 body.intro .kicker{letter-spacing:.16em}
+#start .kicker{gap:12px;letter-spacing:.08em;text-transform:none;font-size:14px}
+#start .release{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid #7862bc40;border-radius:99px;background:#f1edffeb;color:#594295;font:600 13px/1.4 Exo,sans-serif;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+#start .release:hover,#start .release:focus-visible{background:#e5dcff;text-decoration:underline}
+@media(max-width:480px){#start .kicker{gap:8px;letter-spacing:0;font-size:13px}#start .release{padding:4px 9px;font-size:12px}}
 body.intro .kicker:before{box-shadow:none;width:5px;height:5px}
 body.intro .orbit{opacity:.12}
 body.intro .orbit:after{display:none}
@@ -294,7 +298,7 @@ html[data-theme=dark] .package:not(:first-child){background:#372d4b}
 <main>
 <div class="opening-story"><section id="start" data-title="介绍" data-art="91">
 <div class="wrap"><div class="copy">
-<div class="kicker">ArcaeaCN_Tool　/　Windows</div>
+<div class="kicker">ArcaeaCN Tool <a class="release" href="CHANGELOG.html" title="查看更新日志">最新版本 v4.2.1</a></div>
 <h1>每一次触碰，<br><em>都值得记录。</em></h1>
 <p>用 Windows 客户端查看国服成绩、追踪 BEST 50，或在这里浏览歌曲与谱面。</p>
 <div class="actions"><a class="primary" href="#download">下载客户端</a><a class="textlink" href="songs.html">歌曲概览</a></div>
