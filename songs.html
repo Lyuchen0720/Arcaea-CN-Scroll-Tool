@@ -2350,7 +2350,7 @@
   }
 
   function build(songs){
-    ALL = songs.map(normSong);
+    ALL = songs.map(normSong).filter(s=>s.id!=='particlearts');
     ALL.forEach(function(s){
       // 曲库仅记录文件时保留预览入口，未知等级排在最后。
       Object.keys(s.files||{}).forEach(function(k){
