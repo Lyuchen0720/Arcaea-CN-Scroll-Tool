@@ -66,6 +66,8 @@ em{font-style:normal;background:linear-gradient(110deg,#5266c4,#9462cb 62%,#d665
 #rail a:before{content:"";width:5px;height:5px;background:#a39bbb88;rotate:45deg;transition:.3s}
 #rail a[aria-current]:before{background:#af7bde;scale:1.35;outline:1px solid #b383d9;outline-offset:3px}
 #rail a:hover:after,#rail a:focus-visible:after{position:absolute;right:28px;content:attr(aria-label);background:#232138;color:white;white-space:nowrap;font-size:12px;padding:4px 10px;border-radius:5px}
+/* Project each note from the lane vanishing point to its own hit position. */
+#chart .notes{transform-box:view-box;transform-origin:240px -130px;transform:scale(var(--rest))}
 .demo{position:relative;margin-top:32px}
 #recent{--a:#d6f2ff;--b:#eeeaff;--bg:url(off/sec/results_bg.png);--size:121%;--cy:55%}
 .result{display:grid;grid-template-columns:26% 1fr 14%;gap:5%;align-items:center;max-width:480px;border-block:1px solid #9586ad55;padding:20px 0}
@@ -189,10 +191,9 @@ footer p{margin-top:9px}
  .active .path img:last-child{animation-delay:.95s}
  .active .graph path{stroke-dasharray:1;animation:draw 1.8s .42s ease-out backwards}
  .active .deviceDemo i:after{animation:send 2.2s ease-in-out 2}
- .active .notes{animation:notes 2s linear 2}
- .active .notes:nth-of-type(2){animation-delay:-1s}
+ .active .notes{animation:notes 2s cubic-bezier(.35,0,.75,.45) var(--delay) 2}
  details[open] p{animation:rise .4s}
- @keyframes notes{from{transform:translateY(-90px)}to{transform:translateY(160px)}}
+ @keyframes notes{0%{transform:scale(.409);opacity:0}10%{opacity:1}96%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
  @keyframes send{from{left:0;opacity:0}50%{opacity:1}to{left:100%;opacity:0}}
  @keyframes draw{from{stroke-dashoffset:1}}
  @keyframes focusIn{from{scale:1.07;opacity:0}to{scale:1;opacity:1}}
@@ -288,7 +289,7 @@ html.immersive body header{backdrop-filter:none}
 <main>
 <div class="opening-story"><section id="start" data-title="介绍" data-art="91">
 <div class="wrap"><div class="copy">
-<div class="kicker">ArcaeaCN Tool <a class="release" href="CHANGELOG.html" title="查看更新日志">最新版本 v4.2.9</a></div>
+<div class="kicker">ArcaeaCN Tool <a class="release" href="CHANGELOG.html" title="查看更新日志">最新版本 v4.3.1</a></div>
 <h1>每一次触碰，<br><em>都值得记录。</em></h1>
 <p>用 Windows 客户端查看国服成绩、追踪 BEST 50，或在这里浏览歌曲与谱面。</p>
 <div class="actions"><a class="primary" href="#download">下载客户端</a><a class="textlink" href="songs.html">歌曲概览</a></div>
@@ -354,9 +355,12 @@ html.immersive body header{backdrop-filter:none}
 <defs><linearGradient id="lane" x2="0" y2="1"><stop stop-color="#7365aa" stop-opacity="0"/><stop offset="1" stop-color="#7365aa" stop-opacity=".55"/></linearGradient></defs>
 <path fill="url(#lane)" stroke="#b994eb70" d="M146 4H334L470 198H10Z"/>
 <path d="M240 4V198M193 4L125 198M287 4L355 198" stroke="#fff4"/>
-<g class="notes" fill="#dfd4ff"><rect x="130" y="75" width="56" height="7"/><rect x="287" y="46" width="50" height="7"/></g>
-<g class="notes" fill="#bdaaff"><rect x="241" y="12" width="43" height="6"/></g>
-<g fill="none" stroke-width="12"><path stroke="#61d9ff" d="M65 187C90 55 344 123 281 6"/><path stroke="#ff619d" d="M411 187C348 96 140 85 197 6"/></g>
+<g fill="#dfd4ff">
+<rect class="notes" style="--delay:-1.2s;--rest:.65" x="24" y="191" width="87" height="7"/>
+<rect class="notes" style="--delay:-.85s;--rest:.55" x="369" y="191" width="87" height="7"/>
+<rect class="notes" style="--delay:-1.65s;--rest:.87" x="254" y="191" width="87" height="7" fill="#bdaaff"/>
+</g>
+<g fill="none" stroke-width="12"><path stroke="#61d9ff" d="M67.5 198Q67.5 192 68.5 187C90 55 344 123 281 6"/><path stroke="#ff619d" d="M412.5 198Q412.5 193 408 187C348 96 140 85 197 6"/></g>
 <path d="M10 198H470" stroke="white" stroke-width="3"/></svg>
 <div class="actions"><a class="textlink" href="songs.html">选择歌曲查看谱面</a><span class="cap">谱面示意</span></div>
 </div></div></section></div>
@@ -380,10 +384,12 @@ html.immersive body header{backdrop-filter:none}
 <div class="wrap"><div class="copy"><div class="kicker">10　 /　 Windows 10 · 11</div>
 <h2>下载<em>客户端</em></h2>
 <!-- client-downloads -->
-<p class="platform">v4.2.9 · Windows 10 / 11 · x64</p>
-<p>首次使用请下载完整安装包。已安装用户可在客户端内检查更新。</p>
+<p class="platform">v4.3.1 · Windows 10 / 11 · x64</p>
+<p>两个版本均可离线安装。安装后可在「设置 → 存储管理」中切换，保留成绩和个人设置。</p>
 <div class="packages">
-<a class="package" href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/download/v4.0-preview.64/ArcaeaCN_Tool-v4.2.9-Setup-x64.exe"><b>完整安装包</b><span>360.81 MiB</span><small>包含全部资源，下载后可离线安装。</small></a>
+<a class="package" href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.3.1-Lite-x64.exe?v=4.3.1"><b>下载轻量版</b><span>89.56 MiB</span><small>查询成绩、查看历史记录、导出 BEST 50 成绩图，保留全部曲绘。</small></a>
+<a class="package" href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.3.1-Full-x64.exe?v=4.3.1"><b>下载完整版</b><span>360.83 MiB</span><small>包含轻量版全部功能，另含 2D / 3D 谱面预览、世界地图与搭档资料。</small></a>
+<details><summary style="cursor:pointer">如何离线切换到完整版？</summary><p>下载<a href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.3.1-Expansion.zip"> v4.3.1 离线扩展包（271.16 MiB）</a>，保留原文件名，放到客户端安装目录，无需解压。打开「设置 → 存储管理」，选择「切换到完整版」。</p></details>
 <div class="mirrors">
 <a href="https://pan.baidu.com/s/1vMVSOs74l_ubYdBMwUYMfg?pwd=syqe" target="_blank" rel="noopener noreferrer">百度网盘<small>提取码 syqe</small></a>
 <a href="https://yun.139.com/shareweb/#/w/i/2zZhp01pHaLqq" target="_blank" rel="noopener noreferrer">中国移动云盘</a>
@@ -394,7 +400,7 @@ html.immersive body header{backdrop-filter:none}
 <button type="button" id="copyGroup" aria-live="polite">复制群号</button>
 </div>
 </div>
-<div class="links"><a href="CHANGELOG.html">更新日志</a><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/tag/v4.0-preview.64">GitHub 发布页</a><a href="#guide">使用教程</a></div>
+<div class="links"><a href="CHANGELOG.html">更新日志</a><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases">GitHub 历史版本</a><a href="#guide">使用教程</a></div>
 <!-- /client-downloads -->
 <p class="fine">旧版免安装工具　·　<a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe">GitHub</a>　<a href="https://wwbgn.lanzouw.com/b01i61li9g">蓝奏云（3t5r）</a></p>
 </div></div></section>
