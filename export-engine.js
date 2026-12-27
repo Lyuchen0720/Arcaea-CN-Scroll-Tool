@@ -1,8 +1,12 @@
 // 共用计算放在现有热更新脚本中，离线使用无需额外请求。
 var ArcPTT = (function(){
-  // ArcHelper 7.3.1, Aziteee/ArcHelper app/src/main/assets/arc_charts.json
-  // blob 17b4dfdaa25f3f9341fe5f20b6be8c8f063380e6。国际服参考值，非国服实测。
+  // https://wiki.arcaea.cn/定数详表 oldid=95355
   const reference = {
+    "bittertimes": {"PST":3.5,"FTR":8.3,"ETR":9.7,"PRS":6},
+    "dancingmoon": {"PST":3.5,"FTR":8.4,"ETR":9.2,"PRS":6},
+    "macchitodoncho": {"PRS":7.8,"FTR":9.1,"ETR":10.5,"PST":4},
+    "everything": {"PST":4.5,"FTR":8.9,"ETR":10.2,"PRS":7},
+    "raiden": {"PST":4.5,"PRS":7.8,"FTR":9.6,"ETR":10.4},
     "sayonarahatsukoi": {"PST":1.5,"PRS":4.5,"FTR":7,"ETR":8.5},
     "lostcivilization": {"PST":4,"PRS":7,"FTR":9.2,"BYD":9.8},
     "goodtek": {"PST":4,"PRS":6.5,"FTR":9.3,"BYD":9.8},
@@ -130,7 +134,6 @@ var ArcPTT = (function(){
     "ikazuchi": {"PST":3.5,"PRS":7.5,"FTR":10.3},
     "worldvanquisher": {"PST":2.5,"PRS":5.5,"FTR":10.7},
     "dreadnought": {"PST":4,"PRS":7,"FTR":9.7},
-    "particlearts": {},
     "vindication": {"PST":4,"PRS":6.5,"FTR":9.6},
     "heavensdoor": {"PST":4.5,"PRS":7.5,"FTR":9.9,"BYD":10.8},
     "ringedgenesis": {"PST":5.5,"PRS":8.4,"FTR":10.8},
@@ -573,20 +576,13 @@ var ArcPTT = (function(){
     "hascome": {"PST":4,"PRS":7.5,"FTR":9.2,"ETR":10.1},
     "opspectheme": {"PST":4,"PRS":7,"FTR":9.6,"ETR":10.8},
     "somniomancer": {"PST":5,"PRS":8.2,"FTR":9.9,"ETR":10.9},
-    "bittertimes": {"PST":3,"PRS":6,"FTR":8,"ETR":9.4},
-    "dancingmoon": {"PST":3,"PRS":6,"FTR":8,"ETR":9},
-    "macchitodoncho": {"PST":4,"PRS":7,"FTR":9,"ETR":10},
-    "everything": {"PST":4,"PRS":7,"FTR":8,"ETR":10},
-    "raiden": {"PST":4,"PRS":7,"FTR":9,"ETR":10}
   };
-  // 仅填入已独立核实的国服定数，按歌曲 ID 和难度缩写索引。
-  const verified = {};
   const names = ['Past','Present','Future','Beyond','Eternal'];
   const tags = ['PST','PRS','FTR','BYD','ETR'];
   function chart(id, diff, fallback){
     const key = String(diff).trim().toUpperCase();
     let i = tags.findIndex((t,j)=>key===t || key===String(j) || key===names[j].toUpperCase());
-    const local = verified[id] || {}, ref = reference[id] || {};
+    const local = {}, ref = reference[id] || {};
     // 国服把 INS 谱面放在难度 3。保留原始签名字段，定数优先匹配真实 BYD。
     const hasIns=local.INS || ref.INS;
     if(hasIns && key==='INS') i=3;
@@ -597,9 +593,7 @@ var ArcPTT = (function(){
     const label=lookup==='INS'?'INS':names[i] || diff;
     if(local[lookup]) return {diff:label, cc:local[lookup], source:'cn'};
     if(ref[lookup]) return {diff:label, cc:ref[lookup], source:'reference'};
-    const n=parseFloat(fallback);
-    if(!Number.isFinite(n) || n<=0) return {diff:label, cc:0, source:'missing'};
-    return {diff:label, cc:Number.isInteger(n)?n+0.4:n, source:'fallback'};
+    return {diff:label, cc:0, source:'missing'};
   }
   // 国服 songlist 的 jacketOverride 与难度专属标题。保留歌曲 ID 供签名和定数查询。
   const bydCovers = new Set(["lostcivilization", "goodtek", "fairytale", "shadesoflight", "vexaria", "qualia", "pragmatism", "lumia", "dement", "infinityheaven", "partyvinyl", "kanagawa", "ignotus", "moonheart", "trappola", "axiumcrisis", "redandblue", "singularity", "nexttoyou", "bethere", "cyberneciacatharsis", "inkarusi", "bookmaker", "dropdead", "nhelv", "purgatorium", "libertas", "antithese", "viciousheroism", "heavensdoor", "freefall", "heavenlycaress", "laqryma", "einherjar", "oblivia", "tempestissimo", "purpleverse", "eccentrictale", "kyogenkigo", "smallcloud", "last", "saintorsinner"]);
