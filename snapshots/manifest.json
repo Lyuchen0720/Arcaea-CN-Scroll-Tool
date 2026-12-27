@@ -1051,5 +1051,50 @@
     "source": "adjacent identical templates",
     "sha256": "d85c3fe9987fa9b6bc61b92997b7091328a3883ebbf2c92cc1dd9195adec90c8",
     "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v2.9.13": {
+    "source": "85fe1210c4bb029f93591e361b71cd1de84e6bf2",
+    "sha256": "dcbedadc65fdc789b1182e162a881994d0cfaec8ebff939e97ebe2ebc94b03fa",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.12": {
+    "source": "f4242bc369b944aa5116bfcb160d6cac359fb7fe",
+    "sha256": "11ff819ed7014b64811fe4124b02bfd60faac4b6aa11a59780ce88caaf026e87",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.11": {
+    "source": "776cd8c2e0838cbec08e102ee2455b5510ed5600",
+    "sha256": "7e389dc6a5dad0314f22d0d34f83d117fd600a49ca11f4c55b2d5dac0515df0a",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v3.2.0": {
+    "source": "509905c6a1202f4fd1fccb1d087856f12e63b93c",
+    "sha256": "ce9226a0abee1e483c7a08d5aa6652d8a6c5febf3d2e29d75253204f732c7e33",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v2.9.10": {
+    "source": "39006badc7cf19217fee087f9ba70bb1a3618380",
+    "sha256": "45beee96878a1d772c76962c9127a82e72e8dc9d1ed98d915a2e8830fc6d3104",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.9": {
+    "source": "57795fe7150bc203223cfea3f4f74aef1b462684",
+    "sha256": "66ae37e4cf98976647d6f3f10e1a5fb3f1b5b95bf78cd2076cda90603bee347d",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.8": {
+    "source": "8001f90959d63fcaba2ae9b9a053145cef1cfe1b",
+    "sha256": "c1b7b22d5cc4aec74fed33e508ff8cbf21a97f7451fbb48692fa7cd78e110574",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.7": {
+    "source": "7f9fe8085014ba79faaed1596a9ea7fd73f9de8d",
+    "sha256": "204ed6e69f29c7244414cd86b9798e1410523088fca9255413723e9f3e6e62ab",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.6": {
+    "source": "343cfe40b34045d4a4ee1c6d7aa3a6d129215601",
+    "sha256": "df2a7d5d6a62a5e621d6ac3d471922958108d4fda4086dc7a17199f65f74aaf7",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
   }
 }
