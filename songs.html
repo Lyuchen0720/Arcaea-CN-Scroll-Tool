@@ -307,6 +307,10 @@ html, html body, html body * {
   -webkit-user-select: none !important;
   user-select: none !important;
 }
+/* Suppress native image drag ghosts without intercepting pointer gestures. */
+html body img, html body a:has(img) {
+  -webkit-user-drag: none !important;
+}
 html body :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
 html body [contenteditable]:not([contenteditable="false"]) * {
   -webkit-user-select: text !important;

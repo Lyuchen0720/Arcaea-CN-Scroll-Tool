@@ -151,6 +151,10 @@ html, html body, html body * {
   -webkit-user-select: none !important;
   user-select: none !important;
 }
+/* Suppress native image drag ghosts without intercepting pointer gestures. */
+html body img, html body a:has(img) {
+  -webkit-user-drag: none !important;
+}
 html body :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
 html body [contenteditable]:not([contenteditable="false"]) * {
   -webkit-user-select: text !important;
@@ -890,6 +894,16 @@ var CLIENT_LOG = [
       "安装时可选择纯净版、标准版、完整版或自定义资源，支持在存储管理中调整。",
       "新增启动时关闭背景音乐选项，更新日志改为固定立绘，减少页面文字误选。"
     ]
+  },
+  {
+    "tag": "v4.3.4",
+    "title": "ArcaeaCN_Tool v4.3.4",
+    "at": "2026-12-27",
+    "lines": [
+      "优化歌曲概览的难度选择栏，按游戏徽章调整配色。选中难度后可打开 2D 看谱或 3D 预览。",
+      "曲绘背后的轨迹轻微浮动，支持减少动态效果。修复拖动图片时出现半透明残影的问题。",
+      "更新日志支持按版本查看历史界面快照。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -954,6 +968,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.3.4": "54b2dd4507dcd7fad4eb9897925f85e773429634e446a6f1fb0239319564aa3e.webp",
   "v1.0.0": "d353905deba7195aa5621da1900eb0c495d1d1342ed2555ca0e73f00a8e1c5ac.webp",
   "v1.1.0": "5d69fa98856081a854e2dc3fb339e075554b8860ea55a995f2e4d6728222fd03.webp",
   "v1.2.0": "7b858ebf9e56c3d164ab59a7dadbdc9c9a6ba14080cd17b5c894e8a730674991.webp",
