@@ -120,30 +120,33 @@ html body .pagehead>.hex{height:66px;width:235px}
 .tgBtn:hover+.tgTip{opacity:1}
 .latest{padding-right:29%}
 .latest .crystal{opacity:.26}
-.gallery{position:absolute;right:0;top:0;width:29%;height:100%;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
-.gallery:active{cursor:grabbing}
+.gallery{position:absolute;right:0;top:0;width:29%;height:100%;pointer-events:none}
 .gallery img{position:absolute;width:100%;height:min(100%,300px);top:0;right:0;object-fit:contain;object-position:center top;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 12%)}
-.gallery .pager{position:absolute;bottom:10px;right:16px;display:flex;align-items:center;background:var(--glass);color:var(--purple);border-radius:24px;box-shadow:0 2px 10px var(--shade);font-size:11px;font-variant-numeric:tabular-nums}
-.pager button{width:32px;height:30px;line-height:1;font-size:19px;border-radius:50%}
-.pager button:hover{background:var(--wash)}
 @media(max-width:1050px){
  .latest{padding-right:18px}
  .gallery{width:32%;height:146px}
  .latest .headrow{display:block;width:68%;min-height:104px}
  .latest .meta{flex-wrap:wrap;gap:4px 8px}
- .gallery .pager{bottom:0;right:8px}
 }
 @media(max-width:540px){
  .gallery{height:140px;width:39%}
  .latest .headrow{width:62%;min-height:114px}
  .latest .topic{font-size:15px}
  .latest .eyebrow{font-size:9px}
- .gallery .pager{right:5px}
- .pager button{width:28px}
 }
 </style>
 <link rel="stylesheet" href="off/arc-theme.css">
-</head>
+<style>/* Keep text editing available while preventing page-wide selection. */
+html, html body, html body * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+html body :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
+html body [contenteditable]:not([contenteditable="false"]) * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+</style></head>
 <body>
 <div class="pagehead">
   
@@ -864,6 +867,15 @@ var CLIENT_LOG = [
       "优化灵动岛展开、收起与切歌动画，适配深浅色主题，改善思源黑体和图标在 1080p 下的清晰度。",
       "根据 Arcaea 中文维基核对全曲定数，修正 Match to Doncho 等 5 首曲目的 16 张谱面定数及相关潜力计算。"
     ]
+  },
+  {
+    "tag": "v4.3.3",
+    "title": "ArcaeaCN_Tool v4.3.3",
+    "at": "2026-12-27",
+    "lines": [
+      "安装时可选择纯净版、标准版、完整版或自定义资源，支持在存储管理中调整。",
+      "新增启动时关闭背景音乐选项，更新日志改为固定立绘，减少页面文字误选。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -938,48 +950,6 @@ function notes(v){
     return '<div class="note">'+(label?'<em class="'+label[0]+'">'+label[1]+'</em>':'')+'<span>'+fmt(line)+'</span></div>';
   }).join('');
 }
-const artIds=['91','24','35','78','38','5','82','1u','10u','102u','0o','14'];
-let artIndex=0;
-function setupGallery(el){
-  if(!el)return;
-  el.innerHTML='<img alt="角色立绘" draggable="false"><div class="pager"><button aria-label="上一张立绘">‹</button><span aria-live="polite"></span><button aria-label="下一张立绘">›</button></div>';
-  const img=el.querySelector('img'),counter=el.querySelector('span');
-  const [prev,next]=el.querySelectorAll('button');
-  function step(delta){
-    artIndex=(artIndex+delta+artIds.length)%artIds.length;
-    img.src='off/chars/'+artIds[artIndex]+'.webp';
-    counter.textContent=(artIndex+1)+' / '+artIds.length;
-  }
-  img.onload=()=>{
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      img.animate([{opacity:.25,transform:'translateX(8px)'},{opacity:1,transform:'none'}],{duration:180});
-  };
-  prev.onclick=()=>step(-1);
-  next.onclick=()=>step(1);
-  el.onkeydown=e=>{
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
-  };
-  let start=null,lastWheel=-Infinity;
-  el.onpointerdown=e=>{
-    if(e.button||!e.isPrimary||e.target.closest('.pager'))return;
-    el.setPointerCapture(e.pointerId);start=e.clientX;
-  };
-  el.onpointerup=e=>{
-    if(start!==null&&el.hasPointerCapture(e.pointerId)&&Math.abs(e.clientX-start)>28)step(e.clientX<start?1:-1);
-    start=null;
-  };
-  el.onpointercancel=()=>start=null;
-  el.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.metaKey)return;
-    const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-    if(!delta)return;
-    e.preventDefault();
-    const now=performance.now();
-    if(now-lastWheel>300)step(Math.sign(delta));
-    lastWheel=now;
-  },{passive:false});
-  step(0);
-}
 function render(){
   const q=curQ.trim(), list=$('#list');
   let html='',shown=0;
@@ -989,7 +959,7 @@ function render(){
       if(!matchVer(v,q)&&!subject(v).toLowerCase().includes(q.toLowerCase()))return;
       const date='<time>'+esc(v.at)+'</time>', title=esc(subject(v));
       if(v===latest){
-        html+='<article class="ver latest" data-series="'+esc(g.g)+'">'+crystal+'<div class="gallery" role="group" aria-label="角色立绘，可滑动或使用滚轮切换"></div>'+
+        html+='<article class="ver latest" data-series="'+esc(g.g)+'">'+crystal+'<div class="gallery" aria-hidden="true"><img src="off/chars/91.webp" alt="" draggable="false"></div>'+
           '<div class="eyebrow">LATEST RELEASE</div><div class="headrow"><b class="number" id="sNew">'+esc(v.tag)+'</b><div><div class="meta">'+date+
           (window.chrome?.webview?'<span>当前使用版本</span>':'')+'</div><div class="topic">'+title+'</div></div></div>'+notes(v)+'</article>';
       }else{
@@ -1000,7 +970,6 @@ function render(){
     });
   });
   list.innerHTML=html||'<div class="empty">没有匹配的版本。<button type="button" id="reset">清除筛选</button></div>';
-  setupGallery($('.gallery'));
   if(!shown)$('#reset').onclick=()=>{curQ=$('#q').value='';filter('all');$('#q').focus()};
   list.classList.remove('reveal');
   void list.offsetWidth;

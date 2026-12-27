@@ -1,0 +1,1055 @@
+{
+  "v1.0.0": {
+    "source": "2a1f53a5fbfbcf4e5b09eeef66823f272ee075a8",
+    "sha256": "861e0c0ca675c5e18ff02bf45a53af62896784930e0f7a9f3b744910d3d9e97b",
+    "file": "d353905deba7195aa5621da1900eb0c495d1d1342ed2555ca0e73f00a8e1c5ac.webp"
+  },
+  "v1.1.0": {
+    "source": "b32503f899ff8032d8f9f082758d8d7d858b9bec",
+    "sha256": "03e5cb582e8461d9aac2ae9ebc6e6ae0c8b9dde14f83354ab89b9d7ddae4f6ea",
+    "file": "5d69fa98856081a854e2dc3fb339e075554b8860ea55a995f2e4d6728222fd03.webp"
+  },
+  "v1.2.0": {
+    "source": "628508fdf43b988631263d42a62b352c966b83ea",
+    "sha256": "241fe5853268e352493c0e01b45c069e33bf6bcc794ca06970a7ee7fb4697422",
+    "file": "7b858ebf9e56c3d164ab59a7dadbdc9c9a6ba14080cd17b5c894e8a730674991.webp"
+  },
+  "v1.4.0": {
+    "source": "b7ed3cce307e8de448672fa2c40a6fbf05b44934",
+    "sha256": "628eb46262f34c51479d3d081645102db8f96ee2990d7b09d1a4f6ed497cd73e",
+    "file": "c1657b6f1086fc4f8dff75d44278657876cc4ae3bfe5db0d2a34d36e76f3de97.webp"
+  },
+  "v1.5.0": {
+    "source": "f377fe75f1a4963f67c84d60f93fc2978f1b68df",
+    "sha256": "3402f58fe5e6143924c5a5303f15105d19fc9c8a6b72860fc6a2b72ad1815509",
+    "file": "1f0869467854ee199b0ebf017b869b3985d4bf9c721a31a24b0ed5a153fd6ff7.webp"
+  },
+  "v1.6.3": {
+    "source": "98cda11b9a633af929a41e38603150473b057af5",
+    "sha256": "7d38fabb04d35b8c27263ebe209997cb99cc0118c2f6fbf415ae3008579515d4",
+    "file": "c049f39f57a1557b299d819c974879c801b10b4694d00655e340c7a01a991140.webp"
+  },
+  "v1.6.2": {
+    "source": "44c1833774cec03bdd1aa5827a825323f0fcb1ca",
+    "sha256": "f5183854d6e4a3e85bc8f6264104a7b3a4c475eedbe69756f801f5330e41cb1c",
+    "file": "5a3c3f8e706d817b1731af691795a14567c7a8fdb4cbdc388e0f71d14e4384d5.webp"
+  },
+  "v1.6.1": {
+    "source": "b60f0b0891eaad29535e3d5be21f9c4eee13b927",
+    "sha256": "f3e2177a343850da6a6a43ff30dffac376766724ec21c97f05f84ccb45fe2ef7",
+    "file": "a254e2da857f6e3f5b1d4eede0c3ee74a7774f2fd691b49ab285d7d98b809b0f.webp"
+  },
+  "v1.6.0": {
+    "source": "7ad65c4337ddce66bfaaaf670f2c9b9e3b0406f3",
+    "sha256": "5d31a13a5d6c460a13683b9be1244c82b734f21e9f01af65bbabf493636995f1",
+    "file": "e4ea5dbaa59ab0a91ddf9c4b5b9f0b3d9165bbb63640b80068b80acabe907756.webp"
+  },
+  "v1.7.1": {
+    "source": "60ad893dc64b77ee46b7e4fd27beadd7857d254f",
+    "sha256": "67417dc996fda1732ce2571a1efe3e5bc815b30a3fef3e182c0b210704632f65",
+    "file": "1bccd5572536a0ba2fa772267e796c625b5e91f0202a98de4cfa5b464c9401f2.webp"
+  },
+  "v1.7.0": {
+    "source": "511aeed76a510153e20deb76a9266031abbd67cc",
+    "sha256": "82189b9848bc9d3708d498ae15b9cc986c9ea7535c159c026747d2d6244be880",
+    "file": "9ff1c9367933da21050f1a12df68ce6ffbf2cceae3d18d9d26d81f6a89677456.webp"
+  },
+  "v1.8.0": {
+    "source": "9fa7941c8aa23334e9f0c3786f7bfb0a647edf3e",
+    "sha256": "b2f38ae3e4f997c9a9e0203342c5ec44f483ae89504c941452e6745aea4ae5f9",
+    "file": "b25eb961b1b21e2042b85454691ab22b7582410d14dfd4e89fcc871dce9e6758.webp"
+  },
+  "v2.0.0": {
+    "source": "09d8f425636097551b6d4ecf8f0ad3831fafcb22",
+    "sha256": "09bdfdd9cd0c08cee378d9e2fbb8c1a92c4101f229432580bb01b980df5684d5",
+    "file": "e4ef2b4ae7d4515b280c4c059d4d6015ef960cabaeb8df020b97bc0e14509f7f.webp"
+  },
+  "v2.1.1": {
+    "source": "22d64cf7d3b00b652267d418c470011b6c5cc4e3",
+    "sha256": "1f803a5b4b4ca5fa8aba5792ee57624931897583122cef5da0e8035d7791f16a",
+    "file": "6086749e2c75c799ade04ccf5a824ac5f6b7505119029f1c3ec81692f906523c.webp"
+  },
+  "v2.1.0": {
+    "source": "f42e35ae6e0a716b383d2b7d1a2a9b7c2c4ae5dd",
+    "sha256": "3ffad5fc0a2bf5cb760ac392d147a598979b48aa0debd34a1877ded96f97d593",
+    "file": "04a3c051db973185a3ddee21d301710119482a0e50d5fb36d0b9afb1f52fc787.webp"
+  },
+  "v2.2.9": {
+    "source": "b451818ac82ffca8e3656c99075f60f1cdabe7dc",
+    "sha256": "e8b41dacfacb005fcd8888ec26b5b31bb83808ddbf4dc0d76bbd213b2076a7ec",
+    "file": "6bd5c7af89a149a156bc78cf6df0f89f0bf28585744590b82b0a9cd0f3ccd8f4.webp"
+  },
+  "v2.2.8": {
+    "source": "470a40db3208b8a81c7c1fff94b298132eb2f73b",
+    "sha256": "e231276c0e404e59bf8d9b21be15a2350427c0fccdbf1f339c794627f69b866b",
+    "file": "9fde24d8b6b192af122b42859f471f4c50438c5ef6783943ee06ebba561b6f87.webp"
+  },
+  "v2.2.7": {
+    "source": "4b30cdfd7e2676a2e30b6988b27df71f75535154",
+    "sha256": "3bae059b6069912b6dd0415be495a308c544272c1de75938afd1600b87ac32c4",
+    "file": "0976834a6bb1dec5dec191e131fdab2a1a55643284ea5f351dfcb9e9bcfa7f90.webp"
+  },
+  "v2.2.6": {
+    "source": "d7ed66b132fd03cf96796774208d2936d17cfec6",
+    "sha256": "270fa4c3721e543a22ba0e8692e29a22b14bc845e996f73358a836b41883961d",
+    "file": "c65f105f5877374d53a96f81c909157e0d009c303a2deb32f1f3b06f6137fc28.webp"
+  },
+  "v2.2.5": {
+    "source": "cffbee61c1ae390ada408b1832d0a780d0c67096",
+    "sha256": "8d4e3f01c20d11dd2c9e4e3fad5f411d255677e6bbac9255215e81d151f51c42",
+    "file": "358358de3839bfce93500f4b761580ded8224cea8be26d7bd90724b43ca3faca.webp"
+  },
+  "v2.2.4": {
+    "source": "84dc6bb13f1ad02f89e1740441f1b08c2b8886f7",
+    "sha256": "e94b19dba0e3586c1dba7f85b06f9e104cc9384f22dd11fb3f4e6af39dc303c1",
+    "file": "230e7da04f725ec65847029384ab141bfcfdaea4c2be238951f921773768809a.webp"
+  },
+  "v2.2.3": {
+    "source": "4e3357c861e91cf05dfde500203d06ad1da96a9e",
+    "sha256": "3c7f7c79b74102747aabdb61af399c43fce84fd2505c6851cdf6fe1baafde046",
+    "file": "1e472425ad61a571f48e80954582e33a20dc451d9c7ea0088652e9d8540c51d3.webp"
+  },
+  "v2.2.2": {
+    "source": "0d2f5b87148a39a08a7f6c72ab05124ed3c0f235",
+    "sha256": "09e363ffcd27a510e9f5525dd3954d17179597d31c49680127c1f900d3b7118f",
+    "file": "9a291568f2e5b8501d2e21b6d2230c0bfc2c6df41f9201db89c62d9178806763.webp"
+  },
+  "v2.2.1": {
+    "source": "f40555e00a5211356bce9f0a06644f2f5bd9d138",
+    "sha256": "6711f6fe5bd069105a489d80ee0e3d73e56d2bba60b7ecd9b028cb72096cb212",
+    "file": "1b9f12eeb8d5dec0da020bf55ac9bb17c08c613288082c28f88f0ab72109f535.webp"
+  },
+  "v2.2.0": {
+    "source": "2f25438bbc8a06e4e33bd9c6030eca1fcb163d5c",
+    "sha256": "261614d7bcb66bb3442b5a644fae107ccef2238c9895d1fa6fbad108567738b5",
+    "file": "47bf28d1f8d7d04dfed975d6a89ccec896ee824a7e8410d69dac8e1986e489ac.webp"
+  },
+  "v2.3.9": {
+    "source": "165d9102223205d753e97feaa43143207e330490",
+    "sha256": "db7e368f00b41a6d6f0868b15882e373258606b80f5cee60c39231b0556a838c",
+    "file": "93212d9fb1ca38e167325206e85ece1852b64a98402a1ec43b59cd98d4e421ab.webp"
+  },
+  "v2.3.8": {
+    "source": "a16c66c69f9b94d4fb348b7abc321b799723eaf0",
+    "sha256": "8f623572edc2406364c7f72110ebee5fd9d6a5805fdcac154b9460550aac0ed1",
+    "file": "d5930bdb2b2e9cd8308902ff97faeff970213d49c0f5ae0c46adbade3b5ea19e.webp"
+  },
+  "v2.3.7": {
+    "source": "6eed66a6d33ef90f0c8f0016b08bad910457a6a0",
+    "sha256": "b030017fc1be8e02b16b6a54c13c9167ae097b1a3c7a33d23474e97a0edbd121",
+    "file": "52e53fd5803753e5adcb4cd926781f2902bdb1590a21f2b9367e04f88bf45617.webp"
+  },
+  "v2.3.6": {
+    "source": "c3526449c61d67cde4b0da8e7cc11e0651d8617b",
+    "sha256": "9032c04f92d4559ac1acb7108aee47747dd5bd57e3b162a8528aefb55c94f44b",
+    "file": "fbfced72ee7d548d4efcc92cde27790fc99f17d308d3612cc3c89ec3086411f6.webp"
+  },
+  "v2.3.4": {
+    "source": "abdfd1743f06f593a0dc6098ec70f92adabd7fe1",
+    "sha256": "0299cf7a17fc53da7203fed699eb7ebae6db7cfb893a29c2111993cfad7a4cbc",
+    "file": "69b4eb778186a33fc8fb9b48139911adaefd7779a786d5c7bb11b7051d19fe53.webp"
+  },
+  "v2.3.5": {
+    "source": "c8affe11ae8fdef3bc47d08d368693bc454762c6",
+    "sha256": "13614e8960388259b4e9c4473f9f809ccae1595c3bae7ff5e0650bbb4c913804",
+    "file": "66a4a1acd6d1132bc11d6c4a5a9ba161c8a53e9cb563cbe4aa29dbca01be3e47.webp"
+  },
+  "v2.3.3": {
+    "source": "b4c1d889d9957074d7d976191efa2af02b37d4ce",
+    "sha256": "ce3cf582284d5039f4e10f3cf57d4e21d932867575454d5593ad203197733853",
+    "file": "7466a135ae81e05d4b513279c6354f36d263b27eb6d70e3ad22806e09911fde5.webp"
+  },
+  "v2.3.2": {
+    "source": "0bb57dd781ead3ba7ce02f21280ab8fd11080bd8",
+    "sha256": "367afef42d5c782b300624df38f823de9b2231e31490eecb687a65a54fab4dac",
+    "file": "a0d71517d60ee146b63e70ed01adcaa446c67cd1c9c40ad76f049159a56f0993.webp"
+  },
+  "v2.3.1": {
+    "source": "0fffc464222fae4a3822fc7ab4c91de975b15fb7",
+    "sha256": "92424736d24a22707a0d23f6c6eaad6f482817af53f6c151014505d568afb5b1",
+    "file": "7026285db395bc1fc2eab67b026b6301a4ba402fff03c4d04187d40710aacdf9.webp"
+  },
+  "v2.3.0": {
+    "source": "989e93da50af5cbfe458655dc15a3097f1232f69",
+    "sha256": "4eaf16d9904c81fa5d382ba5415f4a52386e0112a7fa974473871e890ee1d50b",
+    "file": "cef7efb16c02bb1f747def1ee06d7790a64822c1957c6dd6811108edd64bb504.webp"
+  },
+  "v2.4.9": {
+    "source": "1937845914642551ee32af848584044fbbf984f4",
+    "sha256": "21889b0129a7e039f406fc016c123f3927cf6a88e61cfa980f4da893a56aab73",
+    "file": "83fafbfd4aa38762c20808e60e3674414a7bc9e9498bd300f4872afd70c6c814.webp"
+  },
+  "v2.4.8": {
+    "source": "cca121e607707279cd6c2e97467c80aba9ba811e",
+    "sha256": "2f103acbcd897173451dbe613e042bc102e12c415732a1b801e17cb208016c88",
+    "file": "a5a98f71498ce507328a5eedd203c7f1317d894303965a94363434c96e26f8e6.webp"
+  },
+  "v2.4.7": {
+    "source": "239ad0084632a2c60e4c48fc2ad17d0e7f01a2d2",
+    "sha256": "44b9572c3c02bc3c9eb63e077bda4cf44170e2c191413e4816f3584bf063a6e5",
+    "file": "79bdc8f31157806415f78d1830b58c273f19516e81b1bc470bc644b28189e554.webp"
+  },
+  "v2.4.6": {
+    "source": "6f390167e1c94103f616fd66a2aeacfd9a89069d",
+    "sha256": "3294b329630684c78a94655e6a154f5fedb21db2c33a64f39d3845ad17f76360",
+    "file": "df96f1370b6a32bddcb47b69a5b532a7f5d1799b62c917f4fe9b3b387ff8e2e8.webp"
+  },
+  "v2.4.5": {
+    "source": "2043b8b2f510734b1b8feed10d951f3596f9adbb",
+    "sha256": "f4efeba0126d63824dd5b6a2744d4e5cd3dc04389aedadea7998801f3c698cda",
+    "file": "bb9f1cf4367101b31e2db29e051025c13301c5140e102d1e5ba3f0c96fa20224.webp"
+  },
+  "v2.4.4": {
+    "source": "91ff266c0ba71b3a4f643e1d9834eb4aa851c882",
+    "sha256": "38d6c6e09fc88319efa5ca5332fc8d89f9778f335b59e270aa645a3064a8c232",
+    "file": "bf1926fe21b407f25ebdb39189dbb1a24eb9b7bd43df40de40a11ba7a62e209c.webp"
+  },
+  "v2.4.1": {
+    "source": "847dcc286fc0217a3a376193aa6e980f4a6f28dc",
+    "sha256": "d4f7a9ede4abf770ea5f71736887cf4e62f46d999a9b566e582202ddf0c8c7ae",
+    "file": "3fd4b35741d9d4150f53efec0e1b5fed68ddfb3f4ac07bcc635461b4499df685.webp"
+  },
+  "v2.4.3": {
+    "source": "f48a9f9acaf34261b05bf2b05e5ed630d96ae460",
+    "sha256": "575527c1cc6261caac33e042870c511df5169e79562e9a50d371853cb627703b",
+    "file": "484bfa43ff571033cf15f4f7530a62fe9447d1b5013b870d8dc5a21ac4021c03.webp"
+  },
+  "v2.4.2": {
+    "source": "3b308f766a06470a6c3397ddaf9302ac22ebad0d",
+    "sha256": "ea9fd7dcd9aae3cfcfad25d89b185d18d7c70090130b233df727c7bc6f15f91b",
+    "file": "609f7cfa4388a6947df0f9d857a8e9e389d133e643624c0a6142735367d10991.webp"
+  },
+  "v2.4.0": {
+    "source": "e69e335b404030155cd0b422721d4929f37f9c49",
+    "sha256": "689ce0e91a27f61b316fd8282714d40b1dd2efda7b6acfb31ecfaf70c1adee72",
+    "file": "34fbbb0726e1baf57084c678bbb574f26e75412570dcd976adb7108830f29d60.webp"
+  },
+  "v2.5.6": {
+    "source": "d5d11183066e6a10b816fe2ef5e6c9c666d696b7",
+    "sha256": "2459934fbf72f76a887ea6cca3fbee7d66e0ce303f4f11b5f0e02e4cf2c5c267",
+    "file": "ac9dac51a2708e32132dea1e49fba2d40b2f87b568ceeb917eaba7abc788c5e9.webp"
+  },
+  "v2.5.5": {
+    "source": "7c1129198813160b50e1939156cff8d560051b43",
+    "sha256": "8e4707bbaed19c97f949400240f063e3eb2d0b9f9ec6d90e7d1b74d3e9bcf228",
+    "file": "a0f92b464205684cf21ddf89e8e6de91271779e76f020be939065b3ecbb65904.webp"
+  },
+  "v2.5.7": {
+    "source": "19c894d887375eac6e296e5e4f8a88e596cb581d",
+    "sha256": "56b530b034e17e17c5e7b086b7dbfd8b7685b0bf8fbc464069c631b2693ca5f2",
+    "file": "56dca67fc625426d736dafd841dc3934d01a57d043caab8bfe782b22c9b17651.webp"
+  },
+  "v2.5.4": {
+    "source": "ce39bba59b1a23bd08807b0bdd76038766e17e44",
+    "sha256": "1e67f01c73054a2f90964b388325b90b95cd1fc88fd9f10b856a5abfbc0595e1",
+    "file": "827013c644006a82792f7bb7e389609ea63e4ad7bce437aad1c98a7fd68677d5.webp"
+  },
+  "v2.5.3": {
+    "source": "f606e6583b7f6d257b101d8a291a83853d5a75d7",
+    "sha256": "210b2455c4b6cd0e0364cfa6e2e99a7464f04243f006e51a3e01987a47c0f949",
+    "file": "de3ee374dcf94ecd37a7d1f701bedf3248b58099168be3b55ea6e739e744277c.webp"
+  },
+  "v2.5.2": {
+    "source": "a1cc2cf7b17c1eadb5871f70ba969b618d333a84",
+    "sha256": "6734a65f8b623ffa47c5543d7f47ce88e96c681ac736e8f077948478bb9cae8a",
+    "file": "50dd0e6f45d888e5bfe1d0b0ee3f2956d3905520601158ecbce82dcedc9640b8.webp"
+  },
+  "v2.5.1": {
+    "source": "955dc78eb123e5dc1440c77e3d26b44adfcb92fb",
+    "sha256": "40808ce783684692bda9671bf5c1b93e7ffc15c863b7ac83ad2d5eb97a987f7a",
+    "file": "d5685bcda5f8c41fd985a749ac6a8df5bf7b716a8c938d4d97b82ce9bb34a184.webp"
+  },
+  "v2.5.0": {
+    "source": "eb27e64b9ec5f7bde75d8aeb1db7d0104a2f3b69",
+    "sha256": "98b4ae2fc3d2b15c7ef9841b8822fd8acc3e0a6284ab9c1c2715591a58b9b7cc",
+    "file": "b7f80d35346680acaffe10eba3fff4df5c6a6d99459e563508fc16b4986c0202.webp"
+  },
+  "v2.6.0": {
+    "source": "2c2653e192af1e1d4d2756006f093be9885956c2",
+    "sha256": "fd7d326e1b7b7aa16f9631b1a0b3f756b93f8b23204335228c5b2d34d38ff1c9",
+    "file": "0de5874ffeda4069df17feb27b48ac6f2a724e348325e25aeb415f39370d893f.webp"
+  },
+  "v2.7.23": {
+    "source": "v2.7.23/web.zip",
+    "sha256": "049a688a7568dccadf941f0c6c68b25988631dc26140f04908dc74c462e892ec",
+    "file": "b231495925f6d269d85dfa51023450885a75361dcfe24aa867b2831ffc53cffc.webp"
+  },
+  "v2.7.22": {
+    "source": "v2.7.22/web.zip",
+    "sha256": "2fe591006d3bfc14b7674ed4637e5b57b32a592beadd27e2f0421ef108971171",
+    "file": "dda2984eca0183d90146afc9d587f22cf5c6a63ae98140ce417f94522bd7fab0.webp"
+  },
+  "v2.7.21": {
+    "source": "v2.7.21/web.zip",
+    "sha256": "64c81c83f6b89af8e495fc2603f04114dcf3c036fe13a550ee953a1c10a7b6e1",
+    "file": "f8762f299f1cb0fd0f9de1b8be347aa6e3bb3acd7f200d95c7f79244d4070880.webp"
+  },
+  "v2.7.20": {
+    "source": "v2.7.20/web.zip",
+    "sha256": "a8055511f25047484fc3d4e124abc6734d0d1d5ea42a93a4246224c02f8be7d5",
+    "file": "0b8d20263ba169a4f9a4151fd36cb6efe582d2fbf749f1f92ff6f8a9b6b2c4ec.webp"
+  },
+  "v2.7.19": {
+    "source": "v2.7.19/web.zip",
+    "sha256": "8f1cfcd65eab028dfd30ca4e8f265dcb4abc69b5c37387da27d18e3acec329c3",
+    "file": "62780a7512366c36977ef78b1fa7e2d07473810e06b137dc4f5f23d8eedc9b1c.webp"
+  },
+  "v2.7.18": {
+    "source": "v2.7.18/web.zip",
+    "sha256": "68bd8be0a617eecbd3e683436e0251719275974dcd24e918322586fc6fe21316",
+    "file": "7ab7da11e61f322d1ad7073332406a05191910d4a0124eeb831b1f171707745d.webp"
+  },
+  "v2.7.17": {
+    "source": "v2.7.17/web.zip",
+    "sha256": "21474d6e0a842047efc1a7ebb50d2c857ba18e4821b8c56f5ffe02c2fe8f2404",
+    "file": "730e718aa6431061071c5a63811f00e29bb08338416e25ec3414375b612a61bb.webp"
+  },
+  "v2.7.16": {
+    "source": "v2.7.16/web.zip",
+    "sha256": "1d14b49b6bf2de9effa93efe403b420c338a12ceaf43cf0064a4e789ada0b505",
+    "file": "7f31bdeda214d0eef7886cfd0096d55307e13281f4ff0b9b6805d620257077d4.webp"
+  },
+  "v2.7.14": {
+    "source": "v2.7.14/web.zip",
+    "sha256": "0cb23290bd6e6d4cf5bb261ab80e59e3db9dcdcf417a178d3ac93072f68500aa",
+    "file": "d23b3ca8c1577a7c770f26dede24cc8103f5b7044fcffb41b944c7c6cc3094d7.webp"
+  },
+  "v2.7.15": {
+    "source": "v2.7.15/web.zip",
+    "sha256": "9d25ccb80d9f93f89e9ca61ffa13072b43dc8bb6145c0cc9066d322f1d385658",
+    "file": "65ffd7c67ad30fa166cd11b9f8ed840bc3e1179486995607534dae436d5de9f0.webp"
+  },
+  "v2.7.13": {
+    "source": "v2.7.13/web.zip",
+    "sha256": "0de396b75d0be498951652a9562dce3ca264db843bb482360f5f7e7c51aa68a4",
+    "file": "a386e50659b76b550c43d55e3ad7029db5f49b1aff0114b1cf684a087e2bfb68.webp"
+  },
+  "v2.7.12": {
+    "source": "v2.7.12/web.zip",
+    "sha256": "cb00bc72104c2ef11a6035a1be9f5b30eae3d9999448263c9b1681b6300e438e",
+    "file": "9badf4d6cf7aa8a4bef610350d8bb6c58b89bfec2cdfa9d5221c1430abab719c.webp"
+  },
+  "v2.7.11": {
+    "source": "v2.7.11/web.zip",
+    "sha256": "c114ffc99f7b60bc893a303abc5b3db605d5627cdc8244a81b1c7a70548fb02d",
+    "file": "38238482a8aea5239e1afb6916ea08ed39eb004d8b5ff373c306b45ebf28825d.webp"
+  },
+  "v2.7.10": {
+    "source": "v2.7.10/web.zip",
+    "sha256": "c0f2cea7ef93cc82aab10e7779804dd62b9a76cce22270b6c66b1922011ea508",
+    "file": "71eea4337a6a4656d71bbb91a2fe2a2a31f93ce0941201be32a396e4b8150439.webp"
+  },
+  "v2.7.9": {
+    "source": "v2.7.9/web.zip",
+    "sha256": "05b814578a42b24b47eeb7f7650f6bcc1c1f93e79994ea6a030d995fe6471457",
+    "file": "ba4ba630fb3127d06b65ff68029edf270cdc4c7fe32ebde45246330d3314c691.webp"
+  },
+  "v2.7.8": {
+    "source": "v2.7.8/web.zip",
+    "sha256": "91c4db7c12a718c3ed2cee5f44aa862ffdaaf0b2413bdb941e3ffb24b84aac2b",
+    "file": "949ceea91584ca3d96b7afe23af472ce68bb83af892a790f5067f8a78734465f.webp"
+  },
+  "v2.7.7": {
+    "source": "v2.7.7/web.zip",
+    "sha256": "6cebc1f665dad591fa883df262351fb18febf9eb5725a445f189c4d8bca148e3",
+    "file": "c6a2efacb54a0ec0cc414e0da1c3bd40796309b1a694da57d3c344cf040f8bfd.webp"
+  },
+  "v2.7.6": {
+    "source": "v2.7.6/web.zip",
+    "sha256": "f35c16f42e632ff85036e9a208d9fddab8bc9a40da96ff780b9a5818f3ae7556",
+    "file": "b8d64d80f63765a37bac3a642b0d84bda1465d36b7d83993bf9c884556baba4e.webp"
+  },
+  "v2.7.5": {
+    "source": "v2.7.5/web.zip",
+    "sha256": "76a3c5a705fa6b2c4777f57fcd248fa3b306e24ac432076eb3b665ab79f46a98",
+    "file": "f2e37ebf112da1e4c362f25909b30badd70e7c4e5826a9d73f7c105f5c283992.webp"
+  },
+  "v2.7.4": {
+    "source": "v2.7.4/web.zip",
+    "sha256": "750cf9c27b8b482825c6fc302f5e9085652f51e0cbd9437aa97efbe9f45971b6",
+    "file": "d74709be2d40fdee56156a10f7f1d858e99e12449c0a872eefa5c1f932193b3b.webp"
+  },
+  "v2.7.3": {
+    "source": "v2.7.3/web.zip",
+    "sha256": "715e2748d31689c4825fb2165209a54ca390545c00a24574a17e113844b46189",
+    "file": "4a55aea209a97f7fd3c02aed200044c6cae7aed039d2874670a9e32d7ab449c4.webp"
+  },
+  "v2.7.2": {
+    "source": "v2.7.2/web.zip",
+    "sha256": "1e5dc141edd0950bcfe2835d188e45b314372e0ce6b98c0d03c91fa9f88ce3b2",
+    "file": "3085eecf583ba0d78d7f086ee42dfb1f7f0fc9a596ccdc5bad0f57d99e16f032.webp"
+  },
+  "v2.7.1": {
+    "source": "v2.7.1/web.zip",
+    "sha256": "26a04d606fbde67d89dae5a0bf58232925f977b6a4170424e1db1d759e313628",
+    "file": "c3619969dbf0123d28d95de772726c57e6713df4a42b992efc2b33dead26aa68.webp"
+  },
+  "v2.7.0": {
+    "source": "v2.7.0/web.zip",
+    "sha256": "df143a4166422c364dfd0307ddb7cfdb8946e815d61c0cd698a90ee8599beffb",
+    "file": "b63a79c9c9974b2ec2bdbb173ab5cd528d1bbb3f920edf63e0be00d78f5f71db.webp"
+  },
+  "v2.8.11": {
+    "source": "9df42ffc0c2a5319281eb85318826ef19fb4c868",
+    "sha256": "880abc49f5d4eea09f76d59247cc46a89b4e3e64307f625d953124a669f0b7c7",
+    "file": "ccd597781e397705a532fe72679fe5d722f9ed7a72331a9dd446f0f219ead9e0.webp"
+  },
+  "v2.8.10": {
+    "source": "4f203850c259a78c4fe43735e90d6e3e3aa4bbf4",
+    "sha256": "204f3f4471f798030ccef9566cab4437dc61241969b9bb397ef2bf03424830a8",
+    "file": "760664bb213c1a6f0d8fd9fe706ca11ebecc98294db6b94497dc08d8be1c87b5.webp"
+  },
+  "v2.8.9": {
+    "source": "9c2c69a8bad7a780bebd34265e8782ecbad5859d",
+    "sha256": "74013df90e97c373abb0de490d4fe4f277af1a26883c788e717acb0e89b8e01c",
+    "file": "1a3627948fbd35c59254096b32b6025bfe4b58df536b9a9c889aa2674285127f.webp"
+  },
+  "v2.8.6": {
+    "source": "d370cfc57fdf2d1b6277af3fa6eaaa5cae07f29b",
+    "sha256": "aefd581d04ad7c9151eae35375638bd7af27b7d6728af2549e1e9f2d00c097b5",
+    "file": "85a1f5bf11e6c524ec3306cc1ca29d02f9c8773be95b843c2df7e56df61b6366.webp"
+  },
+  "v2.8.8": {
+    "source": "168196b47e74e2dd1472eaf30d84c3290a85d5c0",
+    "sha256": "a76b68101826a153a553c7893cfb73b7dec33c520ff726b5f33b456af845edbb",
+    "file": "e2f3b061beda76333e53c66a2a71c872803fda54ef207b79f7ad23fa5f25c2dd.webp"
+  },
+  "v2.8.7": {
+    "source": "f7f497e88d41259e0a3ccda9abb40b2f437458f8",
+    "sha256": "a22cd209889a7e10704c5d8ebf2afe55b0da0a96d4f6cf8a6bab37865134a3a5",
+    "file": "60c9bacfa0c9fe407701a78aa0038fed292d6b4fdb89fcb35f296ceb9d6f78b6.webp"
+  },
+  "v2.8.5": {
+    "source": "ea48f967aa65a3063c40273cb5e427ffb24b56ad",
+    "sha256": "06adf40f00140d4625cc3562a16cd258b1b9902989c6e4001503c6c9fad1085d",
+    "file": "22207f8c9812af9bf95989fd13f296c4106d705a7535058775f8af86e35b14a0.webp"
+  },
+  "v2.8.3": {
+    "source": "7db094af682684434df446d0b50be8d106b3847e",
+    "sha256": "32e9f54b087c42648853abd5b2001788fab043457bafaf28ab34e6acbc8c93a4",
+    "file": "ff5fbec684c69974bf69464ee5bb9bcbeefc4366e00059902cc1f0c9d63a864b.webp"
+  },
+  "v2.8.4": {
+    "source": "deb910a471f00d340617143264fd6374cd0a6999",
+    "sha256": "09e677e489a3b7ac6d65046b6cfaa1022e966c81693c3569e8c5ebb8f17626f7",
+    "file": "f8a88772be3c1d8eda9edffbf4413ff6c133a802cd7379f398edff4a6b9241d7.webp"
+  },
+  "v2.8.2": {
+    "source": "27f12af614b5984e155eb9125ccd93560d2c204d",
+    "sha256": "a6922e19ce2369ce74f263f5a864df0d571660badf5d71c6d83a7476e8b8f3f3",
+    "file": "4c67e640a73ed6ee3f71769903f0e8b90a721a1b63813178f88f5fb4a3770915.webp"
+  },
+  "v2.8.1": {
+    "source": "50e263c65b023b92367b64ee117d3b924bcfd26d",
+    "sha256": "12b945426eb8cc1d691e21adb39044b62724a7123c8cf088f52cff0c9b1cb9fa",
+    "file": "a21983817cec5bf6bc386b72d07de836536026ed127133010cb503ba9d8fca0e.webp"
+  },
+  "v2.8.0": {
+    "source": "5541c762b5c94797d242bf37716047fda3ea0dac",
+    "sha256": "49d111ab0627e62c986d88ccda41dd51a6c5fe8bb3eb77253a7ab9edb1f201b2",
+    "file": "9fb8ab0c161838c3d67c693999f380abee5f8ecea19387ef8974ad809dbb1800.webp"
+  },
+  "v2.9.14": {
+    "source": "9177192af4fcdf28d1ea0126b48a7b8696845c3c",
+    "sha256": "b9200a1eb3602e51d0500de7a57d245e2c43232cd35847cb589be2f9a9732446",
+    "file": "da634ccf1598964a5654863250d12c922d0bb77b82b822e808ac7074116f7d8c.webp"
+  },
+  "v2.9.16": {
+    "source": "9d614e5e696d46ef2a5d3efdddf8603ae7c6fde7",
+    "sha256": "d73aded48674fa07ceec59469493c2733edc434d4cc1e7c70492623c092786a0",
+    "file": "da634ccf1598964a5654863250d12c922d0bb77b82b822e808ac7074116f7d8c.webp"
+  },
+  "v2.9.5": {
+    "source": "ad9bac4004de39bba27683d9a7d2b94d0b858ebe",
+    "sha256": "5bc6dc9a7f54aaae5a1e46fca1b889c5071081270366b67fa7df95dd1880152a",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.4": {
+    "source": "95d32e1e427d48cd23a96018b92149705e240fff",
+    "sha256": "a55e6d2537375e36e012a88970caf8674606a61ec16e23f41ca279f3f137adb3",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.3": {
+    "source": "246c0133bc976c89669d679657356ae186a671e2",
+    "sha256": "b03f55960a993007123faec4fc45e44ee2a8c2e97742c71ef6f614756076c1de",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.2": {
+    "source": "0b20442494d50c59a1ac6483ddd993dc8ffd0ba5",
+    "sha256": "366d9ac4afc2bff22611e09914e1f270d50fe2162c84b3a85a3648024c6a5688",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v2.9.1": {
+    "source": "fc940ba99328336141d470f783fde02eaf42767a",
+    "sha256": "1ec6b7e5227a43988827694098a90b87ff4e5a933741ab310490c4d43b8ca314",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v3.0.33": {
+    "source": "faeaa8f1d3fe7fd6eb086294e7aae1b1cf470b07",
+    "sha256": "20df6b9abf56d123f1ed45ce7ca5e6ca8f268c5d210c58859efd207d1ed4638f",
+    "file": "c175ff87e4ec008d36dc0af0e0e036c128a2cb710736a1d80e08c6e667eb33e7.webp"
+  },
+  "v2.9.0": {
+    "source": "41f6da16adc9fcbbd43878b0fd78ecb0264dcdbf",
+    "sha256": "01b6dfc0413e0a68ff27a8ec4aed883aa5b6d8ccb1dc9d5d64744fa1780eacf7",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v3.0.34": {
+    "source": "70b95d958630d2689d6ae3f409a7ae34a8341318",
+    "sha256": "e6736bd212a040a4857f2a5ef11efdb6f2f79e13a55da9ef1226e5992f1372c7",
+    "file": "c175ff87e4ec008d36dc0af0e0e036c128a2cb710736a1d80e08c6e667eb33e7.webp"
+  },
+  "v3.0.32": {
+    "source": "2d5678117cc9208b0a9e206a9223ef209dd669c0",
+    "sha256": "7b9d70b993e09e6efc997913421ff7efbcd1c8650ad0a1c718e83e79fd769074",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.31": {
+    "source": "9f2c5166aaa10499744754bd8d6b819ca5dd8efd",
+    "sha256": "6d66400cb9c2ef474339afc6161d9317fc3af1e4f09f6f591d2783730ff9abd3",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.28": {
+    "source": "bc120b79cfd3129ea39e99da51076074e368cf88",
+    "sha256": "32d71d74f0623e4dee511e242f539ac4daba758b71967a9222086e7ad2d06dfc",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.27": {
+    "source": "2359ccbeef1bc2186e5b67aa6de3d762139da8c0",
+    "sha256": "fac755b8afa1f14f359da9b57ebbaa956259c99f009347dd442565e64abe594a",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.25": {
+    "source": "ec9b2b130d633d413643cee43f023b307973445d",
+    "sha256": "aecfda6dae2c7d36304e2d55b41217346d6229d647e09ea1d605ee9549624f6f",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.23": {
+    "source": "86c5aac342c1e84bb8373a7cbd2c0502dcd87c0b",
+    "sha256": "6fa018304dcd939d651046d73afd46f75b0e843f3037629c6eb72c77184794fd",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.24": {
+    "source": "4269d72f184960a67e186df31858c6e2c4315a89",
+    "sha256": "c5567c309045dd69feabadc73503a44a8f31f8bdcb40d767be64637cb3482177",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.22": {
+    "source": "dc19405b67cc83c869ac976a14ec51f765b655fa",
+    "sha256": "7c61614c36207e1e9656fc335804c197a3b2640f68ab4c7ab8afa0dfd390b260",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.21": {
+    "source": "4e1ef99b877b0c92bd52ad495ee3416753e5f6c7",
+    "sha256": "e0021b76909bc346caaf297f75597120f97fed3d347498d1fff6c2cb80fe4eaf",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.19": {
+    "source": "cf4e84ed3c7267571d85b4df2d874a4ba2d55ee7",
+    "sha256": "5318846bb9bbc39eede9e995fe6051cbbd42dd23467cc635d6eab41132b694d3",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.20": {
+    "source": "458d8f48312dd27717e774bb6f60db2393bf19ca",
+    "sha256": "e0231353326e96250b7c055ed760008ff601d42e46b67da6792cb6e7477c4836",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.18": {
+    "source": "3df4886590ceed176c2d1aeeb4775947a6b7d461",
+    "sha256": "52b1b232cbc0877d5ee5597b0342850745157eb0bd08de7b76bf3ebffba6f946",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.17": {
+    "source": "0fd51c61dbe05b861eb67272176edd718f3631e3",
+    "sha256": "cef9d38d49d90e1aacc04d82700e252ad43ac53ed11a90b11dfa2cdd6fdf6032",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.15": {
+    "source": "f4add5ac7fca9446d8309bd4fc98ac8a8264d11f",
+    "sha256": "3860bb6ffcbc0c60af0f407a6e9e3511754dc8b9ce8ecbf7a2befa9d002e1bc2",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.14": {
+    "source": "ad5120da5be602288408010fd3185d7a39477572",
+    "sha256": "80d6682932a0c57ce86ff2b4b3be71afff43d6b6d5616f1913208dcbed8b80bd",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.16": {
+    "source": "1ac079611e807e74961716ad5370f9f654631298",
+    "sha256": "2f9476e38ba4344e860f3e1c09dd80246c80db89bc1b25374226fef992b8f4a7",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.13": {
+    "source": "ee76c37b6dbf8dabecdda45d2df59c9df859b14c",
+    "sha256": "d95d789c50924312bdebdd2f2c3aa61195a1b9d678d4edfb9f298cf6baca09c2",
+    "file": "c40bccb7b24f19955fe36c11fbc24652363909cb8dc5b55709d36655d0ae5ff5.webp"
+  },
+  "v3.0.12": {
+    "source": "0de28140b03091139beb2be84a62744afebea672",
+    "sha256": "7aa154553d031ddec507a6ee44b0db144ea36becc7f5006e308960f6fcd73804",
+    "file": "c40bccb7b24f19955fe36c11fbc24652363909cb8dc5b55709d36655d0ae5ff5.webp"
+  },
+  "v3.0.10": {
+    "source": "2e789fa735c0a0f43dd3f9a0d9ff80d263eb335d",
+    "sha256": "e02a544137bea581b110986d8493eadf98fab8922d8319956a249bc596a7f51d",
+    "file": "c40bccb7b24f19955fe36c11fbc24652363909cb8dc5b55709d36655d0ae5ff5.webp"
+  },
+  "v3.0.11": {
+    "source": "a6feea0848ce5deeb2a4ac622438930c8c520c5b",
+    "sha256": "97868233ae5a0aeed3c50deb04b9f263095dfd486f1664af5b36ceb26e9c37b9",
+    "file": "c40bccb7b24f19955fe36c11fbc24652363909cb8dc5b55709d36655d0ae5ff5.webp"
+  },
+  "v3.0.9": {
+    "source": "3c42cc3abe109bbaf36911856adb415dfe7cc532",
+    "sha256": "85ad54b281cf1c84cc7d0c123b62e6adb657beccf36fe618e3abf6d0b09c62b2",
+    "file": "c40bccb7b24f19955fe36c11fbc24652363909cb8dc5b55709d36655d0ae5ff5.webp"
+  },
+  "v3.0.7": {
+    "source": "df863a0776cf58bfd682bb807d79e8b8a276733b",
+    "sha256": "dcb8cc6afba4d84c5497f4a495807084801e659a39e22796679d9093fd64fd91",
+    "file": "c40bccb7b24f19955fe36c11fbc24652363909cb8dc5b55709d36655d0ae5ff5.webp"
+  },
+  "v3.0.8": {
+    "source": "8401ae1ae34f9f4cd2a54b5f759c2d2a8bba7b92",
+    "sha256": "d00cb96ce720a1d6612fc4b7228e3caf2631e2664ffecb33fe8dff43a59acb51",
+    "file": "c40bccb7b24f19955fe36c11fbc24652363909cb8dc5b55709d36655d0ae5ff5.webp"
+  },
+  "v3.0.6": {
+    "source": "2986c3e93bb1aac0e9b4c402367c360267cba959",
+    "sha256": "e7cbe9f4a6ceb8550a9d99f523ddee4954e2efc651718dfa81a16d408e5d1877",
+    "file": "c40bccb7b24f19955fe36c11fbc24652363909cb8dc5b55709d36655d0ae5ff5.webp"
+  },
+  "v3.0.5": {
+    "source": "96d8a4f99f6c35ab99ab1ef0a6f1d69b8ed9b40d",
+    "sha256": "d937f2ffd61fd86bf573c5ea1a78f131926ec3d52e53152bb377c8e75f2b6151",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v3.0.1": {
+    "source": "1f1963f53e77f259f6e31b9bfea8c801cd3cd315",
+    "sha256": "90b99bd37b63572cbaefad15786c22bcc67df0032e46fd0c09fa713598dc2a36",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v3.0.0": {
+    "source": "3deda0709ebc982de64df12a9f9f3a910a567fb2",
+    "sha256": "750d6a04d969ffe723f0e1e94bbf6f9440680fb2c86774cb98baf3731d5a9125",
+    "file": "872a13349a6d4beed2e9b69ec44c07f2c66647c939308ba3707b93a2191489bf.webp"
+  },
+  "v3.1.7": {
+    "source": "9015592993faea6c5cc865ef14d9acbeed4bcb06",
+    "sha256": "298e36124d7cbd98fd372a2acd569d9bb66e0d78ba3dcf024e772f231f91b2d1",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.1.6": {
+    "source": "ec94236d2376991b1e0195f1c8bddae8ef6d2d13",
+    "sha256": "84a1446dc4edbce0eb08d3e4fabbc3a38489d67e1f4a23bb0c9e3e6efcf98fa7",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.1.5": {
+    "source": "688f8545bcfd1ba1f10532565d282797ff836a53",
+    "sha256": "8909a7ed86b2c87cede93415dd444b947d9f9c849fa8414f7c18fbd973cb9770",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.1.4": {
+    "source": "e59f037383306668fb8f728c7ab4dd09523287c4",
+    "sha256": "467b0aa20276f61588ec45c9c24e5f437e16c15af30b9c8ffdaad5118e03c650",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.1.3": {
+    "source": "306eff0f69ddac462bb2919d12b8b89fa641a3b2",
+    "sha256": "e56d3c52d2576b79ee13d0f2a3304440418fd2e9c305a8e70804fee4f62455b0",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.1.0": {
+    "source": "cceaa963ce0bfb161a8b6297c5f0346ff51798de",
+    "sha256": "2a19734750a29401f9d666b92327b41d5ebdf7588c30a755cf500230dcbaf87f",
+    "file": "98a42ad2a9fd57c948cd5deb920258f2f5a16e8f3e7afd5f793434bc268c2d84.webp"
+  },
+  "v3.1.1": {
+    "source": "7fe4bf5b92ae008621d867dbbd5f54a363d62461",
+    "sha256": "527023d089b8b65296b0a4d44ff60cbe2b4e91b9c21a5369446aebf45b3e5f4f",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.1.2": {
+    "source": "217af757ac369538fad30cb0e32112554671a775",
+    "sha256": "c6056d801d4b86c4f7af41d6714ba73915d79665e94f52bdbe4b8bedd74d87b3",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.2.1": {
+    "source": "dist_r321p",
+    "sha256": "a8496646171520a9cb04a54101db2e47f1f380c55f037a0cdce049e0e504d16f",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.2.2": {
+    "source": "dist_r322p",
+    "sha256": "4f79bc0451f22b18fd177cf2061b5d1a3f3d30015d11eeaf5b867240ef633e9e",
+    "file": "7c2eeb5bcb95f3ffbc43ada0e608930b45cd5eff334ed4243e4c5f3ef8fa7850.webp"
+  },
+  "v3.3.0": {
+    "source": "dist_r330p",
+    "sha256": "43bb510da1e3d37fd4c1c596ad1188f07d453563952ea578ce2131df92031e1c",
+    "file": "15d99426940a15f12eae0d88fa9b2ee1038bf5acf5094c035b27e79aaab01ff9.webp"
+  },
+  "v3.3.1": {
+    "source": "v3.3.1/web.zip",
+    "sha256": "43bb510da1e3d37fd4c1c596ad1188f07d453563952ea578ce2131df92031e1c",
+    "file": "15d99426940a15f12eae0d88fa9b2ee1038bf5acf5094c035b27e79aaab01ff9.webp"
+  },
+  "v3.3.2": {
+    "source": "20d23cf46354a5ec853e18d01e2b4ebd0dbbbb6f",
+    "sha256": "f6ec50cc05d80aac51920b46f8e97b114e84f7c0d4921dc0a3910cca9f97a958",
+    "file": "15d99426940a15f12eae0d88fa9b2ee1038bf5acf5094c035b27e79aaab01ff9.webp"
+  },
+  "v3.3.3": {
+    "source": "d681bb6ecf54b205ba2c0abe869ee3ba1d0ced6a",
+    "sha256": "81c2187a629eb61511b7b68196489de060b746728977c4ee07bdb7b9abc59d0e",
+    "file": "15d99426940a15f12eae0d88fa9b2ee1038bf5acf5094c035b27e79aaab01ff9.webp"
+  },
+  "v3.4.0": {
+    "source": "bcd916832ac5858bea79f732283bd9e060e895cf",
+    "sha256": "a4a0ac07efdc9aafe18e75569edd989e8f7706bb9b9f3052a43903dea8b3cd55",
+    "file": "15d99426940a15f12eae0d88fa9b2ee1038bf5acf5094c035b27e79aaab01ff9.webp"
+  },
+  "v3.4.1": {
+    "source": "732f5f8ef92775fc5f1ba7a1b7f894170b943767",
+    "sha256": "d0132fb34bc392ef5e3f1802f92ad1f7c20f62e8d7dcc35b34978d6024add76f",
+    "file": "15d99426940a15f12eae0d88fa9b2ee1038bf5acf5094c035b27e79aaab01ff9.webp"
+  },
+  "v3.4.2": {
+    "source": "df5f1c3cf04fcbb30ad1e54ac404368a387c7ebd",
+    "sha256": "b402e36b587eabf6378d4f93f21a2b188881465df8f239361c8da2142ebae928",
+    "file": "15d99426940a15f12eae0d88fa9b2ee1038bf5acf5094c035b27e79aaab01ff9.webp"
+  },
+  "v3.4.3": {
+    "source": "aa60a02fde9e2ddbbdd06be76b2ad45645d61498",
+    "sha256": "73f524c8cd72fd4973644a61479c3d1e1cf982f0e55e9e2138572c35b2d967c3",
+    "file": "15d99426940a15f12eae0d88fa9b2ee1038bf5acf5094c035b27e79aaab01ff9.webp"
+  },
+  "v3.4.4": {
+    "source": "e64014534c8426eef85d571127132d06f1ff5c5f",
+    "sha256": "b9bf955106b4cc9134d7072271e5e37909d6e064ef7affc80b35d06ac1d363ea",
+    "file": "646a4bfe2334c878999d82cc5dfc040885397df69c611eb3d0d116792493e815.webp"
+  },
+  "v3.4.5": {
+    "source": "v3.4.5/web.zip",
+    "sha256": "daf1054883be57edcd0a846415eb0449a83a33c580a1a1818815079d133344b1",
+    "file": "3623a69f0008c600d82b6c11b2e0e5550c9795395603542facad4ea6535c8504.webp"
+  },
+  "v3.4.6": {
+    "source": "v3.4.6/web.zip",
+    "sha256": "8ab134e418d96a90ae6933f244de03daabee7a7c32dd277d0844179725f578f7",
+    "file": "3623a69f0008c600d82b6c11b2e0e5550c9795395603542facad4ea6535c8504.webp"
+  },
+  "v3.4.8": {
+    "source": "5221721521835802acad809babb3ad8255807e3f",
+    "sha256": "3edf9ca94e488763173289e1dbe432dbf778d8c5a54cbe6c8e12cfe5856f5d74",
+    "file": "3623a69f0008c600d82b6c11b2e0e5550c9795395603542facad4ea6535c8504.webp"
+  },
+  "v3.4.7": {
+    "source": "2b2219759003758dd1b9ea3d7e19a31a8b569423",
+    "sha256": "9ee116717fda6b14c91a0843fe074a6de2509255863c7ba6f786236249ad1a07",
+    "file": "3623a69f0008c600d82b6c11b2e0e5550c9795395603542facad4ea6535c8504.webp"
+  },
+  "v3.5.0": {
+    "source": "864bbab1da54b4672d29f9f086a2855de80f53b1",
+    "sha256": "3fe133d752f09fd28807317c2eb4de588e8f75349f02731623d205bf6c7170f3",
+    "file": "3623a69f0008c600d82b6c11b2e0e5550c9795395603542facad4ea6535c8504.webp"
+  },
+  "v3.5.1": {
+    "source": "8ebf40a4fcbf1f13d91b2fe89c5909e8a345ac65",
+    "sha256": "b7aad1c6ecc79f79b5c810bec51dba27a6f8c99720c3a821f5ee75d5b7ad4ff0",
+    "file": "3623a69f0008c600d82b6c11b2e0e5550c9795395603542facad4ea6535c8504.webp"
+  },
+  "v3.5.2": {
+    "source": "317acab550725ddec802a83a51cb41b25218938d",
+    "sha256": "68db51cb3f741fb4379319353b21c93c7da743d8fe80963edc499c1c83fb9d45",
+    "file": "3623a69f0008c600d82b6c11b2e0e5550c9795395603542facad4ea6535c8504.webp"
+  },
+  "v3.5.3": {
+    "source": "0b07e40922b1beab1dd53aafa6e5103330c26c6f",
+    "sha256": "68db51cb3f741fb4379319353b21c93c7da743d8fe80963edc499c1c83fb9d45",
+    "file": "3623a69f0008c600d82b6c11b2e0e5550c9795395603542facad4ea6535c8504.webp"
+  },
+  "v3.5.4": {
+    "source": "b0519c54b767581e466780b3fe25d057e3297bf6",
+    "sha256": "b317d2a201d23f6df61e212a0b32574b4ad878769a1d909996d0f7147a1ae277",
+    "file": "3426da1a47f776f26cb523d59a93a2be419d3b5fbb3611f617746c1dc761c237.webp"
+  },
+  "v3.5.5": {
+    "source": "b327471715cd754332f42c22b422dc05296dcbfc",
+    "sha256": "7c34c36bfa533509bda592db07f3f0faa0bd640b1f5011574646400ce2d858c6",
+    "file": "3426da1a47f776f26cb523d59a93a2be419d3b5fbb3611f617746c1dc761c237.webp"
+  },
+  "v3.5.6": {
+    "source": "e44e78ef235c32b6b6b194f2d6078a30d4f2f2f9",
+    "sha256": "982dcc4658744968a65de9fa7570bf1f3a3a2bbdd075f87127bd0e85c6abbe53",
+    "file": "3426da1a47f776f26cb523d59a93a2be419d3b5fbb3611f617746c1dc761c237.webp"
+  },
+  "v3.5.8": {
+    "source": "e2eb6d3ee31403a82b01be80d4c0438dde92ea98",
+    "sha256": "3bbcb457fbda8661ab0bf0ede5fd2b54e0906de0be69d61c3a3e3f3e13fd13e6",
+    "file": "126f54268d2f255dd39f046844e86f9ab48985f48f41dda2d796fb89d3338cf2.webp"
+  },
+  "v3.5.7": {
+    "source": "a3c1d1d448707762ca1d75e40afdf7fbfb00433d",
+    "sha256": "af6358632d55daf055832c89efc15832b270b93501a877fd856e97f03070afa7",
+    "file": "3426da1a47f776f26cb523d59a93a2be419d3b5fbb3611f617746c1dc761c237.webp"
+  },
+  "v4.0-preview.18": {
+    "source": "v4.0-preview.18/web.zip",
+    "sha256": "79d28c6d87d634b8a2e56989548e93c000f7cbfb3f6bc0c2a0255c99ccf8cfc4",
+    "file": "4581f84732c03cb233778a6726fdbe18347a79e4dacc3bb8b0813a4b4f059536.webp"
+  },
+  "v4.0-preview.21": {
+    "source": "v4.0-preview.21/web.zip",
+    "sha256": "79d28c6d87d634b8a2e56989548e93c000f7cbfb3f6bc0c2a0255c99ccf8cfc4",
+    "file": "4581f84732c03cb233778a6726fdbe18347a79e4dacc3bb8b0813a4b4f059536.webp"
+  },
+  "v4.0-preview.22": {
+    "source": "v4.0-preview.22/web.zip",
+    "sha256": "79d28c6d87d634b8a2e56989548e93c000f7cbfb3f6bc0c2a0255c99ccf8cfc4",
+    "file": "4581f84732c03cb233778a6726fdbe18347a79e4dacc3bb8b0813a4b4f059536.webp"
+  },
+  "v4.0-preview.23": {
+    "source": "v4.0-preview.23/web.zip",
+    "sha256": "79d28c6d87d634b8a2e56989548e93c000f7cbfb3f6bc0c2a0255c99ccf8cfc4",
+    "file": "4581f84732c03cb233778a6726fdbe18347a79e4dacc3bb8b0813a4b4f059536.webp"
+  },
+  "v4.0-preview.24": {
+    "source": "v4.0-preview.24/web.zip",
+    "sha256": "9268d82c4227e71beca30c9494d8fe68fb0fe26c9d77b85c49b984515e0b5866",
+    "file": "b325067ce4db5f5319a9bdeaea9efc58381a64d879adb0e3417d0ba6d04d3f29.webp"
+  },
+  "v4.0.0": {
+    "source": "v4.0-preview.25/web.zip",
+    "sha256": "9268d82c4227e71beca30c9494d8fe68fb0fe26c9d77b85c49b984515e0b5866",
+    "file": "b325067ce4db5f5319a9bdeaea9efc58381a64d879adb0e3417d0ba6d04d3f29.webp"
+  },
+  "v4.0.1": {
+    "source": "v4.0-preview.26/web.zip",
+    "sha256": "9268d82c4227e71beca30c9494d8fe68fb0fe26c9d77b85c49b984515e0b5866",
+    "file": "b325067ce4db5f5319a9bdeaea9efc58381a64d879adb0e3417d0ba6d04d3f29.webp"
+  },
+  "v4.0.2": {
+    "source": "v4.0-preview.27/web.zip",
+    "sha256": "9268d82c4227e71beca30c9494d8fe68fb0fe26c9d77b85c49b984515e0b5866",
+    "file": "b325067ce4db5f5319a9bdeaea9efc58381a64d879adb0e3417d0ba6d04d3f29.webp"
+  },
+  "v4.0.3": {
+    "source": "v4.0-preview.28/web.zip",
+    "sha256": "9268d82c4227e71beca30c9494d8fe68fb0fe26c9d77b85c49b984515e0b5866",
+    "file": "b325067ce4db5f5319a9bdeaea9efc58381a64d879adb0e3417d0ba6d04d3f29.webp"
+  },
+  "v4.0.4": {
+    "source": "v4.0-preview.29/web.zip",
+    "sha256": "9268d82c4227e71beca30c9494d8fe68fb0fe26c9d77b85c49b984515e0b5866",
+    "file": "b325067ce4db5f5319a9bdeaea9efc58381a64d879adb0e3417d0ba6d04d3f29.webp"
+  },
+  "v4.0.5": {
+    "source": "v4.0-preview.30/web.zip",
+    "sha256": "9268d82c4227e71beca30c9494d8fe68fb0fe26c9d77b85c49b984515e0b5866",
+    "file": "b325067ce4db5f5319a9bdeaea9efc58381a64d879adb0e3417d0ba6d04d3f29.webp"
+  },
+  "v4.0.6": {
+    "source": "v4.0-preview.31/web.zip",
+    "sha256": "9268d82c4227e71beca30c9494d8fe68fb0fe26c9d77b85c49b984515e0b5866",
+    "file": "b325067ce4db5f5319a9bdeaea9efc58381a64d879adb0e3417d0ba6d04d3f29.webp"
+  },
+  "v4.0.7": {
+    "source": "v4.0-preview.32/web.zip",
+    "sha256": "9eba059f91cc64f34f454ffe5685493e9b688d809c2fd54172ee3b4abd98133f",
+    "file": "71cc092265ab839099749e41a1e3901f4a2bcac90110f26a77ba969ba4eab2cb.webp"
+  },
+  "v4.0.8": {
+    "source": "v4.0-preview.33/web.zip",
+    "sha256": "9eba059f91cc64f34f454ffe5685493e9b688d809c2fd54172ee3b4abd98133f",
+    "file": "71cc092265ab839099749e41a1e3901f4a2bcac90110f26a77ba969ba4eab2cb.webp"
+  },
+  "v4.0.9": {
+    "source": "v4.0-preview.34/web.zip",
+    "sha256": "aef42fb48c4aa8f19e0167a492d03e01d572b2ae40c5e990f0669a51ce599a83",
+    "file": "d0a15a582b57f4d2f90088a3b0ec56fa765739ff6853bf1df2e511bfc189654f.webp"
+  },
+  "v4.0.10": {
+    "source": "v4.0-preview.35/web.zip",
+    "sha256": "bf97cbedb836759cbd8921c6034e1669d2d2b090424fca750870334aafdc15c6",
+    "file": "d0a15a582b57f4d2f90088a3b0ec56fa765739ff6853bf1df2e511bfc189654f.webp"
+  },
+  "v4.0.11": {
+    "source": "v4.0-preview.36/web.zip",
+    "sha256": "3fefed38f765cddab97b3d576dce74cce5d327fa6fb222fe2958c65335cac9f5",
+    "file": "e29654b6d4bddacaab6b5c0197e48a4fa851872e021bb823378423414520566e.webp"
+  },
+  "v4.0.12": {
+    "source": "v4.0-preview.37/web.zip",
+    "sha256": "e216ca705d98dc987a00e6be5cdb64a516d4bd71aed40c142b120b4f9adcaa42",
+    "file": "d2bcda1a683a3909146eb6de676ae1e856ad078933435349acbebdb8d38170de.webp"
+  },
+  "v4.0.13": {
+    "source": "v4.0-preview.38/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.0.14": {
+    "source": "v4.0-preview.39/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.0.15": {
+    "source": "v4.0-preview.40/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.0.17": {
+    "source": "v4.0-preview.42/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.0.16": {
+    "source": "v4.0-preview.41/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.0": {
+    "source": "v4.0-preview.43/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.2": {
+    "source": "v4.0-preview.46/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.1": {
+    "source": "v4.0-preview.44/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.3": {
+    "source": "v4.0-preview.47/web.zip",
+    "sha256": "91e62f5ae142dc4ac19d03c345a0cbffcf186d474d19ce447ee18074e6d8cce5",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.4": {
+    "source": "v4.0-preview.48/web.zip",
+    "sha256": "cce6af4265c6210fd143f4a9f32d644c759fdc0875e4e20eda2d701887f42355",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.6": {
+    "source": "v4.0-preview.50/web.zip",
+    "sha256": "cce6af4265c6210fd143f4a9f32d644c759fdc0875e4e20eda2d701887f42355",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.5": {
+    "source": "v4.0-preview.49/web.zip",
+    "sha256": "cce6af4265c6210fd143f4a9f32d644c759fdc0875e4e20eda2d701887f42355",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.7": {
+    "source": "v4.0-preview.51/web.zip",
+    "sha256": "cce6af4265c6210fd143f4a9f32d644c759fdc0875e4e20eda2d701887f42355",
+    "file": "612ffbd0d7ad2fd47d174b5a9761cdfe906af8263a0135af007a15326fc97097.webp"
+  },
+  "v4.1.8": {
+    "source": "v4.0-preview.52/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.1.10": {
+    "source": "v4.0-preview.54/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.1.9": {
+    "source": "v4.0-preview.53/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.0": {
+    "source": "v4.0-preview.55/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.1": {
+    "source": "v4.0-preview.56/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.2": {
+    "source": "v4.0-preview.57/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.3": {
+    "source": "v4.0-preview.58/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.4": {
+    "source": "v4.0-preview.59/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.5": {
+    "source": "v4.0-preview.60/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.6": {
+    "source": "v4.0-preview.61/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.7": {
+    "source": "v4.0-preview.62/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.8": {
+    "source": "v4.0-preview.63/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.2.9": {
+    "source": "v4.0-preview.64/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.3.0": {
+    "source": "v4.0-preview.65/web.zip",
+    "sha256": "81a6324b8d7cf51e34b39fcaee701821a558491127875c603ee9341046b83764",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.3.1": {
+    "source": "v4.0-preview.66/web.zip",
+    "sha256": "992a5dadeba9a3669bccfc5959e43418d9553fb0f4fa43500a47ec5f93b36cb0",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.3.2": {
+    "source": "v4.0-preview.67/web.zip",
+    "sha256": "992a5dadeba9a3669bccfc5959e43418d9553fb0f4fa43500a47ec5f93b36cb0",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v4.3.3": {
+    "source": "v4.0-preview.68/web.zip",
+    "sha256": "992a5dadeba9a3669bccfc5959e43418d9553fb0f4fa43500a47ec5f93b36cb0",
+    "file": "7476c8b0dfbc07c271e70d098221b524eb60431a565d37773c5c9937c32611c6.webp"
+  },
+  "v3.0.29": {
+    "inferred": [
+      "v3.0.28",
+      "v3.0.31"
+    ],
+    "source": "adjacent identical templates",
+    "sha256": "4d526aa8b66171f35d6e17c77947de448b4456b60441cd331c16e15a40b73a0f",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  },
+  "v3.0.26": {
+    "inferred": [
+      "v3.0.25",
+      "v3.0.27"
+    ],
+    "source": "adjacent identical templates",
+    "sha256": "d85c3fe9987fa9b6bc61b92997b7091328a3883ebbf2c92cc1dd9195adec90c8",
+    "file": "5f35210f5bffa105a5506e2af8d60ea48162a577d9614a5f82aa32a33fa65595.webp"
+  }
+}

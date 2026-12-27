@@ -279,6 +279,16 @@ html.immersive body header{backdrop-filter:none}
 .immersive body main section[data-title]{min-height:100svh}
 .immersive body main section[data-title].leaving{overflow:hidden;pointer-events:none}
 @media(max-width:880px){.immersive #download{padding-top:80px}}
+</style><style>/* Keep text editing available while preventing page-wide selection. */
+html, html body, html body * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+html body :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
+html body [contenteditable]:not([contenteditable="false"]) * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
 </style></head>
 <body>
 <header><nav aria-label="主导航">
@@ -289,7 +299,7 @@ html.immersive body header{backdrop-filter:none}
 <main>
 <div class="opening-story"><section id="start" data-title="介绍" data-art="91">
 <div class="wrap"><div class="copy">
-<div class="kicker">ArcaeaCN Tool <a class="release" href="CHANGELOG.html" title="查看更新日志">最新版本 v4.3.2</a></div>
+<div class="kicker">ArcaeaCN Tool <a class="release" href="CHANGELOG.html" title="查看更新日志">最新版本 v4.3.3</a></div>
 <h1>每一次触碰，<br><em>都值得记录。</em></h1>
 <p>用 Windows 客户端查看国服成绩、追踪 BEST 50，或在这里浏览歌曲与谱面。</p>
 <div class="actions"><a class="primary" href="#download">下载客户端</a><a class="textlink" href="songs.html">歌曲概览</a></div>
@@ -384,12 +394,11 @@ html.immersive body header{backdrop-filter:none}
 <div class="wrap"><div class="copy"><div class="kicker">10　 /　 Windows 10 · 11</div>
 <h2>下载<em>客户端</em></h2>
 <!-- client-downloads -->
-<p class="platform">v4.3.2 · Windows 10 / 11 · x64</p>
-<p>两个版本均可离线安装。安装后可在「设置 → 存储管理」中切换，保留成绩和个人设置。</p>
+<p class="platform">v4.3.3 · Windows 10 / 11 · x64</p>
+<p>安装时可选择纯净版、标准版、完整版或自定义。之后可在「软件设置 → 存储管理」调整。</p>
 <div class="packages">
-<a class="package" href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.3.2-Lite-x64.exe?v=4.3.2"><b>下载轻量版</b><span>116.56 MiB</span><small>查询成绩、查看历史记录、导出 BEST 50 成绩图，保留全部曲绘。</small></a>
-<a class="package" href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.3.2-Full-x64.exe?v=4.3.2"><b>下载完整版</b><span>358.44 MiB</span><small>包含轻量版全部功能，另含 2D / 3D 谱面预览、世界地图与搭档资料。</small></a>
-<details><summary style="cursor:pointer">如何离线切换到完整版？</summary><p>下载<a href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.3.2-Expansion.zip"> v4.3.2 离线扩展包（241.86 MiB）</a>，保留原文件名，放到客户端安装目录，无需解压。打开「设置 → 存储管理」，选择「切换到完整版」。</p></details>
+<a class="package" href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.3.3-Setup-x64.exe?v=4.3.3"><b>下载 ArcaeaCN Tool</b><span>86.02 MiB</span><small>纯净版支持离线查分与成绩导出。背景音乐、谱面与世界地图、曲包封面和高清立绘按需下载。</small></a>
+</div>
 <div class="mirrors">
 <a href="https://pan.baidu.com/s/1vMVSOs74l_ubYdBMwUYMfg?pwd=syqe" target="_blank" rel="noopener noreferrer">百度网盘<small>提取码 syqe</small></a>
 <a href="https://yun.139.com/shareweb/#/w/i/2zZhp01pHaLqq" target="_blank" rel="noopener noreferrer">中国移动云盘</a>
@@ -428,8 +437,15 @@ html.immersive body header{backdrop-filter:none}
    await navigator.clipboard.writeText(number.textContent);
    button.textContent='已复制';
   }catch{
-   const selection=window.getSelection();
-   selection.selectAllChildren(number);
+   let box=document.getElementById('manualGroup');
+   if(!box){
+    box=document.createElement('input');
+    box.id='manualGroup';box.readOnly=true;box.value=number.textContent;
+    box.setAttribute('aria-label','手动复制 QQ 群号');
+    box.style.cssText='width:11ch;font:inherit;color:inherit;background:transparent;border:0;padding:0';
+    number.after(box);number.hidden=true;
+   }
+   box.focus();box.select();
    button.textContent='请手动复制';
   }
   clearTimeout(timer);

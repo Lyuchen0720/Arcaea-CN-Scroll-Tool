@@ -302,7 +302,17 @@
   }
 </style>
 <link rel="stylesheet" href="off/arc-theme.css">
-</head>
+<style>/* Keep text editing available while preventing page-wide selection. */
+html, html body, html body * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+html body :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
+html body [contenteditable]:not([contenteditable="false"]) * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+</style></head>
 
 <body>
 <div class="pagehead">
