@@ -1111,5 +1111,15 @@
     "file": "6ce8162c92cdd3e893ccf9ee523c992f5da863d61f5a41eb4f2b266e48c6a3d5.webp",
     "source": "v4.0-preview.71/web.zip/songs.html",
     "sha256": "ddb60022df4369eced474a331c9b740756e916fe30274e5c7bbdff0abecb5080"
+  },
+  "v4.4.0": {
+    "file": "15a76d3b55c6bc320779489a27b8be217b104bd2d0b9dbde1d024a9a457f377f.webp",
+    "source": "local development build 72 / about.html",
+    "sha256": "d5cd216b42675a68c9ec04b543389f1498e55f5ad2abd261714f9b2f5bdc10c6"
+  },
+  "v4.5.0": {
+    "file": "72ac71da80b5b05ad6bc05b4718b0a2b053cc9c0dcebf608bdb5c1139b91aa93.webp",
+    "source": "v4.0-preview.81/web.zip/songs.html",
+    "sha256": "e0bf737ab3bffa2573bd1b1d66d8e5a66ce2e55bad34c16c8cb3178d9f39f672"
   }
 }
