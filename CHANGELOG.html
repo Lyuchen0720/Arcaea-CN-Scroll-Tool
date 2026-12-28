@@ -914,6 +914,17 @@ var CLIENT_LOG = [
       "安装前先校验并复用已有资源，仅获取缺失或有变化的资源包。下载失败时保留原安装。",
       "移除启动时重复显示的图标和文字，减少画面切换时的闪烁。"
     ]
+  },
+  {
+    "tag": "v4.3.6",
+    "title": "ArcaeaCN_Tool v4.3.6",
+    "at": "2026-12-28",
+    "lines": [
+      "新增十张界面背景，支持在「软件设置 → 外观与窗口」固定一张或每次启动随机切换，加入分层玻璃碎片浮动效果。",
+      "优化成绩、谱面、世界、日志、介绍和设置页面的深浅色外观，统一面板质感、入场动画与按压反馈。",
+      "修复单曲成绩图中 PURE MEMORY 标识被纵向压缩的问题。",
+      "修复 3D 谱面中瞬时连接段缺失的问题，正确显示红蓝弧线。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -978,6 +989,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.3.6": "6ce8162c92cdd3e893ccf9ee523c992f5da863d61f5a41eb4f2b266e48c6a3d5.webp",
   "v4.3.5": "54b2dd4507dcd7fad4eb9897925f85e773429634e446a6f1fb0239319564aa3e.webp",
   "v4.3.4": "54b2dd4507dcd7fad4eb9897925f85e773429634e446a6f1fb0239319564aa3e.webp",
   "v1.0.0": "d353905deba7195aa5621da1900eb0c495d1d1342ed2555ca0e73f00a8e1c5ac.webp",
