@@ -954,6 +954,16 @@ var CLIENT_LOG = [
       "移除旧托盘快捷面板。左键单击托盘图标可收起或恢复当前窗口，右键仍可打开快捷菜单。",
       "修复 2D 看谱时滚轮缩放带动进度跳动的问题。横向和纵向均以当前时间为中心缩放。本机最高分改用账号标签和快照日期，隐藏内部标识。"
     ]
+  },
+  {
+    "tag": "v4.5.1",
+    "title": "ArcaeaCN_Tool v4.5.1",
+    "at": "2026-12-29",
+    "lines": [
+      "调整 3D 看谱的天键、地键与长条外观。地键沿轨道边缘排列，六键展开时侧轨与判定线同步延伸。",
+      "红蓝弧线经过判定位置后，已判定的部分随即消失。新增菱形触点与高度提示，改善急转处的断口和重复蛇头。",
+      "修复 2D 看谱中部分瞬时连接段缺失的问题。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1018,6 +1028,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.5.1": "69c64c58159735583bba820f2fe32920f7dbdb1286608c992ac7c5cfc24ec22f.webp",
   "v4.4.0": "15a76d3b55c6bc320779489a27b8be217b104bd2d0b9dbde1d024a9a457f377f.webp",
   "v4.5.0": "72ac71da80b5b05ad6bc05b4718b0a2b053cc9c0dcebf608bdb5c1139b91aa93.webp",
   "v4.3.6": "6ce8162c92cdd3e893ccf9ee523c992f5da863d61f5a41eb4f2b266e48c6a3d5.webp",
