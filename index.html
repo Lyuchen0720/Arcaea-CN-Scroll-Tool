@@ -130,7 +130,7 @@ footer{background:#141122;color:#cbc4dc;text-align:center;padding:40px 5%;font-s
 footer a{padding:0 10px}
 footer p{margin-top:9px}
 
-@media(min-width:881px){
+@media(min-width:800px) and (orientation:landscape), (min-width:1101px) and (orientation:portrait){
  section.left .art{right:49%;mask-image:linear-gradient(90deg,black 92%,transparent 105%)}
  section:not(#start) .actor{max-height:96%;top:56%;max-width:105%}
  #recent .actor,#ptt .actor,#device .actor{left:47%}
@@ -139,12 +139,12 @@ footer p{margin-top:9px}
  .copy .fine{max-width:38em}
  #best .fan{right:6.5%}
 }
-@media(min-width:881px) and (max-width:1100px){
+@media(min-width:800px) and (max-width:1100px) and (orientation:landscape){
  #start .actor{width:110%}
  .result b{font-size:21px}
  .result small{font-size:11px}
 }
-@media(max-width:880px){
+@media(max-width:799px), (max-width:1100px) and (orientation:portrait){
  nav{width:94%;gap:14px;font-size:12px;height:60px}nav img{width:83px}#theme{padding:2px}
  #rail{display:none}
  section{display:block;padding:0 0 74px;min-height:0}
@@ -223,7 +223,7 @@ body.intro .night:before{opacity:.15}
 body.intro #best{--base:#171322;--a:#372b53;--b:#231b34}
 body.intro #chart{--base:#100e1b;--a:#44243e}
 body.intro #download{--a:#f3e7ef;--b:#f5f1fa}
-@media(min-width:881px){
+@media(min-width:800px) and (orientation:landscape), (min-width:1101px) and (orientation:portrait){
  body.intro #start .art{inset-inline-start:45%}
  body.intro #start h1{font-size:clamp(44px,5.1vw,90px)}
  body.intro :is(#recent,#library,#device){min-height:80svh}
@@ -258,7 +258,7 @@ html[data-theme=dark] .mirrors a{background:#372d4b}
 .links{display:flex;flex-wrap:wrap;gap:12px 22px;color:var(--tint);font-size:14px;font-weight:600}
 .links a:hover,.fine a:hover{text-decoration:underline}
 html[data-theme=dark] .package:not(:first-child){background:#372d4b}
-@media(max-width:880px){#download .art{display:none}#download{padding-top:44px}#download .package{padding:14px 16px}#download .package b{font-size:17px}}
+@media(max-width:799px), (max-width:1100px) and (orientation:portrait){#download .art{display:none}#download{padding-top:44px}#download .package{padding:14px 16px}#download .package b{font-size:17px}}
 .immersive{scroll-behavior:auto;overflow-anchor:none}
 html.immersive body header{backdrop-filter:none}
 .immersive .actor,.immersive section.night:before{filter:none}
@@ -266,7 +266,7 @@ html.immersive body header{backdrop-filter:none}
 .immersive body main :is(.opening-story,.feature-story){display:contents}
 .immersive body main section[data-title]{display:none;position:relative;top:auto;height:auto;margin:0}
 .immersive body main section[data-title]:is(.showing,.leaving){display:flex}
-@media(max-width:880px){.immersive body main section[data-title]:is(.showing,.leaving){display:block}}
+@media(max-width:799px), (max-width:1100px) and (orientation:portrait){.immersive body main section[data-title]:is(.showing,.leaving){display:block}}
 .immersive body main section[data-title].leaving{position:fixed;inset:0 0 auto;z-index:1;pointer-events:none}
 .immersive body main section.showing{z-index:2}
 .immersive body main section .copy>*,.immersive body #start .actor{animation:none}
@@ -275,7 +275,7 @@ html.immersive body header{backdrop-filter:none}
 .immersive .spark{position:fixed;pointer-events:none;z-index:4;background:#f7f0ff;border:1px solid #c9a6ff}
 .immersive body main section[data-title]{min-height:100svh}
 .immersive body main section[data-title].leaving{overflow:hidden;pointer-events:none}
-@media(max-width:880px){.immersive #download{padding-top:80px}}
+@media(max-width:799px), (max-width:1100px) and (orientation:portrait){.immersive #download{padding-top:80px}}
 </style><style id="download-layout">
 #download .copy{max-width:610px}
 #download .art{mask-image:linear-gradient(90deg,transparent 6%,black 16%)}
@@ -302,6 +302,100 @@ html.immersive body header{backdrop-filter:none}
 #download .package span{font-size:12px}
 #download .package b{font-size:15px}
 }
+</style>
+<style id="tablet-layout">
+@media (min-width:600px) and (max-width:1366px){
+ nav{width:90%;height:64px;gap:22px;font-size:15px}
+ nav img{width:112px}
+ nav a,.links a,.textlink{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+ .controls button,#copyGroup,.pill,#start .release,summary{min-height:44px;min-width:44px}
+ #rail a{width:44px;height:44px}
+ #rail{right:0}
+ #rail a:hover:after{display:none}
+ .actions{margin-top:20px}
+ .path{padding-inline:2%}
+ .graph{padding-inline:8px}
+ #download .links{padding-block:4px}
+ #download .old-tool summary{padding-block:12px}
+ #chart video{max-width:100%}
+}
+@media (min-width:600px) and (max-width:1100px) and (orientation:portrait),
+       (min-width:600px) and (max-width:799px) and (orientation:landscape){
+ .immersive body main section[data-title]:is(.showing,.leaving){
+  display:flex;flex-direction:column;justify-content:center;padding:64px 0 32px;
+ }
+ section .art,section.left .art,#start .art{
+  flex:1 0 160px;width:100%;max-width:760px;height:auto;max-height:60svh;
+ }
+ .art .actor,#start .actor{top:51%;height:102%}
+ .wrap{max-width:620px;margin:0 auto}
+ .copy p{font-size:17px;line-height:1.7}
+ .actions{font-size:16px}
+ h1,h2{font-size:clamp(38px,5.6vw,58px)}
+ .kicker{font-size:12px}
+ #start h1{font-size:clamp(48px,7vw,72px)}
+ #best .art{margin-bottom:100px}
+ #best .fan{top:min(46svh,62vw);width:min(68%,420px)}
+ #chart video{width:min(100%,54svh)}
+ #export .sheet{width:min(100%,34svh,390px)}
+ #export .sheet.tall{width:min(21svh,224px)}
+ #guide .art{max-height:32svh;flex-basis:100px}
+ #guide .wrap,#download .wrap{margin-block:auto}
+ #download .copy{max-width:100%}
+ .result small{font-size:13px}
+ .result b{font-size:28px}
+}
+@media (min-width:800px) and (max-width:1366px) and (orientation:landscape){
+ section{padding:80px 0 32px}
+ .wrap{width:87%}
+ .edge{bottom:16px;left:6.5%;right:6.5%}
+ .kicker{margin-bottom:14px}
+ .copy p{margin-top:14px;font-size:16px;line-height:1.65}
+ .demo,.graph,.path{margin-top:18px}
+ #export .sheet{width:min(93%,43svh,380px)}
+ #export .sheet.tall{width:min(28svh,224px)}
+ #download .art{mask-image:linear-gradient(90deg,transparent 11%,black 22%)}
+ #download .links{gap:4px 14px}
+ #download .mirrors a{font-size:14px}
+ #download .package{padding:12px 14px}
+ #download .package b{font-size:16px}
+ #download .package span{font-size:13px}
+ #download .group-download{margin:10px 0;padding:10px}
+ #download .packages{margin:12px 0}
+ #guide ol>li{margin:8px 0}
+}
+@media (min-width:800px) and (max-width:1366px) and (max-height:700px){
+ section{padding:72px 0 18px}
+ .edge{display:none}
+ .copy h2,#download h2{font-size:32px}
+ .copy p,#download .platform{margin-top:8px}
+ .actions,.demo{margin-top:12px}
+ #download .kicker{display:none}
+ #download .links{font-size:13px}
+}
+@media (min-width:600px) and (max-width:1100px) and (orientation:portrait){
+ #download .art{display:block;mask-image:linear-gradient(black 72%,transparent);max-height:43svh}
+ #download .actor{height:110%;top:55%}
+ #download .wrap{margin-block:0}
+ .copy p,#download .copy>p{max-width:100%}
+}
+@media (min-width:800px) and (max-width:1366px) and (max-height:720px){
+ #guide .art{display:none}
+ #guide .copy{width:100%;display:grid;grid-template-columns:46% 49%;column-gap:5%;align-content:center}
+ #guide .copy>:is(.kicker,h2,ol,.actions){grid-column:1}
+ #guide .copy>h3{grid-column:2;grid-row:1;margin:0!important}
+ #guide details{grid-column:2}
+ #guide h2{grid-row:2}
+ #guide ol{grid-row:3/7}
+ #guide .actions{grid-row:7;margin-top:0}
+ #guide details:nth-of-type(1){grid-row:2}
+ #guide details:nth-of-type(2){grid-row:3}
+ #guide details:nth-of-type(3){grid-row:4}
+ #guide details:nth-of-type(4){grid-row:5}
+ #guide details:nth-of-type(5){grid-row:6}
+ #guide details:nth-of-type(6){grid-row:7}
+}
+@media (min-width:800px) and (max-height:580px){#rail{display:none}}
 </style>
 <style>/* Keep text editing available while preventing page-wide selection. */
 html, html body, html body * {
