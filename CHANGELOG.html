@@ -170,7 +170,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
   
   <div class="arc-bar">
     <div class="arc-brand"><img src="off/arc-cn.png" alt="韵律源点"></div>
-    <ul class="arc-tabs"><li><a href="index.html#download">下载客户端</a></li><li><a href="songs.html">歌曲概览</a></li><li class="on" aria-current="page">更新</li><li><a href="index.html">介绍</a></li></ul>
+    <ul class="arc-tabs"><li><a href="index.html#download">下载客户端</a></li><li><a href="index.html#guide">教程</a></li><li class="on" aria-current="page">更新</li><li><a href="index.html">介绍</a></li></ul>
   </div>
   <div class="hex"><b>更新日志</b><small>CHANGELOG</small></div>
 </div>
@@ -191,7 +191,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
   </main>
 
   <div class="pgfoot">
-    <div><a href="index.html#download">下载客户端</a><span class="sep">·</span><a href="songs.html">歌曲概览</a><span class="sep">·</span><a href="index.html">介绍</a></div>
+    <div><a href="index.html#download">下载客户端</a><span class="sep">·</span><a href="index.html#guide">教程</a><span class="sep">·</span><a href="index.html">介绍</a></div>
     <div class="fa">曲绘版权归 <b>lowiro</b> 所有，仅用于曲目识别</div>
   </div>
 </div>
@@ -974,6 +974,15 @@ var CLIENT_LOG = [
       "曲目预览卡显示曲绘、曲师、难度、定数、BPM、中英文曲包名和谱师。点击底部按钮可进入完整图鉴并定位当前难度。",
       "同一难度打开后可直接回到谱面，连续变速点可展开并精确定位到毫秒。侧栏开关、刷新和导出按钮标明操作范围。"
     ]
+  },
+  {
+    "tag": "v4.5.3",
+    "title": "ArcaeaCN_Tool v4.5.3",
+    "at": "2026-12-29",
+    "lines": [
+      "3D 谱面可按曲目与难度切换背景，并提供节拍光效开关。",
+      "优化六键天键、投影、打击效果与轨道显示，修正 2D 横向位置。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1038,6 +1047,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.5.3": "ea9922d0b57f5e3ac62063fc932f6edf8edf0245befb24b44d64b7b02fc0f690.webp",
   "v4.5.2": "35b3db9f3267f4140383cc2eab58036add27d5abaa7bac524ba3519f3daab804.webp",
   "v4.5.1": "69c64c58159735583bba820f2fe32920f7dbdb1286608c992ac7c5cfc24ec22f.webp",
   "v4.4.0": "15a76d3b55c6bc320779489a27b8be217b104bd2d0b9dbde1d024a9a457f377f.webp",
