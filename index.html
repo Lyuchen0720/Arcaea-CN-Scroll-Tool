@@ -67,7 +67,6 @@ em{font-style:normal;background:linear-gradient(110deg,#5266c4,#9462cb 62%,#d665
 #rail a[aria-current]:before{background:#af7bde;scale:1.35;outline:1px solid #b383d9;outline-offset:3px}
 #rail a:hover:after,#rail a:focus-visible:after{position:absolute;right:28px;content:attr(aria-label);background:#232138;color:white;white-space:nowrap;font-size:12px;padding:4px 10px;border-radius:5px}
 /* Project each note from the lane vanishing point to its own hit position. */
-#chart .notes{transform-box:view-box;transform-origin:240px -130px;transform:scale(var(--rest))}
 .demo{position:relative;margin-top:32px}
 #recent{--a:#d6f2ff;--b:#eeeaff;--bg:url(off/sec/results_bg.png);--size:121%;--cy:55%}
 .result{display:grid;grid-template-columns:26% 1fr 14%;gap:5%;align-items:center;max-width:480px;border-block:1px solid #9586ad55;padding:20px 0}
@@ -102,7 +101,7 @@ em{font-style:normal;background:linear-gradient(110deg,#5266c4,#9462cb 62%,#d665
 .controls{display:flex;gap:12px;margin-top:14px}
 .controls button{border:1px solid #9a90ad99;width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center}
 #chart{--base:#090817;--a:#48153c;--b:#140d27;--bg:url(jackets/tempestissimo.webp)}
-#chart svg{width:100%;max-height:31vh;display:block}
+#chart video{display:block;width:min(100%,66vh);height:auto;aspect-ratio:32/15;border-radius:14px;box-shadow:0 12px 32px #09051755;outline:1px solid #ffffff38}
 #unlock{--bg:url(jackets/designant.webp);--a:#592136;--b:#260e21;--tint:#ffc2bd}
 .path{display:flex;align-items:center;gap:6%;margin-top:36px}
 .path img{width:21%;rotate:45deg;scale:.78;border:2px solid #ffe0cb;box-shadow:0 0 22px #ff819f55}
@@ -191,9 +190,7 @@ footer p{margin-top:9px}
  .active .path img:last-child{animation-delay:.95s}
  .active .graph path{stroke-dasharray:1;animation:draw 1.8s .42s ease-out backwards}
  .active .deviceDemo i:after{animation:send 2.2s ease-in-out 2}
- .active .notes{animation:notes 2s cubic-bezier(.35,0,.75,.45) var(--delay) 2}
  details[open] p{animation:rise .4s}
- @keyframes notes{0%{transform:scale(.409);opacity:0}10%{opacity:1}96%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
  @keyframes send{from{left:0;opacity:0}50%{opacity:1}to{left:100%;opacity:0}}
  @keyframes draw{from{stroke-dashoffset:1}}
  @keyframes focusIn{from{scale:1.07;opacity:0}to{scale:1;opacity:1}}
@@ -392,18 +389,10 @@ html body [contenteditable]:not([contenteditable="false"]) * {
 <div class="wrap"><div class="copy"><div class="kicker">07　 /　 Chart Preview</div>
 <h2>看清下一段，<br><em>手该往哪走。</em></h2>
 <p>在客户端歌曲概览中打开 2D 或 3D 谱面，缩放查看交叉、换手和密集音符。</p>
-<svg class="demo" viewBox="0 0 480 210" aria-label="红蓝交叉的谱面示意" role="img">
-<defs><linearGradient id="lane" x2="0" y2="1"><stop stop-color="#7365aa" stop-opacity="0"/><stop offset="1" stop-color="#7365aa" stop-opacity=".55"/></linearGradient></defs>
-<path fill="url(#lane)" stroke="#b994eb70" d="M146 4H334L470 198H10Z"/>
-<path d="M240 4V198M193 4L125 198M287 4L355 198" stroke="#fff4"/>
-<g fill="#dfd4ff">
-<rect class="notes" style="--delay:-1.2s;--rest:.65" x="24" y="191" width="87" height="7"/>
-<rect class="notes" style="--delay:-.85s;--rest:.55" x="369" y="191" width="87" height="7"/>
-<rect class="notes" style="--delay:-1.65s;--rest:.87" x="254" y="191" width="87" height="7" fill="#bdaaff"/>
-</g>
-<g fill="none" stroke-width="12"><path stroke="#61d9ff" d="M67.5 198Q67.5 192 68.5 187C90 55 344 123 281 6"/><path stroke="#ff619d" d="M412.5 198Q412.5 193 408 187C348 96 140 85 197 6"/></g>
-<path d="M10 198H470" stroke="white" stroke-width="3"/></svg>
-<div class="actions"><a class="textlink" href="#download">下载客户端</a><span class="cap">谱面示意</span></div>
+<video class="demo" width="960" height="450" muted loop playsinline preload="none" poster="chart-demo.jpg" aria-label="客户端 3D 谱面演示，红蓝轨迹交叉，音符沿轨道落下">
+<source src="chart-demo.mp4" type="video/mp4">
+</video>
+<div class="actions"><a class="textlink" href="#download">下载客户端</a><span class="cap">客户端 3D 演示</span></div>
 </div></div></section></div>
 <section id="unlock" class="night" data-art="10u" data-title="解锁攻略">
 <div class="wrap"><div class="copy"><div class="kicker">08　 /　 Song Guide</div>
@@ -487,6 +476,22 @@ html body [contenteditable]:not([contenteditable="false"]) * {
 <script>
 const $=s=>document.querySelector(s),sections=[...document.querySelectorAll('main section')];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const chartDemo = $('#chart video');
+let chartVisible = false;
+function syncChartDemo(){
+ if(!chartVisible || document.hidden || reduce.matches){
+  chartDemo.pause();
+  return;
+ }
+ chartDemo.play().catch(()=>{}); // Keep the poster if autoplay is blocked.
+}
+new IntersectionObserver(([entry])=>{
+ chartVisible = entry.intersectionRatio >= .25;
+ syncChartDemo();
+},{threshold:.25}).observe(chartDemo);
+document.addEventListener('visibilitychange',syncChartDemo);
+reduce.addEventListener('change',syncChartDemo);
+
 const root=document.documentElement;
 const songs=['nnglooms','ringedgenesis','grievouslady','tempestissimo','fractureray','aegleseeker','designant','swansong','renegade','neowings','breachoffaith','deinosphainein','lamentrain','arghena','testify'];
 function tile(id){const img=new Image();img.alt='';img.loading='lazy';img.src='jackets/'+id+'.webp';return img}
