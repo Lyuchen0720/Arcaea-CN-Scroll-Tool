@@ -396,6 +396,24 @@ html.immersive body header{backdrop-filter:none}
  #guide details:nth-of-type(6){grid-row:7}
 }
 @media (min-width:800px) and (max-height:580px){#rail{display:none}}
+/* Keep Safari's toolbar and elastic page scroll outside the scene scroller. */
+@media (min-width:600px) and (any-pointer:coarse){
+ html.immersive{overflow:hidden;overscroll-behavior-y:none}
+ html.immersive body{
+  position:fixed;inset:0;height:100%;height:100dvh;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none;overflow-anchor:none;
+ }
+ html.immersive body main section[data-title]{min-height:100%;min-height:100dvh}
+ html.immersive body main{min-height:100%}
+ html.immersive body main section.showing.single-screen{touch-action:pan-x pinch-zoom}
+}
+@media (min-width:800px) and (orientation:landscape) and (max-height:760px) and (any-pointer:coarse){
+ #download{padding-block:74px 14px}
+ #download .kicker{display:none}
+ #download h2{font-size:clamp(32px,3.5vw,42px)}
+ #download .copy>p{margin-top:8px}
+ #download .copy>p:not(.platform){max-width:none}
+}
 </style>
 <style>/* Keep text editing available while preventing page-wide selection. */
 html, html body, html body * {
@@ -421,7 +439,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
 <main>
 <div class="opening-story"><section id="start" data-title="介绍" data-art="91">
 <div class="wrap"><div class="copy">
-<div class="kicker">ArcaeaCN Tool <a class="release" href="CHANGELOG.html" title="查看更新日志">最新版本 v4.5.3</a></div>
+<div class="kicker">ArcaeaCN Tool <a class="release" href="CHANGELOG.html" title="查看更新日志">最新版本 v4.5.4</a></div>
 <h1>每一次触碰，<br><em>都值得记录。</em></h1>
 <p>用 Windows 客户端查看国服成绩、追踪 BEST 50，浏览歌曲与谱面。</p>
 <div class="actions"><a class="primary" href="#download">下载客户端</a><a class="textlink" href="#guide">教程</a></div>
@@ -508,10 +526,10 @@ html body [contenteditable]:not([contenteditable="false"]) * {
 <div class="wrap"><div class="copy"><div class="kicker">10　 /　 Windows 10 · 11</div>
 <h2>下载<em>客户端</em></h2>
 <!-- client-downloads -->
-<p class="platform">v4.5.3 · Windows 10 / 11 · x64</p>
+<p class="platform">v4.5.4 · Windows 10 / 11 · x64</p>
 <p>只查成绩可选纯净版。想看 3D 谱面，请勾选「谱面查看与世界地图」，背景和光效已包含在内。</p>
 <div class="packages">
-<a class="package" href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.5.3-Setup-x64.exe?v=4.5.3"><b>下载 ArcaeaCN Tool</b><span>94.34 MiB</span><small>安装后可在「软件设置 → 存储管理」增减资源。</small></a>
+<a class="package" href="https://download.arcaeacntool.top/ArcaeaCN_Tool-v4.5.4-Setup-x64.exe?v=4.5.4"><b>下载 ArcaeaCN Tool</b><span>95.21 MiB</span><small>安装后可在「软件设置 → 存储管理」增减资源。</small></a>
 </div>
 <div class="mirror-label"><span>备用下载</span><span>百度网盘提取码 <b>syqe</b></span></div>
 <div class="mirrors">
@@ -531,7 +549,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
 <div class="wrap"><div class="copy"><div class="kicker">11　 /　 Get Started</div>
 <h2>在客户端查分</h2>
 <ol><li>在模拟器中打开游戏，同步自己的成绩。</li><li>打开客户端「成绩」页，确认已连接到正确的模拟器。</li><li>点击「提取成绩」，查看最近成绩和 BEST 50。</li></ol>
-<div class="actions"><a class="textlink" href="tutorial.png?v=4.5.3">图文教程</a><a class="textlink" href="https://www.bilibili.com/video/BV1PMUCzqEaH/">视频教程</a></div>
+<div class="actions"><a class="textlink" href="tutorial.png?v=4.5.4">图文教程</a><a class="textlink" href="https://www.bilibili.com/video/BV1PMUCzqEaH/">视频教程</a></div>
 <h3 style="margin:32px 0 10px">常见问题</h3>
 
 <details><summary>不下载也能使用吗？</summary><p>官网提供<a href="#guide">使用教程</a>和<a href="CHANGELOG.html">更新日志</a>。浏览歌曲、查看谱面和查分请使用 Windows 客户端。</p></details>
@@ -684,7 +702,7 @@ function showScene(next,animate=true){
  if(next<0||next>=sections.length)return;
  const direction=Math.sign(next-scene),old=sections[scene],target=sections[next];
  finishScene();
- const offset=scrollY;
+ const offset=sceneScroller().scrollTop;
  old.classList.remove('showing');
  if(animate&&direction&&!reduce.matches){
   leaving=old;
@@ -697,7 +715,8 @@ function showScene(next,animate=true){
   history.replaceState(null,'','#'+target.id);
  target.classList.add('showing','active');
  document.body.classList.toggle('lastScene',scene===sections.length-1);
- scrollTo({top:0,behavior:'instant'});
+ sceneScroller().scrollTop=0;
+ syncSceneSize();
  rail.forEach((a,i)=>i===scene?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
  root.style.setProperty('--read',scene/(sections.length-1));
  prepareScene(scene+1);
@@ -741,8 +760,21 @@ function prepareScene(i){
   }
  });
 }
+const tabletScroll=matchMedia('(min-width:600px) and (any-pointer:coarse)');
+function sceneScroller(){
+ return tabletScroll.matches?document.body:document.scrollingElement;
+}
+function syncSceneSize(){
+ const scroller=sceneScroller(),current=sections[scene];
+ current.classList.toggle('single-screen',tabletScroll.matches && scroller.scrollHeight<=scroller.clientHeight+3);
+}
+const sceneResize=new ResizeObserver(syncSceneSize);
+sceneResize.observe(document.body);
+sections.forEach(s=>sceneResize.observe(s));
+tabletScroll.addEventListener('change',syncSceneSize);
 function canRead(sign){
- return sign>0?scrollY+innerHeight<root.scrollHeight-3:scrollY>3;
+ const scroller=sceneScroller();
+ return sign>0?scroller.scrollTop+scroller.clientHeight<scroller.scrollHeight-3:scroller.scrollTop>3;
 }
 function sceneWheel(e){
  if(e.ctrlKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
@@ -760,7 +792,7 @@ function sceneWheel(e){
 let swipe=null;
 addEventListener('touchstart',e=>{
  const p=e.touches[0];
- swipe=e.touches.length===1?
+ swipe=e.touches.length===1 && (window.visualViewport?.scale??1)<=1.01?
   {x:p.clientX,y:p.clientY,top:!canRead(-1),bottom:!canRead(1)}:null;
 },{passive:true});
 // Stop native momentum only when a gesture begins at a section boundary.

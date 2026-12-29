@@ -983,6 +983,17 @@ var CLIENT_LOG = [
       "3D 谱面可按曲目与难度切换背景，并提供节拍光效开关。",
       "优化六键天键、投影、打击效果与轨道显示，修正 2D 横向位置。"
     ]
+  },
+  {
+    "tag": "v4.5.4",
+    "title": "ArcaeaCN_Tool v4.5.4",
+    "at": "2026-12-30",
+    "lines": [
+      "新增「定数完成表」，按等级查看已玩和未玩谱面、最高分及 FAR / LOST，支持复制和导出图片。",
+      "3D 谱面预览重做红蓝弧线和蛇头，调整天键、地键、双押连线、天空线与打击特效，支持六轨显示。",
+      "沉浸预览可直接暂停和拖动进度。匹配本地音乐后，音乐、进度条、模拟分数与连击同步前进或回退。",
+      "优化最近成绩结算图，修正通关状态和搭档展示，缺失的历史成绩与最大连击不再用推测值填充。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1047,6 +1058,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.5.4": "33a861b73b996159ce0e0e366019cfbde244a95ed40aa7e30a87df10b3754605.webp",
   "v4.5.3": "ea9922d0b57f5e3ac62063fc932f6edf8edf0245befb24b44d64b7b02fc0f690.webp",
   "v4.5.2": "35b3db9f3267f4140383cc2eab58036add27d5abaa7bac524ba3519f3daab804.webp",
   "v4.5.1": "69c64c58159735583bba820f2fe32920f7dbdb1286608c992ac7c5cfc24ec22f.webp",
