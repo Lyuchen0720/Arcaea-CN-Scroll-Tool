@@ -964,6 +964,16 @@ var CLIENT_LOG = [
       "红蓝弧线经过判定位置后，已判定的部分随即消失。新增菱形触点与高度提示，改善急转处的断口和重复蛇头。",
       "修复 2D 看谱中部分瞬时连接段缺失的问题。"
     ]
+  },
+  {
+    "tag": "v4.5.2",
+    "title": "ArcaeaCN_Tool v4.5.2",
+    "at": "2026-12-29",
+    "lines": [
+      "在 BEST 50、最近成绩和 PTT 提分推荐中，左键点击曲目查看歌曲信息，右键查看成绩轨迹。",
+      "曲目预览卡显示曲绘、曲师、难度、定数、BPM、中英文曲包名和谱师。点击底部按钮可进入完整图鉴并定位当前难度。",
+      "同一难度打开后可直接回到谱面，连续变速点可展开并精确定位到毫秒。侧栏开关、刷新和导出按钮标明操作范围。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1028,6 +1038,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.5.2": "35b3db9f3267f4140383cc2eab58036add27d5abaa7bac524ba3519f3daab804.webp",
   "v4.5.1": "69c64c58159735583bba820f2fe32920f7dbdb1286608c992ac7c5cfc24ec22f.webp",
   "v4.4.0": "15a76d3b55c6bc320779489a27b8be217b104bd2d0b9dbde1d024a9a457f377f.webp",
   "v4.5.0": "72ac71da80b5b05ad6bc05b4718b0a2b053cc9c0dcebf608bdb5c1139b91aa93.webp",
