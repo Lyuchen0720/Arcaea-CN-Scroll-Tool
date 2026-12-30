@@ -1005,6 +1005,16 @@ var CLIENT_LOG = [
       "3D 谱面预览适配 11 英寸 iPad Pro 横屏比例，修复部分红弧转折处的断层。",
       "谱面预览流速统一为 1.0 至 6.5，每档 0.5，默认 5.0。"
     ]
+  },
+  {
+    "tag": "v4.5.6",
+    "title": "ArcaeaCN_Tool v4.5.6",
+    "at": "2026-12-30",
+    "lines": [
+      "3D 谱面预览从头播放时，等音乐加载就绪后准备 1 秒再起播。暂停续播和拖动进度条无需重复等待。",
+      "B50 成绩图可切换显示等级或具体定数，横版和竖版都会记住上次选择。",
+      "修复单曲和 B50 成绩图的 PTT 徽章提前摘星问题。一星、二星、三星分别从 12.000、12.500、13.000 开始。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1069,6 +1079,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.5.6": "589e47a02a56184f5c9ad2a656811ae96a61a585b4a6950088b3be53af06852b.webp",
   "v4.5.5": "dbe78665bba9045e179ccbf6a2d94e6233306b9bae7d1b92693cba9697f9b3d3.webp",
   "v4.5.4": "33a861b73b996159ce0e0e366019cfbde244a95ed40aa7e30a87df10b3754605.webp",
   "v4.5.3": "ea9922d0b57f5e3ac62063fc932f6edf8edf0245befb24b44d64b7b02fc0f690.webp",
