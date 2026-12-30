@@ -1015,6 +1015,16 @@ var CLIENT_LOG = [
       "B50 成绩图可切换显示等级或具体定数，横版和竖版都会记住上次选择。",
       "修复单曲和 B50 成绩图的 PTT 徽章提前摘星问题。一星、二星、三星分别从 12.000、12.500、13.000 开始。"
     ]
+  },
+  {
+    "tag": "v4.5.7",
+    "title": "ArcaeaCN_Tool v4.5.7",
+    "at": "2026-12-30",
+    "lines": [
+      "歌曲概览与 B50 可导出单曲历史最高成绩。悬停 B50 曲目查看详情，左键查看轨迹，右键快速导出。",
+      "新增 PM30、FR30 和理论值展示墙，支持横竖版、具体定数、隐私选项及分页导出。",
+      "成绩操作区调整为两行，放大四个导出按钮。新增推分战报，可对比同账号两份快照，查看最高分提升、新增记录和 B30 变化，并保存或复制图片。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1079,6 +1089,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.5.7": "a8fb494848c64eb5fb8dd5447b0479cf50982ba2dcd6cffb9b07a120f30dddfa.webp",
   "v4.5.6": "589e47a02a56184f5c9ad2a656811ae96a61a585b4a6950088b3be53af06852b.webp",
   "v4.5.5": "dbe78665bba9045e179ccbf6a2d94e6233306b9bae7d1b92693cba9697f9b3d3.webp",
   "v4.5.4": "33a861b73b996159ce0e0e366019cfbde244a95ed40aa7e30a87df10b3754605.webp",
