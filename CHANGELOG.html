@@ -1025,6 +1025,17 @@ var CLIENT_LOG = [
       "新增 PM30、FR30 和理论值展示墙，支持横竖版、具体定数、隐私选项及分页导出。",
       "成绩操作区调整为两行，放大四个导出按钮。新增推分战报，可对比同账号两份快照，查看最高分提升、新增记录和 B30 变化，并保存或复制图片。"
     ]
+  },
+  {
+    "tag": "v4.5.8",
+    "title": "ArcaeaCN_Tool v4.5.8",
+    "at": "2026-12-30",
+    "lines": [
+      "查分与个人中心合并，成绩页独立显示最近成绩与 B50。定数完成表、成就榜单、推分战报和 CSV 导出集中到个人中心。",
+      "设置页改为外观与偏好、成绩与同步、资源与存储、关于与更新四个分区，新增存储占用分类和成绩启动页。",
+      "窗口尺寸可按屏幕选择固定档位，支持记忆和最大化还原。取消界面缩放，谱面预览保留独立控制。",
+      "查分、成绩和设置分区采用不同角色立绘，最近成绩曲名沿用单曲成绩图字体并加粗。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1089,6 +1100,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.5.8": "b12e69e593117ac27fdac7370ad73e3f172c17200285108af824757412bed7d3.webp",
   "v4.5.7": "a8fb494848c64eb5fb8dd5447b0479cf50982ba2dcd6cffb9b07a120f30dddfa.webp",
   "v4.5.6": "589e47a02a56184f5c9ad2a656811ae96a61a585b4a6950088b3be53af06852b.webp",
   "v4.5.5": "dbe78665bba9045e179ccbf6a2d94e6233306b9bae7d1b92693cba9697f9b3d3.webp",
