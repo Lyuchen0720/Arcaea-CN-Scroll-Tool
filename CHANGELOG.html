@@ -1044,6 +1044,16 @@ var CLIENT_LOG = [
     "lines": [
       "客户端内置图文教程与官网同步更新，使用新版界面截图，分步介绍查分、单曲与 B50 导出、个人中心、谱面预览和窗口设置。"
     ]
+  },
+  {
+    "tag": "v4.6.0",
+    "title": "ArcaeaCN_Tool v4.6.0",
+    "at": "2026-12-30",
+    "lines": [
+      "所有 3D 谱面预览支持原版打击音效。地键、天键、长按和弧线按谱面时间触发，同类双押合并发声。",
+      "在谱面侧栏「设置」中可单独开关打击音效，音量可调 0% 至 100%，默认 70%，自动记住选择。",
+      "优化变速、暂停和拖动进度后的音效同步，校准两份特定版本的本地曲目音频。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1108,6 +1118,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.6.0": "0f7b235546176c479bbc640c3c7a37f1172361067c348d56eb3c07b614f787bb.webp",
   "v4.5.9": "1b220782e84efbc6b88f014d98433158fba8dd4e8a97449e68ac129a9060b491.webp",
   "v4.5.8": "b12e69e593117ac27fdac7370ad73e3f172c17200285108af824757412bed7d3.webp",
   "v4.5.7": "a8fb494848c64eb5fb8dd5447b0479cf50982ba2dcd6cffb9b07a120f30dddfa.webp",
