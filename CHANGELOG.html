@@ -1036,6 +1036,14 @@ var CLIENT_LOG = [
       "窗口尺寸可按屏幕选择固定档位，支持记忆和最大化还原。取消界面缩放，谱面预览保留独立控制。",
       "查分、成绩和设置分区采用不同角色立绘，最近成绩曲名沿用单曲成绩图字体并加粗。"
     ]
+  },
+  {
+    "tag": "v4.5.9",
+    "title": "ArcaeaCN_Tool v4.5.9",
+    "at": "2026-12-30",
+    "lines": [
+      "客户端内置图文教程与官网同步更新，使用新版界面截图，分步介绍查分、单曲与 B50 导出、个人中心、谱面预览和窗口设置。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1100,6 +1108,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.5.9": "1b220782e84efbc6b88f014d98433158fba8dd4e8a97449e68ac129a9060b491.webp",
   "v4.5.8": "b12e69e593117ac27fdac7370ad73e3f172c17200285108af824757412bed7d3.webp",
   "v4.5.7": "a8fb494848c64eb5fb8dd5447b0479cf50982ba2dcd6cffb9b07a120f30dddfa.webp",
   "v4.5.6": "589e47a02a56184f5c9ad2a656811ae96a61a585b4a6950088b3be53af06852b.webp",

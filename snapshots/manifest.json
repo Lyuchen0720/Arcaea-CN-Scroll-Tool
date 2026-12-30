@@ -1161,5 +1161,10 @@
     "file": "b12e69e593117ac27fdac7370ad73e3f172c17200285108af824757412bed7d3.webp",
     "source": "v4.0-preview.101/desktop.zip/settings.html",
     "sha256": "d493a4a14e2e75dc3bc9ccf5a2d15c35ed04fb57baa2d35a889625ec80368c0b"
+  },
+  "v4.5.9": {
+    "file": "1b220782e84efbc6b88f014d98433158fba8dd4e8a97449e68ac129a9060b491.webp",
+    "source": "v4.0-preview.102/tutorial.png",
+    "sha256": "a5d347fcbfd3f33aada898477f44ce2c0293218e4a1bda22cd1bf0418818baf0"
   }
 }
