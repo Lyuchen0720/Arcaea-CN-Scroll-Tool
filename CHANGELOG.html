@@ -1082,6 +1082,16 @@ var CLIENT_LOG = [
       "修复窗口尺寸只有一档时无法点击的问题，小屏幕可按可用空间选择工作区或全屏。",
       "模块化安装和资源管理新增 GitHub 备用下载。官网与 CDN 获取失败时自动切换，失败时显示各来源的错误。"
     ]
+  },
+  {
+    "tag": "v4.7.0",
+    "title": "ArcaeaCN_Tool v4.7.0",
+    "at": "2026-12-31",
+    "lines": [
+      "新增国际服查分（测试版 Demo）。在「设置 → 成绩与同步」切换国服和国际服，重启后保留选择。",
+      "国际服支持从模拟器一键读取本地最高分，独立保存离线快照。国服成绩和快照保持不变。",
+      "国际服可导入 SQLite、CSV 或五列十行的 B50 截图，核对后导出横版或竖版成绩图。当前使用 6.16.1c 定数库，PTT 为估算值，本地成绩可能与在线排名不同。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1146,6 +1156,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.7.0": "5c30adb1706c653f5944ed8412f129a5657f8244b7b7de0ee12ae466b2567ffd.webp",
   "v4.6.3": "234b59c2118c8ba1f14d123a89c1942d80fc4c4883e8fb73c5263343738b2848.webp",
   "v4.6.2": "e25782bfe0df60a4ebd4f456243380b59176bbbd3d5c30f09fd91b2cd925f8a4.webp",
   "v4.6.1": "aff4888d2603ccbb452c09eb423c731d29ddb82eb93ec8bd27440dd76ed1ae26.webp",
