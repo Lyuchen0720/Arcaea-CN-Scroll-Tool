@@ -1092,6 +1092,16 @@ var CLIENT_LOG = [
       "国际服支持从模拟器一键读取本地最高分，独立保存离线快照。国服成绩和快照保持不变。",
       "国际服可导入 SQLite、CSV 或五列十行的 B50 截图，核对后导出横版或竖版成绩图。当前使用 6.16.1c 定数库，PTT 为估算值，本地成绩可能与在线排名不同。"
     ]
+  },
+  {
+    "tag": "v4.7.1",
+    "title": "ArcaeaCN_Tool v4.7.1",
+    "at": "2026-12-31",
+    "lines": [
+      "顶部导航随窗口宽度调整，保留两侧斜切造型，宽屏下六个标签均匀排布。",
+      "歌曲概览放大标题、增加留白，曲目详情与历史成绩排版更宽松。旧页脚移除，版权说明和仓库链接移至设置。",
+      "横版 B50、PM30、FR30 和理论值展示墙的三列统计固定对齐，长玩家名等比缩小，避免字形变窄。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1156,6 +1166,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.7.1": "d7dc810f0a84e69c8a8af04bd8c15a079b21b00ca79774dca2a329a0173781e2.webp",
   "v4.7.0": "5c30adb1706c653f5944ed8412f129a5657f8244b7b7de0ee12ae466b2567ffd.webp",
   "v4.6.3": "234b59c2118c8ba1f14d123a89c1942d80fc4c4883e8fb73c5263343738b2848.webp",
   "v4.6.2": "e25782bfe0df60a4ebd4f456243380b59176bbbd3d5c30f09fd91b2cd925f8a4.webp",

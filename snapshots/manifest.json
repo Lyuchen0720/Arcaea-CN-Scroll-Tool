@@ -1191,5 +1191,10 @@
     "file": "5c30adb1706c653f5944ed8412f129a5657f8244b7b7de0ee12ae466b2567ffd.webp",
     "source": "v4.0-preview.107/desktop/client.js",
     "sha256": "fb11c6f9298e3f47f63d249e5ce5f66a56221a95dc396018c88c4880ca129b08"
+  },
+  "v4.7.1": {
+    "file": "d7dc810f0a84e69c8a8af04bd8c15a079b21b00ca79774dca2a329a0173781e2.webp",
+    "source": "v4.0-preview.108/desktop/client.js",
+    "sha256": "a18668fe62c9ae4b12c33329ba395a6087554d229430f2d9f197b6f21ab8b3b0"
   }
 }
