@@ -1176,5 +1176,10 @@
     "file": "aff4888d2603ccbb452c09eb423c731d29ddb82eb93ec8bd27440dd76ed1ae26.webp",
     "source": "v4.0-preview.104/desktop/client.js",
     "sha256": "d68dd802c7fb4505586100d038d76c2e9e45a85d03e4250ea59cce49e41a8af6"
+  },
+  "v4.6.2": {
+    "file": "e25782bfe0df60a4ebd4f456243380b59176bbbd3d5c30f09fd91b2cd925f8a4.webp",
+    "source": "v4.0-preview.105/desktop/client.js",
+    "sha256": "87fbe7f07b4eebbcaf80859b6962294c68c8de48ebac8c062c1456f3f2a02477"
   }
 }

@@ -1063,6 +1063,16 @@ var CLIENT_LOG = [
       "恢复模块化安装，可按需选择背景音乐、谱面与世界地图、曲包封面和高清角色立绘，缩小首次下载的安装包。",
       "更新并重启客户端后，首次打开会显示本次更新公告，可查看主要变化。"
     ]
+  },
+  {
+    "tag": "v4.6.2",
+    "title": "ArcaeaCN_Tool v4.6.2",
+    "at": "2026-12-31",
+    "lines": [
+      "优化单曲历史最高与最近成绩图，调整难度标、评级位置、判定数字和曲绘排版。",
+      "统一保存 PNG 按钮样式。安装封面组件后优先使用高清曲绘，未安装时仍可导出。",
+      "修复图文教程标题中“南”字字重不一致的问题。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1127,6 +1137,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.6.2": "e25782bfe0df60a4ebd4f456243380b59176bbbd3d5c30f09fd91b2cd925f8a4.webp",
   "v4.6.1": "aff4888d2603ccbb452c09eb423c731d29ddb82eb93ec8bd27440dd76ed1ae26.webp",
   "v4.6.0": "0f7b235546176c479bbc640c3c7a37f1172361067c348d56eb3c07b614f787bb.webp",
   "v4.5.9": "1b220782e84efbc6b88f014d98433158fba8dd4e8a97449e68ac129a9060b491.webp",
