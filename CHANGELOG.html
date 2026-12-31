@@ -1054,6 +1054,15 @@ var CLIENT_LOG = [
       "在谱面侧栏「设置」中可单独开关打击音效，音量可调 0% 至 100%，默认 70%，自动记住选择。",
       "优化变速、暂停和拖动进度后的音效同步，校准两份特定版本的本地曲目音频。"
     ]
+  },
+  {
+    "tag": "v4.6.1",
+    "title": "ArcaeaCN_Tool v4.6.1",
+    "at": "2026-12-31",
+    "lines": [
+      "恢复模块化安装，可按需选择背景音乐、谱面与世界地图、曲包封面和高清角色立绘，缩小首次下载的安装包。",
+      "更新并重启客户端后，首次打开会显示本次更新公告，可查看主要变化。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1118,6 +1127,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.6.1": "aff4888d2603ccbb452c09eb423c731d29ddb82eb93ec8bd27440dd76ed1ae26.webp",
   "v4.6.0": "0f7b235546176c479bbc640c3c7a37f1172361067c348d56eb3c07b614f787bb.webp",
   "v4.5.9": "1b220782e84efbc6b88f014d98433158fba8dd4e8a97449e68ac129a9060b491.webp",
   "v4.5.8": "b12e69e593117ac27fdac7370ad73e3f172c17200285108af824757412bed7d3.webp",

@@ -1171,5 +1171,10 @@
     "file": "0f7b235546176c479bbc640c3c7a37f1172361067c348d56eb3c07b614f787bb.webp",
     "source": "v4.0-preview.103/songs.html",
     "sha256": "189a266316e42d1b4cc1d8fa808f672999a944bc3fb52dcb4a3dbed7002aa8b3"
+  },
+  "v4.6.1": {
+    "file": "aff4888d2603ccbb452c09eb423c731d29ddb82eb93ec8bd27440dd76ed1ae26.webp",
+    "source": "v4.0-preview.104/desktop/client.js",
+    "sha256": "d68dd802c7fb4505586100d038d76c2e9e45a85d03e4250ea59cce49e41a8af6"
   }
 }
