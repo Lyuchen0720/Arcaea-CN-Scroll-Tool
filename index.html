@@ -291,6 +291,11 @@ html.immersive body header{backdrop-filter:none}
 #download .old-tool summary{display:list-item;padding:4px 0;font:inherit;cursor:pointer}
 #download .old-tool summary:after{display:none}
 #download .old-tool a{color:var(--tint)}
+#download .game-downloads{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;border-top:1px solid #9584ba45;margin-top:10px;padding-top:8px;font-size:14px}
+#download .game-downloads strong{color:var(--muted);font-weight:500}
+#download .game-downloads a{display:inline-flex;align-items:center;min-height:36px;color:var(--tint);font-weight:600;white-space:nowrap}
+#download .game-downloads a:hover,#download .game-downloads a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){#download .game-downloads{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:13px}#download .game-downloads strong{grid-column:1/-1}}
 @media(max-width:540px){
 #download .mirrors{gap:5px}
 #download .mirrors a{font-size:13px;padding:6px 1px}
@@ -543,6 +548,13 @@ html body [contenteditable]:not([contenteditable="false"]) * {
 </div>
 <div class="links"><a href="CHANGELOG.html">更新日志</a><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases">GitHub 历史版本</a><a href="#guide">使用教程</a></div>
 <!-- /client-downloads -->
+<div class="game-downloads" role="group" aria-label="游戏下载">
+<strong>游戏下载</strong>
+<a href="https://arcaea.xd.cn/" target="_blank" rel="noopener noreferrer">国服官网 ↗</a>
+<a href="https://www.taptap.cn/app/41333" target="_blank" rel="noopener noreferrer">国服下载 ↗</a>
+<a href="https://www.taptap.cn/download" target="_blank" rel="noopener noreferrer">下载 TapTap ↗</a>
+<a href="https://arcaea.lowiro.com/" target="_blank" rel="noopener noreferrer">Arcaea 国际服 ↗</a>
+</div>
 <details class="old-tool"><summary>旧版免安装工具</summary><div><a href="https://github.com/Lyuchen0720/Arcaea-CN-Scroll-Tool/releases/latest/download/ArcaeaScoreTool.exe">GitHub</a>　<a href="https://wwbgn.lanzouw.com/b01i61li9g">蓝奏云（3t5r）</a></div></details>
 </div></div></section>
 <section id="guide" class="left" data-art="14" data-title="教程与常见问题">
