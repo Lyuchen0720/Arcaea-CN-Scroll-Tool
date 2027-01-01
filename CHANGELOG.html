@@ -1125,6 +1125,16 @@ var CLIENT_LOG = [
       "修正 8 首歌共 15 个难度的专属曲绘，优化长曲名、难度标签和成绩框对齐。",
       "修复取消搜索后列表跳动、移除最后一首收藏后列表为空的问题。"
     ]
+  },
+  {
+    "tag": "v4.7.2",
+    "title": "ArcaeaCN_Tool v4.7.2",
+    "at": "2027-01-01",
+    "lines": [
+      "修复部分 Windows 电脑安装时提示「解码时找到无效数据」的问题。安装器可正确识别含正斜杠或点路径段的临时目录。",
+      "资源管理同步修复路径检查，继续拦截超出安装目录的资源路径。",
+      "安装失败的用户可直接下载新版安装包重试，无需手动更改临时目录。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1189,6 +1199,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.7.2": "51a16191c35d785d6da6d430cc6a79487f8dec9b293b125e7bf740dda15f4777.webp",
   "v4.7.1": "24a06b96615ae6b669dfedca137e6e60cc6302d53227a522c675a3f879c0b2f3.webp",
   "v4.7.0": "9304724ade7f65aaad69717472dae267c03c9eacac1c4a555020d6477db91311.webp",
   "v4.6.5": "fda7f77c8af62c892b027a9286cfae5c1cf2b9ec2f2d4c06c56cc535c48bf65d.webp",
