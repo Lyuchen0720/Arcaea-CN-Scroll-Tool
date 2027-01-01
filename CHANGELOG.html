@@ -1135,6 +1135,16 @@ var CLIENT_LOG = [
       "资源管理同步修复路径检查，继续拦截超出安装目录的资源路径。",
       "安装失败的用户可直接下载新版安装包重试，无需手动更改临时目录。"
     ]
+  },
+  {
+    "tag": "v4.7.3",
+    "title": "ArcaeaCN_Tool v4.7.3",
+    "at": "2027-01-01",
+    "lines": [
+      "优化游戏风格选歌界面，调整难度标签、数字字体、选中高亮和成绩栏对齐。",
+      "新增双服最高分排行。同一谱面按国服和国际服的本地最高分排序，同分并列，暂无记录不参与排名。",
+      "曲包页统一使用深紫背景，调整卡片明暗和统计文字，普通曲包优先显示中文名，悬停时提亮曲绘。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1199,6 +1209,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.7.3": "a6ca4f6c9fe72c9d33697c7ae198104c60a1fd11397efca002512e52d639c8d4.webp",
   "v4.7.2": "51a16191c35d785d6da6d430cc6a79487f8dec9b293b125e7bf740dda15f4777.webp",
   "v4.7.1": "24a06b96615ae6b669dfedca137e6e60cc6302d53227a522c675a3f879c0b2f3.webp",
   "v4.7.0": "9304724ade7f65aaad69717472dae267c03c9eacac1c4a555020d6477db91311.webp",
