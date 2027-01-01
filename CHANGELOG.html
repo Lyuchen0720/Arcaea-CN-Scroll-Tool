@@ -1114,6 +1114,17 @@ var CLIENT_LOG = [
       "选歌页可对照国服和国际服的本地最高分，曲包按当前服务器和难度统计完成情况。",
       "优化 2D 读谱方向和播放同步。安装时仍可按需选择四组资源。"
     ]
+  },
+  {
+    "tag": "v4.7.1",
+    "title": "ArcaeaCN_Tool v4.7.1",
+    "at": "2027-01-01",
+    "lines": [
+      "选歌自动试听上线。使用已同步的本地片段或按原曲试听区间播放，切歌淡入淡出，进入谱面时停止，返回后恢复。",
+      "调整游戏风格选歌的拖动惯性、切换动画和曲包顺序，返回时记住浏览位置。",
+      "修正 8 首歌共 15 个难度的专属曲绘，优化长曲名、难度标签和成绩框对齐。",
+      "修复取消搜索后列表跳动、移除最后一首收藏后列表为空的问题。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1178,6 +1189,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.7.1": "24a06b96615ae6b669dfedca137e6e60cc6302d53227a522c675a3f879c0b2f3.webp",
   "v4.7.0": "9304724ade7f65aaad69717472dae267c03c9eacac1c4a555020d6477db91311.webp",
   "v4.6.5": "fda7f77c8af62c892b027a9286cfae5c1cf2b9ec2f2d4c06c56cc535c48bf65d.webp",
   "v4.6.4": "e86f448674863f144b6d85d44b3288b06472347ba6aa9bb229e65c125ad88ebe.webp",
