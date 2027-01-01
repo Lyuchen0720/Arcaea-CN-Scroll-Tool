@@ -1103,6 +1103,17 @@ var CLIENT_LOG = [
       "歌曲概览放大标题、增加留白，曲目详情与历史成绩排版更宽松。旧页脚移除，版权说明和仓库链接移至设置。",
       "横版 B50、PM30、FR30 和理论值展示墙的三列统计固定对齐，长玩家名等比缩小，避免字形变窄。"
     ]
+  },
+  {
+    "tag": "v4.7.0",
+    "title": "ArcaeaCN_Tool v4.7.0",
+    "at": "2027-01-01",
+    "lines": [
+      "新增游戏风格歌曲概览。可在设置中切换经典列表，保留原有查找、筛选和谱面预览。",
+      "选歌和曲包支持惯性拖动、滚轮换排与分类侧栏。切歌时曲绘旋转淡入，明暗背景平滑过渡，进出曲包时保留顶栏。",
+      "选歌页可对照国服和国际服的本地最高分，曲包按当前服务器和难度统计完成情况。",
+      "优化 2D 读谱方向和播放同步。安装时仍可按需选择四组资源。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1167,6 +1178,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.7.0": "9304724ade7f65aaad69717472dae267c03c9eacac1c4a555020d6477db91311.webp",
   "v4.6.5": "fda7f77c8af62c892b027a9286cfae5c1cf2b9ec2f2d4c06c56cc535c48bf65d.webp",
   "v4.6.4": "e86f448674863f144b6d85d44b3288b06472347ba6aa9bb229e65c125ad88ebe.webp",
   "v4.6.3": "234b59c2118c8ba1f14d123a89c1942d80fc4c4883e8fb73c5263343738b2848.webp",

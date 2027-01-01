@@ -730,6 +730,18 @@ linear-gradient(180deg,#c0a9cc,#ffe1c8 36%,#f8edf4 62%,#b1a0be)}
 #studio .runway58:has(#space58:not([hidden])){background-image:var(--edge58,none);background-position:center;background-size:cover}
 
 #studio.cinema58 .runway58{container-type:inline-size}
+
+#studio .reader58{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 0 10px;font-size:13px}
+#studio .reader58 button{padding:5px 12px;line-height:1.5}
+#studio .reader58 button[aria-pressed=true]{background:#6951ac;color:white;border-color:#6951ac}
+#studio .reader58 .readGuide{flex:1;text-align:center;color:#75668d;white-space:nowrap}
+#studio .page58{font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+#studio .reader58 [data-act$=Page]{font:20px/1 "Segoe UI";padding:5px 11px}
+#studio:not(.cinema58) .float58{position:static;width:max-content;margin:6px auto 0;padding:0 5px;box-shadow:none}
+#studio:not(.cinema58) .float58 button{color:#fff;font-size:12px}
+#studio.immersive:not(.cinema58) #map58{height:max(230px,calc(100dvh - 220px))}
+#studio.immersive.flow2d #map58{height:max(230px,calc(100dvh - 285px))}
+#studio.flow2d .reader58 span[style]{z-index:2;pointer-events:none}
 </style>
 <style>/* Keep text editing available while preventing page-wide selection. */
 html, html body, html body * {
@@ -4130,7 +4142,15 @@ html body [contenteditable]:not([contenteditable="false"]) * {
           <label>倍速 <select id="rate58"><option>0.5</option><option>0.75</option><option value="1" selected>1.0</option></select></label>
         </div>
         <div class="library58" hidden><span role="status"></span><button data-act="retryMusic" hidden>重新匹配</button><button data-act="forget">断开文件夹</button></div>
-        <canvas id="map58" tabindex="0" aria-label="谱面，滚轮缩放，拖动浏览，方向键移动"></canvas>
+        <div class="reader58">
+          <button data-act="pages" aria-pressed="true">分栏读谱</button>
+          <button data-act="flow2d" aria-pressed="false">动态读谱</button>
+          <span class="readGuide"></span>
+          <button data-act="prevPage" aria-label="上一页">‹</button>
+          <span class="page58"></span>
+          <button data-act="nextPage" aria-label="下一页">›</button>
+        </div>
+        <canvas id="map58" tabindex="0" aria-label="谱面，从下往上读，滚轮缩放，拖动浏览，左右键翻页"></canvas>
         <div class="float58"><button data-act="minus" aria-label="缩小">−</button><button data-act="reset" title="还原比例"></button><button data-act="plus" aria-label="放大">＋</button></div>
         <div class="readout"><b id="clock58"></b><span class="hint" id="peak58"></span></div>
         <canvas id="density58" aria-label="每秒音符密度，点击定位"></canvas>
@@ -7264,13 +7284,82 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(a.easing.startsWith('so'))u=1-Math.cos(Math.PI*u/2);
     return skyX(a.x1+(a.x2-a.x1)*u);
   }
-  function paint(g,w,h,center,rate,horizontal,live){
+  // One timeline for the page, density strip and both playback views.
+  let dynamic2D=false;
+  const transportActive=()=>!!stage||dynamic2D;
+  const paged=()=>!transportActive()&&!prefs.axis;
+  function layout2D(){
+    const cols=clamp(Math.floor(map.clientWidth/260),1,4);
+    const bar=240000/(Math.abs(chart.baseBpm)||120);
+    const height=Math.max(100,map.clientHeight-62);
+    const target=height/(.105*zoom);
+    const duration=bar>target*1.5?target:Math.max(1,Math.round(target/bar))*bar;
+    const span=cols*duration;
+    const index=Math.floor(Math.min(pos,Math.max(0,chart.end-.01))/span);
+    return {cols,height,duration,span,index,start:index*span,count:Math.ceil(chart.end/span)};
+  }
+  function turnPage(delta){
+    const p=layout2D();
+    seek(clamp(p.index+delta,0,p.count-1)*p.span);
+  }
+  function paintFlat(){
+    const g=surface(map),w=map.clientWidth,h=map.clientHeight;
+    if(!w||!h)return;
+    const guide=el('.readGuide'),pages=paged();
+    for(const node of [button('prevPage'),button('nextPage'),el('.page58')])node.hidden=!pages;
+    button('pages').setAttribute('aria-pressed',String(pages));
+    button('flow2d').setAttribute('aria-pressed',String(dynamic2D));
+    if(!pages){
+      scale=dynamic2D?h*.00036*zoom*visualScale()/5:.17*zoom;
+      paint(g,w,h,pos,scale,!dynamic2D,true,h*.86);
+      if(dynamic2D){
+        g.fillStyle=prefs.theme==='dark'?'#181623db':'#fbf9ffdb';
+        g.fillRect(0,h*.86+2,w,h*.14);
+        g.fillStyle=prefs.theme==='dark'?'#ffc0e6':'#943269';
+        g.font='600 12px sans-serif';g.textAlign='left';g.fillText('判定线',12,h*.86+18);
+        progress.value=pos;
+      }
+      const text=dynamic2D?'音符向下流动 · 底部判定':'从左向右读谱';
+      if(guide.textContent!==text)guide.textContent=text;
+      return;
+    }
+    const {cols,height,duration,index,start,count}=layout2D();
+    const colW=(w-8*(cols-1))/cols;
+    scale=height/duration;
+    guide.textContent=cols>1?'从左下起读 ↑　读完向右换列 →':'从下往上读 ↑';
+    el('.page58').textContent=(index+1)+' / '+count;
+    button('prevPage').disabled=!index;button('nextPage').disabled=index>=count-1;
+    const dark=prefs.theme==='dark';
+    for(let i=0;i<cols;i++){
+      const t=start+i*duration;
+      if(t>=chart.end)break;
+      const last=t+duration>=chart.end,active=pos>=t&&(pos<t+duration||last);
+      g.save();g.translate(i*(colW+8),0);
+      g.beginPath();g.roundRect(0,0,colW,h,12);g.clip();
+      g.save();g.translate(0,32);
+      paint(g,colW,height+30,t,scale,false,false,height+15);
+      if(active){
+        g.fillStyle='#ab67ec';g.fillRect(0,height+15-(pos-t)*scale,colW,1.5);
+      }
+      g.restore();
+      g.fillStyle=active?'#634ba9':dark?'#393050':'#eae5f6';
+      g.fillRect(0,0,colW,32);
+      g.fillStyle=active||dark?'#fff':'#51436e';g.textBaseline='middle';
+      g.font='600 13px "Segoe UI",sans-serif';g.textAlign='left';
+      g.fillText('↑  '+String(index*cols+i+1).padStart(2,'0'),12,16);
+      g.textAlign='center';
+      g.fillText(clock(t)+' – '+clock(Math.min(chart.end,t+duration)),colW/2,16,colW-96);
+      g.textAlign='right';g.fillText(last?'结束':i===cols-1?'下页 ›':'→',colW-10,16);
+      g.restore();
+    }
+  }
+  function paint(g,w,h,center,rate,horizontal,live,anchor=h/2){
     const [paper,ink,grid]=({light:['#f6f4fc','#463961','#d9d4e9'],dark:['#181623','#e8e4fa','#403b55'],warm:['#f8f3df','#514a36','#ddd6bd']})[prefs.theme];
     g.fillStyle=paper;g.fillRect(0,0,w,h);
     const len=horizontal?w:h,breadth=horizontal?h:w,span=Math.min(breadth-12,780);
-    const Y=t=>len/2+(t-center)*rate,X=x=>breadth/2+(x-.5)*span;
+    const Y=t=>horizontal?w/2+(t-center)*rate:anchor-(t-center)*rate,X=x=>breadth/2+(x-.5)*span;
     const pt=(x,y)=>horizontal?[y,x]:[x,y];
-    const lo=center-len/2/rate,hi=center+len/2/rate;
+    const lo=center-(horizontal?w/2:h-anchor)/rate,hi=center+(horizontal?w/2:anchor)/rate;
     const line=(x,y,u,v,color,width=1)=>{g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(...pt(x,y));g.lineTo(...pt(u,v));g.stroke()};
     const label=(str,x,y,color=ink)=>{g.fillStyle=color;g.fillText(str,...pt(x,y))};
     g.font='12px Segoe UI, sans-serif';g.textBaseline='middle';g.textAlign='center';
@@ -7297,8 +7386,8 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(prefs.time){
       const step=Math.ceil(62/(1000*rate))*1000;
       for(let t=Math.max(0,Math.ceil(lo/step)*step);t<=Math.min(chart.end,hi);t+=step)label(clock(t),X(.085),Y(t));
-      let last=-100;
-      for(const m of chart.changes)if(m.t>=lo&&m.t<=hi&&Y(m.t)-last>(horizontal?64:18)){
+      let last=-Infinity;
+      for(const m of chart.changes)if(m.t>=lo&&m.t<=hi&&Math.abs(Y(m.t)-last)>(horizontal?64:18)){
         last=Y(m.t);label(m.label,X(.91),last);
       }
     }
@@ -7349,12 +7438,12 @@ html body [contenteditable]:not([contenteditable="false"]) * {
         x=u;y=v;
       }
       const head=X(arcX(a,a.t1)),start=Y(a.t1);
-      if(start>=0&&chart.heads.has(a))g.drawImage(texture('arc_cap',color),head-ribbon*.6,start-ribbon*.6,ribbon*1.2,ribbon*1.2);
+      if(start>=0&&start<=len&&chart.heads.has(a))g.drawImage(texture('arc_cap',color),head-ribbon*.6,start-ribbon*.6,ribbon*1.2,ribbon*1.2);
       num(a,head,start);
     }
     for(const n of chart.holds){
       if(n.t2<lo||n.t1>hi)continue;
-      g.drawImage(hold,lane(n)-width/2,Y(n.t1),width,Math.max(1,(n.t2-n.t1)*rate));
+      g.drawImage(hold,lane(n)-width/2,Math.min(Y(n.t1),Y(n.t2)),width,Math.max(1,(n.t2-n.t1)*rate));
     }
     for(const group of [chart.taps,chart.holds,chart.arctaps])for(const n of group){
       const t=n.t??n.t1;if(t<lo||t>hi)continue;
@@ -7381,7 +7470,12 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     for(const m of state.marks[key]||[])if(m.t>=lo&&m.t<=hi){
       line(X(.12),Y(m.t),X(.88),Y(m.t),'#df922d',2);label('◆',X(.13),Y(m.t)-10,'#df922d');
     }
-    if(live){g.setLineDash([4,5]);line(0,len/2,breadth,len/2,'#9062ea',1.5);g.setLineDash([])}
+    if(live){
+      const y=horizontal?len/2:anchor;
+      if(!dynamic2D)g.setLineDash([4,5]);
+      line(0,y,breadth,y,dynamic2D?'#cf3d99':'#9062ea',dynamic2D?3:1.5);
+      g.setLineDash([]);
+    }
   }
   function surface(canvas){
     const w=canvas.clientWidth,h=canvas.clientHeight,k=Math.min(2,devicePixelRatio);
@@ -8529,7 +8623,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     return collection&&!collection.muted.has(song.id)?collection.matches.get(song.id)||null:null;
   }
   function showLibrary(message=''){
-    library.hidden=!stage||(!collection&&!message);
+    library.hidden=!transportActive()||(!collection&&!message);
     button('forget').hidden=!collection;
     button('retryMusic').hidden=!message;
     if(library.hidden)return;
@@ -8548,7 +8642,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(!folder.files.length)return;
     collection=indexFolder(folder.files);
     folder.value='';
-    if(stage)refreshMusic();
+    if(transportActive())refreshMusic();
   };
   let track=null,playToken=0;
   // WebView2 time stretching advances transients at slow rates. Measured in media ms.
@@ -8577,7 +8671,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     pause();el('.status58').textContent=message;el('.status58').hidden=false;
   }
   picker.onchange=()=>{
-    const file=picker.files[0];if(!file||!stage)return;
+    const file=picker.files[0];if(!file||!transportActive())return;
     picker.value='';
     collection?.muted.delete(song.id);
     tracks.set(song.id,{file,adjust:0});
@@ -8587,7 +8681,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(!track)return;
     track.adjust=Number(offset.value)||0;if(track.cached)cacheOffsets.set(track.cacheKey,track.adjust);alignAudio();restartHits();
   };
-  audio.onerror=()=>{if(track&&stage&&audio.error)audioError('音频无法读取，请更换文件或移除音乐。')};
+  audio.onerror=()=>{if(track&&transportActive()&&audio.error)audioError('音频无法读取，请更换文件或移除音乐。')};
   audio.onended=()=>{if(track&&playing){pos=audioPosition();pause()}};
   // Preserve pitch across playback speeds unless explicitly disabled.
   audio.preservesPitch=!!prefs.pitch;
@@ -8707,7 +8801,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
   }
   function scheduleHits(){
     const ctx=soundClock;
-    if(!playing||!prefs.hitSound||!samples||!stage||preparing||scrubPointer!==null||ctx?.state!=='running')return;
+    if(!playing||!prefs.hitSound||!samples||!transportActive()||preparing||scrubPointer!==null||ctx?.state!=='running')return;
     if(track&&(audio.paused||audio.seeking||audio.readyState<3))return;
     const rate=Number(rateControl.value);
     const at=ctx.currentTime;
@@ -8729,7 +8823,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
   }
   function restartHits(){
     flushHits();
-    if(!prefs.hitSound||!playing||!stage||scrubPointer!==null)return;
+    if(!prefs.hitSound||!playing||!transportActive()||scrubPointer!==null)return;
     loadHits();if(!soundClock)return;
     hitTimer=setInterval(scheduleHits,18);
     scheduleHits();
@@ -8778,8 +8872,8 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(chart)seek(pos);
   }
   function tick(now){
-    if(!playing||!stage||scrubPointer!==null)return;
-    if(!space.clientWidth||document.hidden)return pause();
+    if(!playing||!transportActive()||scrubPointer!==null)return;
+    if(!(stage?space:map).clientWidth||document.hidden)return pause();
     if(preparing){
       const loading=track?(audio.seeking||audio.readyState<3):(cacheRequest&&!cacheRequest.signal.aborted);
       if(loading){
@@ -8801,7 +8895,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(track)readClock();
     else pos=Math.min(chart.end,pos+Math.max(0,now-lastTick)*Number(el('#rate58').value));
     lastTick=now;
-    stage.render(pos,visualScale(),true);feedback58();
+    if(stage){stage.render(pos,visualScale(),true);feedback58()}else paintFlat();
     if(now-lastMeter>70){meter();lastMeter=now}
     if(pos>=chart.end)return pause();
     animation=requestAnimationFrame(tick);
@@ -8813,7 +8907,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     audio.play().catch(()=>{if(token===playToken)audioError('音频播放失败，请点击播放重试或更换文件。')});
   }
   function togglePlay(){
-    if(!stage)return;
+    if(!transportActive())return;
     if(playing)return pause();
     if(pos>=chart.end||audio.ended)pos=0;
     if(track){
@@ -8827,7 +8921,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(pos===0){
       preparing=true;
       waitStarted=lastTick;
-      stage.render(0,visualScale(),false);
+      if(stage)stage.render(0,visualScale(),false);else paintFlat();
       meter();
       readyHint.textContent='准备 · READY';
       readyHint.hidden=false;
@@ -8835,8 +8929,9 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     restartHits();
     animation=requestAnimationFrame(tick);
   }
-  function mode(on){
+  function mode(on,flow=false){
     pause();
+    if(flow)preparePreview();
     if(on){
       try{preparePreview();stage=createStage(space)}
       catch(err){console.error(err);el('.status58').hidden=false;el('.status58').textContent='3D 预览需要 WebGL，当前保留 2D 谱面。';return}
@@ -8844,8 +8939,17 @@ html body [contenteditable]:not([contenteditable="false"]) * {
       hudSeek.max=progress.max=chart.end;
       attachTrack(selectedTrack());loadCachedMusic();
     }else{cacheRequest?.abort();attachTrack(null);stage?.dispose();stage=null}
-    space.hidden=el('.transport').hidden=!on;
+    dynamic2D=flow;
+    if(flow){
+      progress.max=chart.end;attachTrack(selectedTrack());loadCachedMusic();
+    }else if(!on)showLibrary();
+    space.hidden=!on;
+    el('.transport').hidden=!transportActive();
+    el('.reader58').hidden=on;
+    root.classList.toggle('flow2d',flow);
+    (flow?el('.reader58'):hud).append(readyHint);
     map.hidden=el('.float58').hidden=button('axis').hidden=button('open').hidden=on;
+    button('axis').hidden=on||flow;
     button('scene').textContent=on?'返回 2D':'3D 预览';
     button('scene').setAttribute('aria-pressed',String(on));
     button('full').textContent=root.classList.contains('immersive')?'退出沉浸':on?'沉浸预览':'沉浸看谱';
@@ -8885,8 +8989,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     frame=0;if(!chart)return;
     if(stage){readClock();stage.render(pos,visualScale(),playing);feedback58()}
     else if(map.clientWidth){
-      scale=.17*zoom;
-      paint(surface(map),map.clientWidth,map.clientHeight,pos,scale,prefs.axis,true);
+      paintFlat();
     }
     meter();
   }
@@ -8898,8 +9001,8 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     chart.bins.forEach((n,i)=>g.fillRect(i*step,h,Math.max(1,step-1),-n*h/chart.peak));
     const x=w*pos/chart.end;
     g.fillStyle='#8865da26';
-    const visible=stage?w*2500/visualScale()/chart.end:w*(prefs.axis?map.clientWidth:map.clientHeight)/scale/chart.end;
-    g.fillRect(stage?x:x-visible/2,0,visible,h);
+    const visible=stage?w*2500/visualScale()/chart.end:w*(dynamic2D?map.clientHeight:prefs.axis?map.clientWidth:layout2D().span*scale)/scale/chart.end;
+    g.fillRect(stage?x:paged()?w*layout2D().start/chart.end:x-visible*(dynamic2D?.14:.5),0,visible,h);
     g.fillStyle='#d45694';g.fillRect(clamp(x-1,0,w-2),0,2,h);
     el('#clock58').textContent=clock(pos)+' / '+clock(chart.end);
     button('reset').textContent=Math.round(zoom*100)+'%';
@@ -8908,7 +9011,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(!chart)return;
     const previous=pos;
     pos=clamp(t,0,chart.end);
-    if(stage&&previous!==pos){
+    if(transportActive()&&previous!==pos){
       lastTick=performance.now();
       if(track)alignAudio();
       if(preparing){
@@ -8932,12 +9035,20 @@ html body [contenteditable]:not([contenteditable="false"]) * {
   map.onpointerdown=e=>{
     if(e.button)return;
     map.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,t:pos};
+    if(paged()){
+      const p=layout2D(),i=Math.floor(e.offsetX/((map.clientWidth+8)/p.cols));
+      const t=p.start+i*p.duration;
+      if(t>=chart.end){drag=null;return}
+      drag.t=clamp(t+(p.height+47-e.offsetY)/scale,t,t+p.duration-.01);
+      seek(drag.t);
+    }
   };
-  map.onpointermove=e=>{if(drag)seek(drag.t-(prefs.axis?e.clientX-drag.x:e.clientY-drag.y)/scale)};
+  map.onpointermove=e=>{if(drag)seek(drag.t-(!dynamic2D&&prefs.axis?e.clientX-drag.x:drag.y-e.clientY)/scale)};
   map.onlostpointercapture=()=>drag=null;
   map.ondblclick=()=>seek(pos,1);
   map.onkeydown=e=>{
-    const dir={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];
+    if(paged()&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();return turnPage(e.key==='ArrowLeft'?-1:1)}
+    const dir={ArrowLeft:-1,ArrowUp:1,ArrowRight:1,ArrowDown:-1}[e.key];
     if(dir){e.preventDefault();seek(pos+dir*1000)}
   };
   density.onpointerdown=e=>{density.setPointerCapture(e.pointerId);seek(chart.end*e.offsetX/density.clientWidth)};
@@ -8970,7 +9081,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
       n[n.type==='checkbox'?'checked':'value']=prefs[n.dataset.pref];
     });
     updateHitLevel();
-    button('axis').textContent=prefs.axis?'横向 ⇄':'纵向 ⇅';
+    button('axis').textContent=prefs.axis?'恢复分栏':'横向读谱';
     seek(pos);
   }
   root.oninput=e=>{
@@ -9036,6 +9147,12 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     if(a==='retry')return pick(song.id,diff);
     if(!chart)return;
     if(a==='open'){try{preview()}catch{alert('无法生成高清长图，请重试。')}return}
+    if(a==='flow2d'){
+      if(!dynamic2D){mode(false,true);togglePlay()}
+      return;
+    }
+    if(a==='pages'){prefs.axis=false;if(dynamic2D)mode(false);apply();return}
+    if(a==='prevPage'||a==='nextPage')return turnPage(a==='prevPage'?-1:1);
     if(a==='axis'){prefs.axis=!prefs.axis;apply()}
     if(a==='star'){state.stars=state.stars.includes(key)?state.stars.filter(k=>k!==key):[key,...state.stars];marks();save()}
     if(['analysis','settings','marks'].includes(a)){
@@ -9081,7 +9198,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
     }catch{affHint.textContent='文件无效，请选择该难度的 AFF 谱面'}
   };
   async function open(s,d,fallback,seq){
-    if(stage)mode(false);
+    if(transportActive())mode(false);
     if(chart)save();
     el('#label58').value='';
     request?.abort();
@@ -9124,7 +9241,7 @@ html body [contenteditable]:not([contenteditable="false"]) * {
   }
   function close(){
     request?.abort();request=null;
-    if(stage)mode(false);
+    if(transportActive())mode(false);
     if(chart)save();
     chart=null;
     card.classList.remove('opened','fallback');
