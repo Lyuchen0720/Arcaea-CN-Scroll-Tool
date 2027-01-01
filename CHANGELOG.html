@@ -1154,6 +1154,16 @@ var CLIENT_LOG = [
       "定数完成表随等级自动切换顶部背景，17 个等级各有独立横幅。预览、复制和下载 PNG 均生效，无需安装谱面模块。",
       "修复暗夜模式下从新版选歌页打开谱面时背景发白的问题。2D 和 3D 预览的标题、侧栏与播放控件现在跟随主题切换。"
     ]
+  },
+  {
+    "tag": "v4.7.5",
+    "title": "ArcaeaCN_Tool v4.7.5",
+    "at": "2027-01-01",
+    "lines": [
+      "重排世界页「失落章节」工具栏，搜索、分类计数、前置路线、沉浸模式和缩放控件随窗口宽度调整。",
+      "统一各页顶部导航栏的高度与选中标记，切换页面时标签保持对齐。",
+      "修复暗夜模式下顶部 Logo 过亮、文字看不清的问题。"
+    ]
   }
 ];
 RELEASE_LOG.concat(PREVIEW_LOG,CLIENT_LOG).forEach(function(entry){
@@ -1218,6 +1228,7 @@ function subject(v){
   return topics[v.tag]||v.title.replace(v.tag,'').replace(/^ArcaeaCN[_ ]Tool\s*/i,'').trim();
 }
 const snapshots = {
+  "v4.7.5": "2fd6975a6e980453542044d4fd5ebfba49d9ab23cbc8a9ebb711973132ea8d9f.webp",
   "v4.7.4": "79427334a30c6d431e69ae9039a8607980b47576b3f870318d6f5eabedf5cfaf.webp",
   "v4.7.3": "a6ca4f6c9fe72c9d33697c7ae198104c60a1fd11397efca002512e52d639c8d4.webp",
   "v4.7.2": "51a16191c35d785d6da6d430cc6a79487f8dec9b293b125e7bf740dda15f4777.webp",
